@@ -40,7 +40,7 @@ function appVendors(){const A=byKey(D.vendor_admin,"vendor_id"),P=byKey(D.vendor
     return{id:v.id,userId:v.user_id,name:v.name,contactName:v.contact_name||"",email:v.email||"",phone:v.phone||"",web:v.website||"",
       services:v.services||[],category:(v.services||[])[0]||"",areas:normAreas(v.areas||[]),areaNote:v.area_note||"",years:v.years_in_business||"",
       team:v.team_size||"",leadTime:v.lead_time||"",worksWithAgents:v.works_with_agents||"",portfolioUrl:v.portfolio_url||"",
-      photoIds:(v.photo_paths||[]).map(x=>"vendor-photos:"+x),instagram:v.instagram||"",portfolioPdf:v.portfolio_pdf?"vendor-photos:"+v.portfolio_pdf:"",portfolioPdfPath:v.portfolio_pdf||"",overviewPdf:v.overview_pdf||"",promoServices:v.promo_services||[],serviceDetails:v.service_details||[],kind:v.kind||"vendor",license:v.license_number||"",promoOffer:v.promo_offer||"",promoDetails:v.promo_details||"",promoRequestedAt:v.promo_requested_at||"",featuredUntil:a.featured_until||"",listingPaidThrough:a.listing_paid_through||"",overviewPdfName:v.overview_pdf_name||"",adHeadline:v.ad_headline||"",adBody:v.ad_body||"",adImage:v.ad_image||"",portfolioPdfName:v.portfolio_pdf_name||"",available:v.available!==false,source:v.source||"",createdAt:v.created_at,
+      photoIds:(v.photo_paths||[]).map(x=>"vendor-photos:"+x),instagram:v.instagram||"",eoInsurance:!!v.eo_insurance,portfolioPdf:v.portfolio_pdf?"vendor-photos:"+v.portfolio_pdf:"",portfolioPdfPath:v.portfolio_pdf||"",overviewPdf:v.overview_pdf||"",promoServices:v.promo_services||[],serviceDetails:v.service_details||[],kind:v.kind||"vendor",license:v.license_number||"",promoOffer:v.promo_offer||"",promoDetails:v.promo_details||"",promoRequestedAt:v.promo_requested_at||"",featuredUntil:a.featured_until||"",listingPaidThrough:a.listing_paid_through||"",overviewPdfName:v.overview_pdf_name||"",adHeadline:v.ad_headline||"",adBody:v.ad_body||"",adImage:v.ad_image||"",portfolioPdfName:v.portfolio_pdf_name||"",available:v.available!==false,source:v.source||"",createdAt:v.created_at,
       approved:a.vendor_id?!!a.approved:(kind()==="orbyt"?false:true),featured:!!a.featured,licensed:!!a.licensed,insured:!!a.insured,repeatJobs:a.repeat_jobs||0,approvedAt:a.approved_at,
       pricing:p.pricing||{},references:p.references_text||"",heard:p.heard_about||"",signupNotes:p.signup_notes||"",promoInterest:p.promo_interest||"",coiIds:coi,coiId:coi[0]||"",coiUrl:p.coi_url||"",insurance:p.insurance||{},insPaths:p.insurance_paths||[],
       legalName:p.legal_name||"",dba:p.dba||"",businessType:p.business_type||"",signerTitle:p.signer_title||"",marketingOptOut:!!p.marketing_opt_out,
@@ -1333,7 +1333,7 @@ async function loadSetupV(uid){try{
   const{data:v}=await sb.from("vendors").select("id,name,kind,years_in_business,team_size,lead_time,website,instagram,portfolio_url,license_number").eq("user_id",uid).maybeSingle();
   if(!v){S.setupV=null;return}
   const{data:pv}=await sb.from("vendor_private").select("references_text").eq("vendor_id",v.id).maybeSingle();
-  S.setupV={id:v.id,name:v.name,kind:v.kind,license:v.license_number||"",years:v.years_in_business||"",team:v.team_size||"",leadTime:v.lead_time||"",web:v.website||"",instagram:v.instagram||"",portfolioUrl:v.portfolio_url||"",references:(pv&&pv.references_text)||""}
+  S.setupV={id:v.id,name:v.name,kind:v.kind,license:v.license_number||"",eoInsurance:!!v.eo_insurance,years:v.years_in_business||"",team:v.team_size||"",leadTime:v.lead_time||"",web:v.website||"",instagram:v.instagram||"",portfolioUrl:v.portfolio_url||"",references:(pv&&pv.references_text)||""}
 }catch(_){S.setupV=null}}
 function finishSetupView(){const v=S.setupV,miss=setupMissing(v);if(v.kind==="closing")return finishPartnerView(v,miss);
   const sel=(id,label,list,val)=>`<label class="field"><span>${label}</span><select id="fs-${id}" name="${id}"><option value="">Choose one</option>${list.map(x=>`<option ${x===val?"selected":""}>${esc(x)}</option>`).join("")}</select></label>`;
@@ -1390,6 +1390,7 @@ function finishPartnerView(v,miss){
       <label class="field"><span>License or certification number</span><input type="text" id="fp-license" name="license" value="${esc(v.license)}" placeholder="NMLS, DRE, DFPI, Dept. of Insurance, Pest Control Board, BREA, notary commission or inspector certification"></label>
       <div class="grid"><label class="field"><span>Years in business</span><select id="fp-years" name="years"><option value="">Choose one</option>${YEARS.map(x=>`<option ${x===v.years?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
         <label class="field"><span>Website (optional)</span><input type="text" id="fp-web" name="web" value="${esc(v.web)}" placeholder="yourbusiness.com"></label></div>
+      <label class="checkrow top"><input type="checkbox" id="fp-eo" name="eo" ${v.eoInsurance?"checked":""}> <span>We carry errors and omissions (E&amp;O) insurance <span class="small">(optional, shown on your listing as reported by you)</span></span></label>
       <label class="field"><span>Agents you've worked with (optional)</span><textarea id="fp-refs" name="references" placeholder="Names and phone numbers or emails. I can invite them to review you.">${esc(v.references)}</textarea></label>
       <p class="autherr" role="alert" hidden></p>
       <div class="actions"><button class="btn" type="submit">${S.billMine&&S.billMine.enabled&&!S.billMine.has_card?"Save and add my card":"Finish my listing"}</button><button class="btn ghost" type="button" data-act="signout">Sign out</button></div>
@@ -1402,6 +1403,8 @@ document.addEventListener("submit",async e=>{const f=e.target.closest('form[data
   btn.disabled=true;show("");
   try{const inDash=!!(S.session&&S.db),v=inDash?vendorById(myVendorId()):S.setupV;
     let r=await sb.from("vendors").update({license_number:g("license"),years_in_business:g("years"),website:g("web")||null}).eq("id",v.id);if(r.error)throw r.error;
+    // E&O is optional and self-reported; saved on its own so a missing column (SQL update 41 not run) never blocks the rest
+    {const e=await sb.from("vendors").update({eo_insurance:!!fd.get("eo")}).eq("id",v.id);if(e.error)console.warn("eo",e.error)}
     if(g("references")){r=await sb.from("vendor_private").update({references_text:g("references")}).eq("vendor_id",v.id);if(r.error)throw r.error}
     if(inDash){await S.db.reload();render();toast("Saved. Thanks!");return}
     await loadSetupV(S.uid);render();window.scrollTo(0,0)
@@ -1430,7 +1433,8 @@ function approvalSec(v){if(!v||v.approved!==false||kind()!=="vendor")return"";
         <label class="field"><span>License or certification number</span><input type="text" id="fp-license" name="license" value="${esc(v.license)}" placeholder="NMLS, DRE, DFPI, Dept. of Insurance, Pest Control Board, BREA, notary commission or inspector certification"></label>
         <div class="grid"><label class="field"><span>Years in business</span><select id="fp-years" name="years"><option value="">Choose one</option>${YEARS.map(x=>`<option ${x===v.years?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
           <label class="field"><span>Website (optional)</span><input type="text" id="fp-web" name="web" value="${esc(v.web)}" placeholder="yourbusiness.com"></label></div>
-        <label class="field"><span>Agents you've worked with (optional)</span><textarea id="fp-refs" name="references" placeholder="Names and phone numbers or emails. I can invite them to review you.">${esc(v.references)}</textarea></label>
+        <label class="checkrow top"><input type="checkbox" id="fp-eo" name="eo" ${v.eoInsurance?"checked":""}> <span>We carry errors and omissions (E&amp;O) insurance <span class="small">(optional, shown on your listing as reported by you)</span></span></label>
+      <label class="field"><span>Agents you've worked with (optional)</span><textarea id="fp-refs" name="references" placeholder="Names and phone numbers or emails. I can invite them to review you.">${esc(v.references)}</textarea></label>
         <p class="autherr small warntext" role="alert" hidden></p><div class="actions"><button class="btn sm" type="submit">Save</button></div></form>`,!done));
     if(billingOn()){const card=hasCard(billingOf(v.id));
       rows.push(fold("apcard","Card for your listing",pill(card,card?"Saved":"Needed"),`Nothing is charged during your ${LISTING_FREE_DAYS}-day launch offer`,billingBlock(v),!card))}

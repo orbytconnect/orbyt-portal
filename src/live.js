@@ -704,7 +704,7 @@ const termsForm=r=>{const v=r!=="agent"?vendorById(myVendorId()):null;
   return `<form class="form" data-form="acceptterms" novalidate><h2>${esc(TERMS[r].title.replace(/^Orbyt /,""))}</h2>
     <p class="small" style="margin:0">Read the full ${termsLink(r,"Terms of Use")}. They open in a new tab, where you can print or save a copy.</p>
     ${r!=="agent"?bizFields("tm",v):""}
-    <label class="checkrow top"><input type="checkbox" id="tm-ok" name="ok"> <span>I've read and agree to the ${termsLink(r)}${r==="vendor"?", including the fees above":""}.</span></label>
+    <label class="checkrow top"><input type="checkbox" id="tm-ok" name="ok"> <span>I've read and agree to the ${termsLink(r)}${r==="vendor"?", including the fees in Schedule 1":""}.</span></label>
     ${r!=="agent"?authorityBox("tm",v&&v.legalName):""}
     <p class="small" style="margin:0">Read how Orbyt handles your information in our <a href="${esc(new URL("privacy.html",portalHome()).href)}" target="_blank" rel="noopener">Privacy Policy</a>.</p>
     <p class="small warntext tmerr" role="alert" style="margin:0" hidden></p>

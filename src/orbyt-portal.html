@@ -697,7 +697,12 @@ const ageDays=iso=>iso?(Date.now()-Date.parse(iso))/864e5:0;
 const ago=iso=>{const d=Math.floor(ageDays(iso));return d<=0?"today":d===1?"yesterday":d+" days ago"};
 const workDays=b=>b&&b.days?b.days+(b.days===1?" day":" days")+" of work":"";
 const canStart=b=>b&&b.availableFrom?"can start "+fmtDate(b.availableFrom):"";
-const timeline=b=>[workDays(b),canStart(b)].filter(Boolean).join(" · ");
+/* Every open quote says when it expires: the vendor's date, or "Quote does not expire." if they left it blank (SQL update 42). */
+const quoteOpen=b=>!!b&&b.amount!=null&&["submitted","changes"].includes(b.status);
+const quoteExpired=b=>quoteOpen(b)&&!!b.expiresOn&&b.expiresOn<isoDay(new Date());
+const quoteExp=b=>!quoteOpen(b)?"":b.expiresOn?(quoteExpired(b)?"Quote expired "+fmtDate(b.expiresOn):"Quote expires "+fmtDate(b.expiresOn)):"Quote does not expire.";
+const timeline=b=>[workDays(b),canStart(b),quoteExp(b)].filter(Boolean).join(" · ");
+function selBtn(b){return quoteExpired(b)?`<span class="small warntext">Quote expired ${esc(fmtDate(b.expiresOn))}. Request changes for an updated quote.</span>`:`<button class="btn sm" data-act="select" data-id="${esc(b.id)}">Add to team</button>`}
 const fmtDate=d=>d?new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"}):"";
 const vendorById=id=>S.vendors.find(v=>v.id===id);
 const projById=id=>S.projects.find(p=>p.id===id);
@@ -813,7 +818,7 @@ function agentTasks(agent){
       const vn=bidName(b),cat=b.category.toLowerCase();
       if(!["requested","changes"].includes(b.status)&&b.submittedAt)T.push({id:"bid-"+b.id+"-"+(b.rev||0),cls:"k-bid",label:b.rev?"Updated bid":"New bid",title:b.rev?`${vn} updated their ${cat} bid for ${p.address}`:`${vn} sent a ${cat} bid for ${p.address}`,
         meta:`${money(b.amount)}${timeline(b)?", "+timeline(b):""} · ${ago(b.submittedAt)}`,when:b.submittedAt,act:{a:"open",id:p.id,label:"See all quotes"},auto:ONTEAM.includes(b.status)||b.status==="passed",autoLabel:ONTEAM.includes(b.status)?"Added to your team":"Went with another vendor",
-          extra:b.status==="submitted"&&!teamBid(p.id,b.category)?`<button class="btn sm" data-act="select" data-id="${esc(b.id)}">Add to team</button>`:""});
+          extra:b.status==="submitted"&&!teamBid(p.id,b.category)?`${selBtn(b)}`:""});
       if(b.status==="selected"&&b.confirmedAt){const st=b.steps||{};
         T.push({id:"finish-"+b.id,cls:"k-warn",urgent:true,label:"Next steps",title:`${vn} confirmed ${cat} at ${p.address}. Sign their agreement and pay them directly`,
           meta:`${b.startDate?"Starts "+fmtDate(b.startDate)+" · ":""}Payment goes straight to ${vn}, not through Orbyt`,when:b.confirmedAt,act:{a:"open",id:p.id,label:"See next steps"},auto:!!(st.agreement&&st.paid),autoLabel:"Agreement signed and paid"});}
@@ -1131,7 +1136,7 @@ function upNext(agent,openN){
     body=`<div class="unrows">${n.bids.map(b=>{const v=vendorById(b.vendorId);return `<div class="unrow"><div style="min-width:0"><span class="strong">${vLink(b)}</span> <span class="small">${v?ratingHtml(v.id):""}</span>${promoTag(b.vendorId,b.category)}${b.note?`<div class="small">${esc(b.note)}</div>`:""}</div>
       <div class="num unamt">${money(b.amount)}<div class="small">${esc(timeline(b))}${fast!==null&&b.availableFrom===fast?" · soonest":""}</div></div>
       <div class="small">${b.pdfId?pdfLink(b):""}${vendorDocs(b.vendorId)?`<div>${vendorDocs(b.vendorId)}</div>`:""}</div>
-      <div><button class="btn sm" data-act="select" data-id="${esc(b.id)}">Add to team</button></div></div>`}).join("")}</div>
+      <div>${selBtn(b)}</div></div>`}).join("")}</div>
       <div class="actions"><button class="btn ghost sm" data-act="clientshare" data-id="${esc(p.id)}">Send quotes to ${esc(cfn(p)||"your client")}</button><button class="linkbtn" data-act="open" data-id="${esc(p.id)}">See the whole project</button></div>`}
   else body=`<p class="small" style="margin:0">${esc(n.sub)}</p><div class="actions"><button class="btn sm" data-act="open" data-id="${esc(p.id)}">${n.kind==="amount"?"Confirm amount":"See next steps"}</button></div>`;
   return `<section class="upnext" aria-labelledby="un-title"><div class="unhead"><div><div class="eyebrow">Up next</div><h2 id="un-title">${esc(n.title)}</h2>${n.kind==="compare"&&when?`<div class="small">${esc(when)}</div>`:""}</div>
@@ -1270,7 +1275,7 @@ function requestDetail(b){
   if(typeof jobKeyStrip==="function")h+=jobKeyStrip(b,p);
   // the job first, a smaller chat beside it, Orbyt's fee in the middle, and the full timeline folded at the bottom
   let bid="";
-  const sum=`<div class="bidsum"><div><span class="eyebrow">Amount</span><b class="num">${money(b.amount)}</b>${b.prevAmount&&b.prevAmount!==b.amount?`<div class="small num">Was ${money(b.prevAmount)}</div>`:""}</div><div><span class="eyebrow">Timeline</span><b>${esc(workDays(b)||"Not given")}</b>${b.availableFrom?`<div class="small">Can start ${esc(fmtDate(b.availableFrom))}</div>`:""}</div>
+  const sum=`<div class="bidsum"><div><span class="eyebrow">Amount</span><b class="num">${money(b.amount)}</b>${b.prevAmount&&b.prevAmount!==b.amount?`<div class="small num">Was ${money(b.prevAmount)}</div>`:""}</div><div><span class="eyebrow">Timeline</span><b>${esc(workDays(b)||"Not given")}</b>${b.availableFrom?`<div class="small">Can start ${esc(fmtDate(b.availableFrom))}</div>`:""}${quoteExp(b)?`<div class="small${quoteExpired(b)?" warntext":""}">${esc(quoteExp(b))}</div>`:""}</div>
       <div><span class="eyebrow">Sent</span><b>${b.submittedAt?ago(b.submittedAt):""}</b></div><div><span class="eyebrow">PDF</span>${pdfLink(b)}</div></div>${b.note?`<p class="note">${esc(b.note)}</p>`:""}`;
   const payLine=`<p class="paynote"><b>How payment works:</b> Orbyt made the introduction. Your agreement, scheduling and payment are handled directly with ${esc(p.agent)}'s client, using the terms in your bid. Send them your agreement and payment details when you reach out.</p>`;
   if(b.status==="requested")bid+=S.canWrite?submitForm(b):`<p class="small">You can view this request but not send a bid from this account.</p>`;
@@ -2349,9 +2354,9 @@ function projectDetail(p,mode){
           ${b.introNote?`<div class="intronote">${b.introducedBy==="auto"?"":isOrbyt?"Your note: ":"From Ashleigh: "}“${esc(b.introNote)}”</div>`:""}
           ${b.availChecked&&b.status==="requested"?`<div class="small">${isOrbyt?"Availability checked":"Ashleigh confirmed they're available"}</div>`:""}</td>
         <td class="money">${b.status==="requested"?'<span class="small">Waiting</span>':money(b.amount)}</td>
-        <td>${b.status==="requested"?"–":`${esc(workDays(b)||"")}${b.availableFrom?`<div class="small">Can start ${esc(fmtDate(b.availableFrom))}</div>`:""}${!b.days&&!b.availableFrom?"See notes":""}`}${fast!==null&&b.availableFrom===fast&&b.status!=="requested"?'<span class="flag">Soonest</span>':""}</td>
+        <td>${b.status==="requested"?"–":`${esc(workDays(b)||"")}${b.availableFrom?`<div class="small">Can start ${esc(fmtDate(b.availableFrom))}</div>`:""}${!b.days&&!b.availableFrom?"See notes":""}${quoteExp(b)?`<div class="small${quoteExpired(b)?" warntext":""}">${esc(quoteExp(b))}</div>`:""}`}${fast!==null&&b.availableFrom===fast&&b.status!=="requested"?'<span class="flag">Soonest</span>':""}</td>
         <td style="max-width:240px">${esc(b.note||"")}</td><td>${b.status==="requested"?"":pdfLink(b)}${vendorDocs(b.vendorId)?`<div class="small">${vendorDocs(b.vendorId)}</div>`:""}</td>
-        <td style="white-space:nowrap">${b.status==="submitted"&&!sel&&S.canWrite?`<div class="actions"><button class="btn sm" data-act="select" data-id="${esc(b.id)}">Add to team</button><button class="linkbtn" data-act="form" data-key="changes:${esc(b.id)}">Request changes</button></div>`:statusPill(b)}
+        <td style="white-space:nowrap">${b.status==="submitted"&&!sel&&S.canWrite?`<div class="actions">${selBtn(b)}<button class="linkbtn" data-act="form" data-key="changes:${esc(b.id)}">Request changes</button></div>`:statusPill(b)}
           ${ONTEAM.includes(b.status)&&S.canWrite?` <button class="linkbtn" data-act="unselect" data-id="${esc(b.id)}">Undo</button>`:""}
           ${b.status==="changes"&&b.changeNote?`<div class="small" style="white-space:normal;max-width:220px;margin-top:4px">${esc(b.changeNote)}</div>`:""}</td></tr>
         ${S.openForm==="changes:"+b.id?`<tr><td colspan="6"><form class="form" data-form="changes" data-id="${esc(b.id)}"><label class="field"><span>What should ${esc(bidName(b))} change?</span><textarea id="ch-${esc(b.id)}" name="note" required placeholder="Can you include the front bed refresh, and start by the 27th?"></textarea></label>
@@ -2502,7 +2507,8 @@ function manualBidForm(p,c){
     <label class="field"><span>Name, if not on the roster</span><input type="text" id="mb-n-${k}" name="vendorName"></label>
     <label class="field"><span>Bid amount ($)</span><input type="number" id="mb-a-${k}" name="amount" min="0" step="1" required></label>
     <label class="field"><span>Soonest they can start</span><input type="date" id="mb-s-${k}" name="availableFrom"></label>
-    <label class="field"><span>Days of work (optional)</span><input type="number" id="mb-d-${k}" name="days" min="0" step="1"></label></div>
+    <label class="field"><span>Days of work (optional)</span><input type="number" id="mb-d-${k}" name="days" min="0" step="1"></label>
+    <label class="field"><span>Quote good until (optional)</span><input type="date" id="mb-x-${k}" name="expiresOn"><small class="small">Leave blank if it doesn't expire</small></label></div>
     <label class="field"><span>Notes</span><textarea id="mb-note-${k}" name="note" rows="2" placeholder="What's included, the schedule, availability"></textarea></label>${pdfField("mb-f-"+k)}
     <div class="actions"><button class="btn" type="submit">Add bid</button><button class="btn ghost" type="button" data-act="cancel">Cancel</button></div></form>`;
 }
@@ -2526,7 +2532,8 @@ function submitForm(b){
   return `<form class="form" data-form="submitbid" data-id="${esc(b.id)}" style="margin-top:4px"><div class="grid">
     <label class="field"><span>Bid amount ($)</span><input type="number" id="sb-a-${esc(b.id)}" name="amount" min="0" step="1" required value="${esc(b.amount??"")}" data-feeest="${esc(b.id)}"></label>
     <label class="field"><span>Soonest you can start</span><input type="date" id="sb-s-${esc(b.id)}" name="availableFrom" value="${esc(b.availableFrom||"")}"></label>
-    <label class="field"><span>Days of work (optional)</span><input type="number" id="sb-d-${esc(b.id)}" name="days" min="0" step="1" value="${esc(b.days??"")}" aria-describedby="sb-dh-${esc(b.id)}"></label></div>
+    <label class="field"><span>Days of work (optional)</span><input type="number" id="sb-d-${esc(b.id)}" name="days" min="0" step="1" value="${esc(b.days??"")}" aria-describedby="sb-dh-${esc(b.id)}"></label>
+    <label class="field"><span>Quote good until (optional)</span><input type="date" id="sb-x-${esc(b.id)}" name="expiresOn" min="${isoDay(new Date())}" value="${esc(b.expiresOn||"")}"><small class="small">Leave blank and it shows as "Quote does not expire."</small></label></div>
     <p class="small" id="sb-dh-${esc(b.id)}" style="margin:0">Count only the days you're working on site. If the work is spread out, like weekly landscaping visits or waiting on materials, describe the schedule in your notes.</p>
     <label class="field"><span>Notes for the agent</span><textarea id="sb-n-${esc(b.id)}" name="note" rows="3" placeholder="What's included, the schedule (like 3 visits over 2 weeks), and when you're available">${esc(b.note||"")}</textarea></label>${pdfField("sb-f-"+b.id)}${b.pdfId?`<p class="small" style="margin:0">Leave the file empty to keep ${esc(b.pdfName||"your current PDF")}.</p>`:""}
     ${feeCallout(b)}
@@ -2871,9 +2878,9 @@ document.addEventListener("submit",e=>{
       coiId,photoIds,licensed:fd.has("licensed"),insured:fd.has("insured"),approved:true,available:true,featured:false,repeatJobs:0,createdAt:now()});S.openForm=null},"Vendor added")}
   else if(k==="manualbid"){const vid=fd.get("vendorId"),vn=(fd.get("vendorName")||"").trim();if(!vid&&!vn){toast("Add the vendor's name.");return}
     guard(async()=>{const pdf=await uploadPdf(fd);await col("bids").add({projectId:f.dataset.p,category:f.dataset.c,vendorId:vid||"",vendorName:vid?"":vn,amount:Number(fd.get("amount")),
-      days:Number(fd.get("days"))||null,availableFrom:fd.get("availableFrom")||"",note:(fd.get("note")||"").trim(),status:"submitted",requestedAt:now(),submittedAt:now(),...pdf});S.openForm=null},"Bid added")}
+      days:Number(fd.get("days"))||null,availableFrom:fd.get("availableFrom")||"",expiresOn:fd.get("expiresOn")||"",note:(fd.get("note")||"").trim(),status:"submitted",requestedAt:now(),submittedAt:now(),...pdf});S.openForm=null},"Bid added")}
   else if(k==="submitbid"){const b=S.bids.find(x=>x.id===f.dataset.id);const rev=b&&b.status==="changes";
-    guard(async()=>{const pdf=await uploadPdf(fd);await col("bids").doc(f.dataset.id).update({amount:Number(fd.get("amount")),days:Number(fd.get("days"))||null,availableFrom:fd.get("availableFrom")||"",
+    guard(async()=>{const pdf=await uploadPdf(fd);await col("bids").doc(f.dataset.id).update({amount:Number(fd.get("amount")),days:Number(fd.get("days"))||null,availableFrom:fd.get("availableFrom")||"",expiresOn:fd.get("expiresOn")||"",
     note:(fd.get("note")||"").trim(),status:"submitted",submittedAt:now(),...(rev?{rev:(b.rev||0)+1,prevAmount:b.amount}:{}),...pdf});S.openForm=null},rev?"Updated bid sent.":"Bid sent. The agent will see it in their tasks.")}
   else if(k==="changes")guard(async()=>{await col("bids").doc(f.dataset.id).update({status:"changes",changeNote:fd.get("note").trim(),changesAt:now(),changesBy:kind()==="agent"?roleVal():"Ashleigh at Orbyt"});S.openForm=null},"Change request sent. The vendor will see it in their tasks.");
   else if(k==="confirm")guard(async()=>{await col("bids").doc(f.dataset.id).update({status:"selected",confirmedAt:now(),startDate:fd.get("startDate")||"",confirmNote:(fd.get("note")||"").trim()})},"Job confirmed. Reach out to the agent to schedule and share your payment terms.");

@@ -57,12 +57,12 @@ function appProjects(){const PP=byKey(D.project_private,"project_id"),PA=byKey(D
 const BID_COLS=["project_id","category","vendor_id","vendor_name","status","introduced_at","introduced_by","intro_note","avail_checked","suggest_rank",
   "requested_at","amount","days","note","quote_path","quote_name","quote_is_image","submitted_at","rev","prev_amount","change_note","changes_at","changes_by",
   "chosen_at","confirmed_at","start_date","confirm_note","decline_reason","decline_stage","decline_note","declined_at","step_agreement","step_paid","done",
-  "done_at","done_by","available_from","final_amount","final_note","final_reported_by","final_reported_at","final_confirmed_at","final_dispute","fee_type","lost_reason","lost_note","lost_gap","lost_at"];
+  "done_at","done_by","available_from","expires_on","final_amount","final_note","final_reported_by","final_reported_at","final_confirmed_at","final_dispute","fee_type","lost_reason","lost_note","lost_gap","lost_at"];
 function appBids(){const INV=byKey(D.invoices,"bid_id");
   return(D.bids||[]).map(b=>{const o={id:b.id};for(const c of BID_COLS)o[camel(c)]=b[c];
     o.vendorId=b.vendor_id||"";o.vendorName=b.vendor_name||"";o.amount=b.amount==null?null:Number(b.amount);o.finalAmount=b.final_amount==null?null:Number(b.final_amount);
     o.prevAmount=b.prev_amount==null?null:Number(b.prev_amount);o.pdfId=b.quote_path?"quotes:"+b.quote_path:"";o.pdfName=b.quote_name||"";o.pdfIsImage=!!b.quote_is_image;
-    o.steps={agreement:!!b.step_agreement,paid:!!b.step_paid};o.assignedTo=b.assigned_to||"";o.startDate=b.start_date||"";o.availableFrom=b.available_from||"";o.feeType=b.fee_type||"";
+    o.steps={agreement:!!b.step_agreement,paid:!!b.step_paid};o.assignedTo=b.assigned_to||"";o.startDate=b.start_date||"";o.availableFrom=b.available_from||"";o.expiresOn=b.expires_on||"";o.feeType=b.fee_type||"";
     const i=INV[b.id];if(i)o.invoice={status:i.status,number:i.number||"",at:i.invoiced_at,paidAt:i.paid_at,fee:i.fee,note:i.note||""};
     for(const k of["changeNote","declineNote","declineReason","note","introNote","confirmNote","finalNote"])if(o[k]==null)o[k]="";
     return o})}
@@ -151,7 +151,7 @@ async function write(c,id,op,d){
       if(k==="pdfIsImage"){row.quote_is_image=!!v;continue}
       if(k==="steps"){row.step_agreement=!!(v&&v.agreement);row.step_paid=!!(v&&v.paid);continue}
       if(k==="invoice"||k==="createdAt")continue;
-      const col=snake(k);if(BID_COLS.includes(col))row[col]=(col==="vendor_id"||col==="start_date"||col==="available_from"||col==="fee_type")?nz(v):v;
+      const col=snake(k);if(BID_COLS.includes(col))row[col]=(col==="vendor_id"||col==="start_date"||col==="available_from"||col==="expires_on"||col==="fee_type")?nz(v):v;
     }
     let bidId=id;
     if(op==="add"){const r=await sb.from("bids").insert(row).select("id").single();fail(r.error,"bid");bidId=r.data.id}
@@ -431,7 +431,7 @@ async function renderClientPage(token){
   $("#app").innerHTML=`<section class="clientpage"><div class="eyebrow">Quotes for your ${d.client_type==="Buyer"?"new home":"listing"}</div><h1>${esc(d.address)}</h1>
     <p class="small">Prepared by ${esc(d.agent)} with Orbyt${when?" · "+(d.client_type==="Buyer"?"move-in ":"listing ")+esc(when):""}</p>
     ${(d.services||[]).map(s=>`<div class="section"><h2>${esc(s.service)}</h2>${(s.quotes||[]).length?`<div class="unrows">${s.quotes.map(q=>`<div class="unrow cs"><div style="min-width:0"><span class="strong">${esc(q.vendor||"Vendor")}</span>${q.booked?' <span class="pill set">Booked</span>':""}${q.overview?`<div class="small"><a href="${esc(ovUrl(q.overview))}" target="_blank" rel="noopener">About ${esc(q.vendor||"them")} (PDF)</a></div>`:""}${q.rating?` <span class="small">★ ${esc(q.rating)} from ${q.review_count} ${q.review_count==1?"agent":"agents"}</span>`:""}${q.note?`<div class="small">${esc(q.note)}</div>`:""}</div>
-      <div class="num unamt">${money(q.amount)}<div class="small">${esc([q.days?q.days+(q.days==1?" day":" days")+" of work":"",q.available_from?"can start "+fmtDate(q.available_from):""].filter(Boolean).join(" · "))}</div></div><div></div></div>`).join("")}</div>`:`<p class="small">Quotes are on the way.</p>`}</div>`).join("")}
+      <div class="num unamt">${money(q.amount)}<div class="small">${esc([q.days?q.days+(q.days==1?" day":" days")+" of work":"",q.available_from?"can start "+fmtDate(q.available_from):"",q.booked?"":q.expires_on?(q.expires_on<isoDay(new Date())?"Quote expired ":"Quote expires ")+fmtDate(q.expires_on):"Quote does not expire."].filter(Boolean).join(" · "))}</div></div><div></div></div>`).join("")}</div>`:`<p class="small">Quotes are on the way.</p>`}</div>`).join("")}
     <p class="small">Questions? Reach ${esc(d.agent)}${d.agent_email?" at "+esc(d.agent_email):""}${d.agent_phone?" or "+esc(d.agent_phone):""}. You'll pay each vendor directly.</p></section>`;
 }
 
@@ -1616,7 +1616,7 @@ function timingSummary(p,cat){const steps=seqSteps(p);if(!steps.length)return"";
 function jobKeyStrip(b,p){if(kind()!=="vendor")return"";const d=daysTo(p.targetDate),cells=[];
   const cell=(l,v,sub)=>`<div class="jk"><span class="eyebrow">${l}</span><b>${v}</b>${sub?`<span class="small">${sub}</span>`:""}</div>`;
   cells.push(cell("Target list date",p.listed?"Listed":p.targetDate?esc(fmtDate(p.targetDate)):"Not set",p.listed||d===null?"":d<0?Math.abs(d)+" days late":d===0?"Today":"In "+d+(d===1?" day":" days")));
-  cells.push(cell("Your bid",b.amount?`<span class="num">${money(b.amount)}</span>`:"Not sent yet",b.status==="selected"&&b.finalAmount!=null?"Final "+money(b.finalAmount):b.amount&&workDays(b)?esc(workDays(b)):""));
+  cells.push(cell("Your bid",b.amount?`<span class="num">${money(b.amount)}</span>`:"Not sent yet",b.status==="selected"&&b.finalAmount!=null?"Final "+money(b.finalAmount):[b.amount&&workDays(b)?esc(workDays(b)):"",typeof quoteExp==="function"&&quoteExp(b)?`<span class="${quoteExpired(b)?"warntext":""}">${esc(quoteExp(b))}</span>`:""].filter(Boolean).join("<br>")));
   cells.push(`<div class="jk"><span class="eyebrow">PDF</span>${b.pdfId?pdfLink(b):"<b>None yet</b>"}</div>`);
   cells.push(cell("Agent",esc(p.agent),b.status==="selected"&&p.agentPhone?`<a href="tel:${esc(String(p.agentPhone).replace(/[^0-9+]/g,""))}">${esc(p.agentPhone)}</a>`:""));
   if(!S.teamMember&&typeof invRow==="function"&&b.amount&&!["passed","declined"].includes(b.status)){const r=invRow(b),billed=r.status==="invoiced"||r.status==="paid",amt=billed?r.billedFee:r.fee;

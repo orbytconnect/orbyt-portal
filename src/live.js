@@ -55,7 +55,7 @@ function appProjects(){const PP=byKey(D.project_private,"project_id"),PA=byKey(D
       members:(D.project_members||[]).filter(m=>m.project_id===p.id).sort((a,b)=>String(a.added_at).localeCompare(String(b.added_at)))
         .map(m=>({id:m.id,name:m.name,email:m.email,role:m.role,notify:!!m.notify,fromDefault:!!m.from_default,userId:m.user_id,addedAt:m.added_at}))}})}
 const BID_COLS=["project_id","category","vendor_id","vendor_name","status","introduced_at","introduced_by","intro_note","avail_checked","suggest_rank",
-  "requested_at","amount","days","note","quote_path","quote_name","quote_is_image","submitted_at","rev","prev_amount","change_note","changes_at","changes_by",
+  "requested_at","amount","days","note","quote_path","quote_name","quote_is_image","submitted_at","rev","prev_amount","change_note","changes_at","price_changed_at","price_change_note","changes_by",
   "chosen_at","confirmed_at","start_date","confirm_note","decline_reason","decline_stage","decline_note","declined_at","step_agreement","step_paid","done",
   "done_at","done_by","available_from","expires_on","final_amount","final_note","final_reported_by","final_reported_at","final_confirmed_at","final_dispute","fee_type","lost_reason","lost_note","lost_gap","lost_at"];
 function appBids(){const INV=byKey(D.invoices,"bid_id");
@@ -575,9 +575,9 @@ document.addEventListener("click",e=>{const t=e.target.closest('[data-act="agsta
 
 /* ---------- Terms of Use: a checkbox, no signature. Fees shown up front. ---------- */
 const TERMS={
-  vendor:{version:"vendor-terms-2026-10-25",title:"Orbyt Vendor Terms of Use",path:"terms/vendor.html"},
-  agent:{version:"agent-terms-2026-10-25",title:"Orbyt Agent Terms of Use",path:"terms/agent.html"},
-  partner:{version:"partner-terms-2026-11-10",title:"Orbyt Closing Partner Marketing Services Agreement",path:"terms/partner.html"}};
+  vendor:{version:"vendor-terms-2026-12-01",title:"Orbyt Vendor Terms of Use",path:"terms/vendor.html"},
+  agent:{version:"agent-terms-2026-12-01",title:"Orbyt Agent Terms of Use",path:"terms/agent.html"},
+  partner:{version:"partner-terms-2026-12-01",title:"Orbyt Closing Partner Marketing Services Agreement",path:"terms/partner.html"}};
 // closing partners sign in as vendors but agree to their own terms
 const termsRole=()=>{const r=myRole();return r==="vendor"&&typeof isPartner==="function"&&isPartner(vendorById(myVendorId()))?"partner":r};
 const termsUrl=r=>new URL(TERMS[r].path,portalHome()).href;
@@ -596,9 +596,40 @@ const smsLine=uid=>{if(!uid||!Array.isArray(D.sms_consents))return"";const x=sms
   return `<div class="small">${x&&x.granted?`OK to text${x.phone?" "+esc(x.phone):""} · agreed ${esc(fmtStamp(x.created_at))}`:x?`Opted out of texts ${esc(fmtStamp(x.created_at))}`:"Hasn't agreed to texts. Email, or call for something urgent"}${x&&x.granted&&kind()==="orbyt"?` · <button class="linkbtn" data-act="smsoptout" data-id="${esc(uid)}">They replied STOP</button>`:""}</div>`};
 const acceptancesFor=uid=>(D.terms_acceptances||[]).filter(a=>uid&&a.user_id===uid).sort((a,b)=>String(b.accepted_at).localeCompare(String(a.accepted_at)));
 const currentAcceptance=(uid,r)=>acceptancesFor(uid).find(a=>a.version===TERMS[r].version);
+/* Under the amendment clauses (Vendor 18.2, Agent 15.2, Partner 12.1), accepting once is enough: later versions apply
+   when posted, with a 30-day notice in the Portal and an email, and no new sign-off. termsAccepted = any version for the role. */
+const termsPrefix=r=>TERMS[r].version.replace(/-\d{4}-\d{2}-\d{2}$/,"");
+const termsAccepted=(uid,r)=>acceptancesFor(uid).find(a=>String(a.version||"").startsWith(termsPrefix(r)+"-"));
 function needsTerms(){const r=myRole();if(!r||!S.uid||!Array.isArray(D.terms_acceptances)||S.teamMember)return false;
   if(r==="vendor"){const v=vendorById(myVendorId());if(!v||v.approved===false)return false}
-  return !currentAcceptance(S.uid,termsRole())}
+  return !termsAccepted(S.uid,termsRole())}
+/* 30-day notice of the terms update (Vendor 18.2, Agent 15.2, Partner 12.1), shown until it takes effect for everyone */
+function termsNotice(){if(typeof TERMS_UPDATE!=="object"||!S.uid)return"";const k=kind();if(k!=="vendor"&&k!=="agent")return"";
+  if(isoDay(new Date())>=TERMS_UPDATE.effective||isoDay(new Date())<TERMS_UPDATE.posted||needsTerms())return"";
+  const r=termsRole();if(!r||!TERMS_UPDATE[r])return"";
+  const mine=acceptancesFor(S.uid).filter(a=>String(a.version||"").startsWith(termsPrefix(r)+"-")),onNew=mine.some(a=>a.version===TERMS_UPDATE[r]);
+  if(mine.length&&mine.every(a=>a.version===TERMS_UPDATE[r]))return""; // joined on the updated terms
+  const eff=fmtDate(TERMS_UPDATE.effective),open=!!S.tnOpen,name={vendor:"Vendor Terms",agent:"Agent Terms",partner:"Closing Partner Agreement"}[r];
+  const pts={vendor:["<b>Your quote is your offer.</b> Add an expiration date if you want one. If the agent accepts it while it's open, you're booked. There's no separate confirm step.",
+      "<b>Orbyt invoices the fee on the accepted quote,</b> due 15 days after the agent accepts it. Fee rates don't change.",
+      "<b>If the price changes,</b> update your quote in the portal within 1 business day. The fee is adjusted to the final amount you bill.",
+      "<b>If a job is cancelled after acceptance,</b> or the client doesn't pay, the fee on the accepted quote is still owed.",
+      "<b>Closing partner services</b> you list separately are never part of the vendor network or its fees.",
+      "<b>Future updates</b> take effect when they're posted here, with a 30-day notice in the portal and an email. They never apply to introductions already made."],
+    agent:["<b>Accepting a vendor's quote books them</b> at that price, scope and timing, so accept only what you or your client intend to go ahead with.",
+      "<b>Record every hire in the portal.</b> Accept the quote before the vendor starts. If your client hires one directly, record it within 2 business days.",
+      "<b>If you agree a price change</b> with a vendor, ask them for an updated quote in the portal within 1 business day. You never owe Orbyt anything.",
+      "<b>Closing partners</b> pay for advertising. Orbyt doesn't recommend one over another, and your clients are free to choose any provider.",
+      "<b>Future updates</b> take effect when they're posted here, with a 30-day notice in the portal and an email."],
+    partner:["<b>One agreement per service.</b> If you're also a vendor, your closing partner services stay under this agreement and never carry vendor fees.",
+      "<b>Texts only if you opt in,</b> in the portal. Reply STOP any time.",
+      "<b>Future updates</b> take effect when they're posted here, with a 30-day notice in the portal and an email. Fee changes still get 30 days' notice."]}[r];
+  return `<div class="banner tnotice" role="note"><div class="tnrow"><span><b>Updated ${name}.</b> ${onNew?"You've accepted the update.":`Posted ${esc(fmtDate(TERMS_UPDATE.posted))}, in effect for you ${esc(eff)}, or sooner if you accept now.`}</span>
+    <span class="tnacts"><button class="linkbtn" data-act="tntoggle" aria-expanded="${open}">${open?"Hide the changes":"See what's changing"}</button> ${termsLink(r,"Read the full terms")}${!onNew&&!S.teamMember&&S.canWrite?` <button class="btn sm" data-act="tnaccept">Accept now</button>`:""}</span></div>
+    ${open?`<ul class="tnlist">${pts.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</div>`}
+document.addEventListener("click",e=>{const t=e.target.closest('[data-act="tntoggle"],[data-act="tnaccept"]');if(!t)return;e.preventDefault();e.stopImmediatePropagation();
+  if(t.dataset.act==="tntoggle"){S.tnOpen=!S.tnOpen;render();return}
+  guard(async()=>{fail((await sb.rpc("accept_terms",{p_version:TERMS[termsRole()].version,p_user_agent:navigator.userAgent.slice(0,300)})).error,"terms");await S.db.reload()},"Thanks! The updated terms apply to you now.")},true);
 const feesKey=()=>"orbyt-fees-seen-"+S.uid;
 function feesSeen(){try{return localStorage.getItem(feesKey())==="1"}catch(_){return true}}
 function markFeesSeen(){try{localStorage.setItem(feesKey(),"1")}catch(_){}}
@@ -619,7 +650,7 @@ function feesSection(){
         <span class="eyebrow" style="margin-top:10px;display:block">Optional</span><p class="small" style="margin:0">Special offer for Orbyt clients, $20 for up to 30 days.</p></div></div>
     <p class="small"><b>Example:</b> a $3,000 first job is $120 on the first $1,000 plus $160 on the next $2,000, for a $280 fee. The same job as a repeat is $60.</p>
     ${feeCalc()}
-    <p class="small" style="margin:0"><b>When it's due:</b> report your final invoice amount within 5 business days of finishing a job (you can do it right on the job in the portal). Orbyt sends an invoice, due 15 days after the job wraps. Fees more than 30 days past due add 1.5% a month, and new introductions pause until they're paid.</p></section>`}
+    <p class="small" style="margin:0">${typeof vendorNewTermsAt==="function"&&(kind()!=="vendor"||!myVendorId()||vendorNewTermsAt(myVendorId()))?`<b>When it's due:</b> when an agent accepts your quote, you're booked, and Orbyt invoices the fee on that quote, due 15 days after the acceptance. If you agree a price change, update your quote in the portal within 1 business day, and report your final amount within 5 business days of finishing, so the fee matches what you bill. The fee on an accepted quote is still owed if the job is later cancelled or the client doesn't pay.`:`<b>When it's due:</b> report your final invoice amount within 5 business days of finishing a job (you can do it right on the job in the portal). Orbyt sends an invoice, due 15 days after the job wraps.`} Fees more than 30 days past due add 1.5% a month, and new introductions pause until they're paid.</p></section>`}
 const SHORT={
   vendor:["Reply to each intro within 48 hours with a yes, a no, or a question. Saying no is always fine, and it's much better than no reply. Going quiet on a request means fewer matches down the road.",
     "You contract with and bill the client directly, in your own name, and you're responsible for your work. Add Orbyt's short client notice (Schedule 2) to your quotes.",
@@ -671,21 +702,13 @@ const termsForm=r=>{const v=r!=="agent"?vendorById(myVendorId()):null;
     <p class="small warntext tmerr" role="alert" style="margin:0" hidden></p>
     <div class="actions"><button class="btn" type="submit">Agree and continue</button><button class="btn ghost" type="button" data-act="signout">Sign out</button></div></form>`};
 function termsGate(){
-  const r=termsRole(),done=!!currentAcceptance(S.uid,r);
+  const r=termsRole(),done=!!termsAccepted(S.uid,r);
   if(r==="partner"){const v=vendorById(myVendorId()),first=String(v.contactName||"").split(" ")[0]||v.name;
     return `<section class="hello"><div><div class="eyebrow">Welcome to the Orbyt network</div><h1>Your listing is live, ${esc(first)}</h1>
       <p>Here's how your closing partner listing works${done?".":", and the updated agreement to accept. Your first 90 days are free from the day you accept it."}</p></div></section>
       ${shortVersion("partner")}${done?`<div class="actions" style="margin-bottom:28px"><button class="btn" data-act="feesok">Sounds good, take me to my dashboard</button>
         <span class="small">You agreed to the ${termsLink("partner")} when you signed up.</span></div>`:termsForm("partner")}`}
   if(r==="vendor"){const v=vendorById(myVendorId()),first=String(v.contactName||"").split(" ")[0]||v.name;
-    if(!done&&TERMS.vendor.version==="vendor-terms-2026-11-20"&&acceptancesFor(S.uid).some(x=>/^vendor-terms/.test(x.version||"")))return `<section class="hello"><div><div class="eyebrow">Updated Vendor Terms</div><h1>One change to how invoicing works, ${esc(first)}</h1>
-      <p>Fee rates haven't changed. What's changing is when Orbyt sends the invoice.</p>
-      <ol class="stepsl">
-        <li><b>You get booked.</b> When an agent picks your bid, the job shows up in the portal with a <b>Confirm job</b> button. Clicking it is how you accept the job.</li>
-        <li><b>Orbyt invoices you then,</b> based on the bid the agent accepted. Payment is due 15 days from the invoice date.</li>
-        <li><b>If the final amount changes,</b> report it when you mark the job complete, and the fee is adjusted up or down.</li>
-        <li><b>If the job is cancelled</b> before work starts, the fee is voided or refunded.</li></ol>
-      <p class="small">This applies to jobs booked after you accept, and to everyone from December 21, 2026. Jobs booked before then are invoiced the old way, after the job wraps.</p></div></section>${termsForm("vendor")}`;
     return `<section class="hello"><div><div class="eyebrow">Welcome to the Orbyt network</div><h1>You're approved, ${esc(first)}</h1>
       <p>${done?"Before your first introduction, here's a quick look at what Orbyt costs and how it works.":"Before your first introduction, here's exactly what Orbyt costs, and the terms to agree to."}</p></div></section>
       ${feesSection()}${done?`${shortVersion("vendor")}<div class="actions" style="margin-bottom:28px"><button class="btn" data-act="feesok">Sounds good, take me to my dashboard</button>
@@ -718,15 +741,15 @@ function agreementViewer(){
     <div class="agbox tall">${a.document_html}</div></div>`;
 }
 const termsWhen=a=>`${esc(fmtStamp(a.accepted_at))}${a.source==="signup"?" at sign-up":" in the portal"}`;
-function agreementLine(v){const t=v.userId&&currentAcceptance(v.userId,"vendor"),old=agreementsFor(v.id)[0];if(!v.userId&&!old)return"";
+function agreementLine(v){const t=v.userId&&termsAccepted(v.userId,typeof isPartner==="function"&&isPartner(v)?"partner":"vendor"),old=agreementsFor(v.id)[0];if(!v.userId&&!old)return"";
   const rows=[];
   if(t)rows.push(`<p class="small" style="margin:6px 0 0">Agreed to the ${termsLink("vendor","Vendor Terms of Use")} ${termsWhen(t)}</p>`);
   else if(v.userId)rows.push(`<p class="small warntext" style="margin:6px 0 0">${v.approved===false?"Hasn't agreed to the current Vendor Terms of Use. They'll be asked right after you approve them.":"Hasn't agreed to the current Vendor Terms of Use yet. They'll be asked when they next sign in."}</p>`);
   if(old)rows.push(`<p class="small" style="margin:6px 0 0">Earlier agreement signed ${esc(fmtStamp(old.signed_at))} by ${esc(old.signer_name)} · <button class="linkbtn" data-act="agview" data-id="${esc(old.id)}">View</button></p>`);
   if(v.userId)rows.push(smsLine(v.userId).replace('<div class="small">','<div class="small" style="margin:6px 0 0">'));
   return rows.join("")}
-const agreementPill=v=>v.userId&&v.approved!==false&&Array.isArray(D.terms_acceptances)&&!currentAcceptance(v.userId,typeof isPartner==="function"&&isPartner(v)?"partner":"vendor")?' <span class="pill late">Terms not accepted</span>':"";
-const agentTermsLine=uid=>{if(!uid)return"";const t=currentAcceptance(uid,"agent");
+const agreementPill=v=>v.userId&&v.approved!==false&&Array.isArray(D.terms_acceptances)&&!termsAccepted(v.userId,typeof isPartner==="function"&&isPartner(v)?"partner":"vendor")?' <span class="pill late">Terms not accepted</span>':"";
+const agentTermsLine=uid=>{if(!uid)return"";const t=termsAccepted(uid,"agent");
   return (t?`<div class="small">Agreed to terms ${esc(fmtStamp(t.accepted_at))}</div>`:`<div class="small warntext">Hasn't agreed to terms yet</div>`)+smsLine(uid)};
 const myAgreementBtn=()=>{const r=myRole();if(!r)return"";const old=r==="vendor"&&agreementsFor(myVendorId())[0];
   return `<button class="linkbtn" data-act="mydetails">My details</button>${old?`<button class="linkbtn" data-act="agview" data-id="${esc(old.id)}">Signed agreement</button>`:""}`};
@@ -1475,7 +1498,7 @@ function vendorFeesCard(v){if(typeof invRow!=="function")return null;
     ${list.map(r=>`<tr><td class="strong">${esc(r.p.address)}${typeof refTag==="function"?refTag(r.p):""}${r.inv.number?`<div class="small">Invoice ${esc(r.inv.number)}</div>`:""}</td><td>${esc(r.b.category)}</td>
       <td class="money">${money2(r.value)}<div class="small">${r.b.finalAmount!=null&&(!r.award||r.b.finalConfirmedAt)?"Final":"Bid"}</div></td>
       <td class="money">${r.type==="waived"?"Waived":money2(r.status==="invoiced"||r.status==="paid"?r.billedFee:r.fee)}<div class="small">${r.type==="repeat"?"Repeat job":r.type==="waived"?"":"First job with this agent"}</div>${r.adj?`<div class="small strong">Adjusting ${r.adj>0?"+":"−"}${money2(Math.abs(r.adj))} for your final amount</div>`:""}</td><td>${st(r)}</td></tr>`).join("")}</tbody></table></div>
-    <p class="small" style="margin:8px 0 0">Fees are based on your final invoice amount and due ${PAY_DAYS} days after a job wraps. Questions about a fee? Message Ashleigh.</p>`;
+    <p class="small" style="margin:8px 0 0">${vendorNewTermsAt(v.id)?`Orbyt invoices the fee on each accepted quote, due ${PAY_DAYS} days after the agent accepts it, and adjusts it to the final amount you bill.${rows.some(r=>!r.award&&r.status!=="paid")?` Jobs from introductions before the terms update are invoiced the old way, ${PAY_DAYS} days after the job wraps.`:""}`:`Fees are based on your final invoice amount and due ${PAY_DAYS} days after a job wraps.`} Questions about a fee? Message Ashleigh.</p>`;
   return{pill:owed.length?`<span class="pill ${owed.some(r=>r.overdue)?"late":"comparing"}">${money2(sum(owed))} owed</span>`:"",body}}
 
 /* ---------- structured reviews: four areas and "would you hire them again?" ---------- */
@@ -1633,9 +1656,9 @@ function jobFeeSec(b,p){if(S.teamMember||kind()!=="vendor"||typeof invRow!=="fun
   else if(b.status==="selected"&&r.status==="invoiced")body=`<div class="feeline"><b class="num">${money2(amt)}</b><span class="pill ${r.overdue?"late":"comparing"}">${r.overdue?"Overdue, was due ":"Due by "}${esc(fmtDate(r.due))}</span><span class="small">${r.inv.at?"Invoiced "+esc(fmtDate(isoDay(new Date(r.inv.at)))):""}${r.inv.number?` · ${esc(r.inv.number)}`:""}</span></div>${adjLine}`;
   else if(b.status==="selected"&&r.award)body=`<div class="feeline"><b class="num">${money2(amt)}</b><span class="small">on ${r.value===b.amount||b.finalAmount==null?"your accepted bid of ":"your final amount of "}${money2(r.value)}. Invoice coming now, due by ${esc(fmtDate(r.due))}.</span></div>`;
   else if(b.status==="selected"&&r.doneAt)body=`<div class="feeline"><b class="num">${money2(amt)}</b><span class="small">on ${b.finalAmount!=null?"your final amount of "+money2(r.value):"your bid of "+money2(r.value)}${r.due?`, due by ${esc(fmtDate(r.due))}`:""}</span></div>`;
-  else if(b.amount)body=`<div class="feeline"><b class="num">${money2(r.fee)}</b><span class="small">estimated, if you're booked at ${money2(b.amount)}. The final fee is based on your final invoice amount.</span></div>`;
+  else if(b.amount)body=`<div class="feeline"><b class="num">${money2(r.fee)}</b><span class="small">estimated, if you're booked at ${money2(b.amount)}. ${onNewTerms(b)?`If the agent accepts your quote, Orbyt invoices it, due ${PAY_DAYS} days after the acceptance.`:"The final fee is based on your final invoice amount."}</span></div>`;
   else body=`<p class="small" style="margin:0">Once you send your bid, you'll see the estimated fee here. You only pay if you're booked.</p>`;
-  return `<div class="reqsec jobfee"><h3>Orbyt fee</h3>${body}<p class="small" style="margin:6px 0 0">${kindLine} The client pays you directly, and Orbyt invoices you ${PAY_DAYS} days after the job wraps. Ongoing service after the first job is never charged.</p></div>`}
+  return `<div class="reqsec jobfee"><h3>Orbyt fee</h3>${body}<p class="small" style="margin:6px 0 0">${kindLine} The client pays you directly. ${r.award||(!ONTEAM.includes(b.status)&&onNewTerms(b))?`Orbyt invoices the fee on your accepted quote, due ${PAY_DAYS} days after the agent accepts it, and adjusts it to your final amount. `:`Orbyt invoices you ${PAY_DAYS} days after the job wraps. `}Ongoing service after the first job is never charged.</p></div>`}
 
 /* ---------- agent project page: one row per service, what needs the agent first ---------- */
 const slugify=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");

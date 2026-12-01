@@ -131,7 +131,7 @@ sub('''["dash","pipeline","projects","messages","vendors","partners","invoicing"
 sub('''  if(S.tab==="vendors")return h+rosterView();''', '''  if(S.tab==="vendors")return h+rosterView();
   if(S.tab==="agents")return h+agentsView();''')
 # Vendor Network Agreement
-sub("""h+=protoBanner()+(k==="vendor"?vendorView():""", """h+=protoBanner()+(showTermsGate()?termsGate():k==="vendor"?vendorView():""")
+sub("""h+=protoBanner()+(typeof termsNotice==="function"?termsNotice():"")+(k==="vendor"?vendorView():k==="agent"?agentView():orbytView())}""", """h+=protoBanner()+(showTermsGate()?termsGate():(typeof termsNotice==="function"?termsNotice():"")+(k==="vendor"?vendorView():k==="agent"?agentView():orbytView()))}""")
 sub("""  if(S.quoteView&&S.session)h+=quoteViewer();""", """  if(S.quoteView&&S.session)h+=quoteViewer();
   else if(S.agreementView&&S.session)h+=agreementViewer();
   else if(S.myDetails&&S.session&&typeof myDetailsView==="function")h+=myDetailsView();

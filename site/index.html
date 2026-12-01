@@ -3847,15 +3847,9 @@ const termsPrefix=r=>TERMS[r].version.replace(/-\d{4}-\d{2}-\d{2}$/,"");
 const termsAccepted=(uid,r)=>acceptancesFor(uid).find(a=>String(a.version||"").startsWith(termsPrefix(r)+"-"));
 function needsTerms(){const r=myRole();if(!r||!S.uid||!Array.isArray(D.terms_acceptances)||S.teamMember)return false;
   if(r==="vendor"){const v=vendorById(myVendorId());if(!v||v.approved===false)return false}
-  return !termsAccepted(S.uid,termsRole())}
-/* 30-day notice of the terms update (Vendor 18.2, Agent 15.2, Partner 12.1), shown until it takes effect for everyone */
-function termsNotice(){if(typeof TERMS_UPDATE!=="object"||!S.uid)return"";const k=kind();if(k!=="vendor"&&k!=="agent")return"";
-  if(isoDay(new Date())>=TERMS_UPDATE.effective||isoDay(new Date())<TERMS_UPDATE.posted||needsTerms())return"";
-  const r=termsRole();if(!r||!TERMS_UPDATE[r])return"";
-  const mine=acceptancesFor(S.uid).filter(a=>String(a.version||"").startsWith(termsPrefix(r)+"-")),onNew=mine.some(a=>a.version===TERMS_UPDATE[r]);
-  if(mine.length&&mine.every(a=>a.version===TERMS_UPDATE[r]))return""; // joined on the updated terms
-  const eff=fmtDate(TERMS_UPDATE.effective),open=!!S.tnOpen,name={vendor:"Vendor Terms",agent:"Agent Terms",partner:"Closing Partner Agreement"}[r];
-  const pts={vendor:["<b>Your quote is your offer.</b> Add an expiration date if you want one. If the agent accepts it while it's open, the job is yours. There's no separate confirm step.",
+  return !termsAccepted(S.uid,termsRole())||termsUpdateDue()}
+function termsUpdatePoints(r){
+  return {vendor:["<b>Your quote is your offer.</b> Add an expiration date if you want one. If the agent accepts it while it's open, the job is yours. There's no separate confirm step.",
       "<b>Orbyt invoices the fee on the accepted quote,</b> due 15 days after the agent accepts it. Fee rates don't change.",
       "<b>If the price changes,</b> update your quote in the portal within 1 business day. The fee is adjusted to the final amount you bill.",
       "<b>If a job is cancelled after acceptance,</b> or the client doesn't pay, the fee on the accepted quote is still owed.",
@@ -3868,7 +3862,21 @@ function termsNotice(){if(typeof TERMS_UPDATE!=="object"||!S.uid)return"";const 
       "<b>Future updates</b> take effect when they're posted here, with a 30-day notice in the portal and an email."],
     partner:["<b>One agreement per service.</b> If you're also a vendor, your closing partner services stay under this agreement and never carry vendor fees.",
       "<b>Texts only if you opt in,</b> in the portal. Reply STOP any time.",
-      "<b>Future updates</b> take effect when they're posted here, with a 30-day notice in the portal and an email. Fee changes still get 30 days' notice."]}[r];
+      "<b>Future updates</b> take effect when they're posted here, with a 30-day notice in the portal and an email. Fee changes still get 30 days' notice."]}[r];}
+/* This update only (Option 2): anyone who accepted an earlier version is asked once, at their next login, to review and accept
+   the new version, so it applies to them right away. Anyone who doesn't log in moves over on TERMS_UPDATE.effective. */
+function termsUpdateDue(){if(typeof TERMS_UPDATE!=="object"||!S.uid||S.teamMember)return false;const r=termsRole();if(!r||!TERMS_UPDATE[r])return false;
+  const d=isoDay(new Date());if(d<TERMS_UPDATE.posted||d>=TERMS_UPDATE.effective)return false;
+  const mine=acceptancesFor(S.uid).filter(a=>String(a.version||"").startsWith(termsPrefix(r)+"-"));
+  return mine.length>0&&!mine.some(a=>a.version===TERMS_UPDATE[r])}
+/* 30-day notice of the terms update (Vendor 18.2, Agent 15.2, Partner 12.1), shown until it takes effect for everyone */
+function termsNotice(){if(typeof TERMS_UPDATE!=="object"||!S.uid)return"";const k=kind();if(k!=="vendor"&&k!=="agent")return"";
+  if(isoDay(new Date())>=TERMS_UPDATE.effective||isoDay(new Date())<TERMS_UPDATE.posted||needsTerms())return"";
+  const r=termsRole();if(!r||!TERMS_UPDATE[r])return"";
+  const mine=acceptancesFor(S.uid).filter(a=>String(a.version||"").startsWith(termsPrefix(r)+"-")),onNew=mine.some(a=>a.version===TERMS_UPDATE[r]);
+  if(onNew)return""; // accepted the update, or joined on it
+  const eff=fmtDate(TERMS_UPDATE.effective),open=!!S.tnOpen,name={vendor:"Vendor Terms",agent:"Agent Terms",partner:"Closing Partner Agreement"}[r];
+  const pts=termsUpdatePoints(r);
   return `<div class="banner tnotice" role="note"><div class="tnrow"><span><b>Updated ${name}.</b> ${onNew?"You've accepted the update.":`Posted ${esc(fmtDate(TERMS_UPDATE.posted))}, in effect for you ${esc(eff)}, or sooner if you accept now.`}</span>
     <span class="tnacts"><button class="linkbtn" data-act="tntoggle" aria-expanded="${open}">${open?"Hide the changes":"See what's changing"}</button> ${termsLink(r,"Read the full terms")}${!onNew&&!S.teamMember&&S.canWrite?` <button class="btn sm" data-act="tnaccept">Accept now</button>`:""}</span></div>
     ${open?`<ul class="tnlist">${pts.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</div>`}
@@ -3948,6 +3956,11 @@ const termsForm=r=>{const v=r!=="agent"?vendorById(myVendorId()):null;
     <div class="actions"><button class="btn" type="submit">Agree and continue</button><button class="btn ghost" type="button" data-act="signout">Sign out</button></div></form>`};
 function termsGate(){
   const r=termsRole(),done=!!termsAccepted(S.uid,r);
+  if(termsUpdateDue()){const name={vendor:"Vendor Terms of Use",agent:"Agent Terms of Use",partner:"Closing Partner Agreement"}[r];
+    return `<section class="hello"><div><div class="eyebrow">We've updated our terms</div><h1>Please review the updated ${esc(name)}</h1>
+      <p>Here's what's changing. The full terms are linked below, and you only need to do this once.</p>
+      <ul class="tnlist">${termsUpdatePoints(r).map(x=>`<li>${x}</li>`).join("")}</ul>
+      <p class="small">Jobs from introductions made before ${esc(fmtDate(TERMS_UPDATE.posted))} finish under the earlier terms.</p></div></section>${termsForm(r)}`}
   if(r==="partner"){const v=vendorById(myVendorId()),first=String(v.contactName||"").split(" ")[0]||v.name;
     return `<section class="hello"><div><div class="eyebrow">Welcome to the Orbyt network</div><h1>Your listing is live, ${esc(first)}</h1>
       <p>Here's how your closing partner listing works${done?".":", and the updated agreement to accept. Your first 90 days are free from the day you accept it."}</p></div></section>

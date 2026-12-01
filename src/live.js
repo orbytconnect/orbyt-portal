@@ -610,13 +610,13 @@ function termsNotice(){if(typeof TERMS_UPDATE!=="object"||!S.uid)return"";const 
   const mine=acceptancesFor(S.uid).filter(a=>String(a.version||"").startsWith(termsPrefix(r)+"-")),onNew=mine.some(a=>a.version===TERMS_UPDATE[r]);
   if(mine.length&&mine.every(a=>a.version===TERMS_UPDATE[r]))return""; // joined on the updated terms
   const eff=fmtDate(TERMS_UPDATE.effective),open=!!S.tnOpen,name={vendor:"Vendor Terms",agent:"Agent Terms",partner:"Closing Partner Agreement"}[r];
-  const pts={vendor:["<b>Your quote is your offer.</b> Add an expiration date if you want one. If the agent accepts it while it's open, you're booked. There's no separate confirm step.",
+  const pts={vendor:["<b>Your quote is your offer.</b> Add an expiration date if you want one. If the agent accepts it while it's open, the job is yours. There's no separate confirm step.",
       "<b>Orbyt invoices the fee on the accepted quote,</b> due 15 days after the agent accepts it. Fee rates don't change.",
       "<b>If the price changes,</b> update your quote in the portal within 1 business day. The fee is adjusted to the final amount you bill.",
       "<b>If a job is cancelled after acceptance,</b> or the client doesn't pay, the fee on the accepted quote is still owed.",
       "<b>Closing partner services</b> you list separately are never part of the vendor network or its fees.",
       "<b>Future updates</b> take effect when they're posted here, with a 30-day notice in the portal and an email. They never apply to introductions already made."],
-    agent:["<b>Accepting a vendor's quote books them</b> at that price, scope and timing, so accept only what you or your client intend to go ahead with.",
+    agent:["<b>Accepting a vendor's quote commits them to the job</b> at that price, scope and timing, so accept only what you or your client intend to go ahead with.",
       "<b>Record every hire in the portal.</b> Accept the quote before the vendor starts. If your client hires one directly, record it within 2 business days.",
       "<b>If you agree a price change</b> with a vendor, ask them for an updated quote in the portal within 1 business day. You never owe Orbyt anything.",
       "<b>Closing partners</b> pay for advertising. Orbyt doesn't recommend one over another, and your clients are free to choose any provider.",
@@ -650,7 +650,7 @@ function feesSection(){
         <span class="eyebrow" style="margin-top:10px;display:block">Optional</span><p class="small" style="margin:0">Special offer for Orbyt clients, $20 for up to 30 days.</p></div></div>
     <p class="small"><b>Example:</b> a $3,000 first job is $120 on the first $1,000 plus $160 on the next $2,000, for a $280 fee. The same job as a repeat is $60.</p>
     ${feeCalc()}
-    <p class="small" style="margin:0">${typeof vendorNewTermsAt==="function"&&(kind()!=="vendor"||!myVendorId()||vendorNewTermsAt(myVendorId()))?`<b>When it's due:</b> when an agent accepts your quote, you're booked, and Orbyt invoices the fee on that quote, due 15 days after the acceptance. If you agree a price change, update your quote in the portal within 1 business day, and report your final amount within 5 business days of finishing, so the fee matches what you bill. The fee on an accepted quote is still owed if the job is later cancelled or the client doesn't pay.`:`<b>When it's due:</b> report your final invoice amount within 5 business days of finishing a job (you can do it right on the job in the portal). Orbyt sends an invoice, due 15 days after the job wraps.`} Fees more than 30 days past due add 1.5% a month, and new introductions pause until they're paid.</p></section>`}
+    <p class="small" style="margin:0">${typeof vendorNewTermsAt==="function"&&(kind()!=="vendor"||!myVendorId()||vendorNewTermsAt(myVendorId()))?`<b>When it's due:</b> when an agent accepts your quote, the job is yours, and Orbyt invoices the fee on that quote, due 15 days after the acceptance. If you agree a price change, update your quote in the portal within 1 business day, and report your final amount within 5 business days of finishing, so the fee matches what you bill. The fee on an accepted quote is still owed if the job is later cancelled or the client doesn't pay.`:`<b>When it's due:</b> report your final invoice amount within 5 business days of finishing a job (you can do it right on the job in the portal). Orbyt sends an invoice, due 15 days after the job wraps.`} Fees more than 30 days past due add 1.5% a month, and new introductions pause until they're paid.</p></section>`}
 const SHORT={
   vendor:["Reply to each intro within 48 hours with a yes, a no, or a question. Saying no is always fine, and it's much better than no reply. Going quiet on a request means fewer matches down the road.",
     "You contract with and bill the client directly, in your own name, and you're responsible for your work. Add Orbyt's short client notice (Schedule 2) to your quotes.",
@@ -1644,7 +1644,7 @@ function jobKeyStrip(b,p){if(kind()!=="vendor")return"";const d=daysTo(p.targetD
   cells.push(cell("Agent",esc(p.agent),b.status==="selected"&&p.agentPhone?`<a href="tel:${esc(String(p.agentPhone).replace(/[^0-9+]/g,""))}">${esc(p.agentPhone)}</a>`:""));
   if(!S.teamMember&&typeof invRow==="function"&&b.amount&&!["passed","declined"].includes(b.status)){const r=invRow(b),billed=r.status==="invoiced"||r.status==="paid",amt=billed?r.billedFee:r.fee;
     cells.push(cell("Orbyt fee",r.type==="waived"?"None":`<span class="num">${money2(amt)}</span>`,r.type==="waived"?"":r.status==="paid"?"Paid":r.status==="invoiced"?`<span class="${r.overdue?"warntext":""}">Due by ${esc(fmtDate(r.due))}</span>`
-      :b.status==="selected"&&r.due?"Due by "+esc(fmtDate(r.due)):"Estimate, only if you're booked"))}
+      :b.status==="selected"&&r.due?"Due by "+esc(fmtDate(r.due)):"Estimate, only if your quote is accepted"))}
   return `<div class="jobkey">${cells.join("")}</div>`}
 function jobFeeSec(b,p){if(S.teamMember||kind()!=="vendor"||typeof invRow!=="function")return"";
   if(["passed","declined"].includes(b.status))return"";
@@ -1656,8 +1656,8 @@ function jobFeeSec(b,p){if(S.teamMember||kind()!=="vendor"||typeof invRow!=="fun
   else if(b.status==="selected"&&r.status==="invoiced")body=`<div class="feeline"><b class="num">${money2(amt)}</b><span class="pill ${r.overdue?"late":"comparing"}">${r.overdue?"Overdue, was due ":"Due by "}${esc(fmtDate(r.due))}</span><span class="small">${r.inv.at?"Invoiced "+esc(fmtDate(isoDay(new Date(r.inv.at)))):""}${r.inv.number?` · ${esc(r.inv.number)}`:""}</span></div>${adjLine}`;
   else if(b.status==="selected"&&r.award)body=`<div class="feeline"><b class="num">${money2(amt)}</b><span class="small">on ${r.value===b.amount||b.finalAmount==null?"your accepted bid of ":"your final amount of "}${money2(r.value)}. Invoice coming now, due by ${esc(fmtDate(r.due))}.</span></div>`;
   else if(b.status==="selected"&&r.doneAt)body=`<div class="feeline"><b class="num">${money2(amt)}</b><span class="small">on ${b.finalAmount!=null?"your final amount of "+money2(r.value):"your bid of "+money2(r.value)}${r.due?`, due by ${esc(fmtDate(r.due))}`:""}</span></div>`;
-  else if(b.amount)body=`<div class="feeline"><b class="num">${money2(r.fee)}</b><span class="small">estimated, if you're booked at ${money2(b.amount)}. ${onNewTerms(b)?`If the agent accepts your quote, Orbyt invoices it, due ${PAY_DAYS} days after the acceptance.`:"The final fee is based on your final invoice amount."}</span></div>`;
-  else body=`<p class="small" style="margin:0">Once you send your bid, you'll see the estimated fee here. You only pay if you're booked.</p>`;
+  else if(b.amount)body=`<div class="feeline"><b class="num">${money2(r.fee)}</b><span class="small">estimated, if your quote is accepted at ${money2(b.amount)}. ${onNewTerms(b)?`If the agent accepts your quote, Orbyt invoices it, due ${PAY_DAYS} days after the acceptance.`:"The final fee is based on your final invoice amount."}</span></div>`;
+  else body=`<p class="small" style="margin:0">Once you send your bid, you'll see the estimated fee here. You only pay if your quote is accepted.</p>`;
   return `<div class="reqsec jobfee"><h3>Orbyt fee</h3>${body}<p class="small" style="margin:6px 0 0">${kindLine} The client pays you directly. ${r.award||(!ONTEAM.includes(b.status)&&onNewTerms(b))?`Orbyt invoices the fee on your accepted quote, due ${PAY_DAYS} days after the agent accepts it, and adjusts it to your final amount. `:`Orbyt invoices you ${PAY_DAYS} days after the job wraps. `}Ongoing service after the first job is never charged.</p></div>`}
 
 /* ---------- agent project page: one row per service, what needs the agent first ---------- */
@@ -1701,7 +1701,7 @@ document.addEventListener("click",e=>{const t=e.target.closest('[data-act="vbox"
 /* ---------- Ashleigh: a log of every email the portal sends ---------- */
 const EMAIL_KINDS={approved:"You're approved",admin_signup:"New sign-up (to you)",ready_review:"Ready to review (to you)",bid_request:"Bid request",bid_in:"New bid",bid_reminder:"Bid reminder",
   admin_bid_reminder:"Bid reminder (to you)",agent_intro:"Introduction",partner_intro:"Closing partner intro",job_done:"Job done",message_digest:"New messages",setup_reminder:"Finish setting up",
-  team_invite:"Team invite",assigned:"Tagged on a job",insurance_expiring:"Insurance expiring",insurance_expired:"Insurance expired",insurance_upload:"Insurance uploaded",insurance_fix:"Insurance needs a fix",
+  team_invite:"Team invite",booked:"Quote accepted",price_change:"Price change",price_change_request:"Price update request",assigned:"Tagged on a job",insurance_expiring:"Insurance expiring",insurance_expired:"Insurance expired",insurance_upload:"Insurance uploaded",insurance_fix:"Insurance needs a fix",
   insurance_ok:"Insurance approved",vendor_list_date_changed:"List date changed",vendor_project_canceled:"Project canceled",stepped_back:"Vendor stepped back",lost_reason:"Not picked",
   vendor_promo_on:"Special offer on",vendor_promo_renew:"Special offer renewal",card_request_agent:"Home team card",card_request_admin:"Home team card (to you)"};
 const emailKindLabel=k=>{k=String(k||"");const base=k.split(":")[0];return EMAIL_KINDS[base]||(base.startsWith("expiring")?"Insurance expiring":base.startsWith("admin_")?base.slice(6).replace(/_/g," ").replace(/^./,c=>c.toUpperCase())+" (to you)":base.replace(/_/g," ").replace(/^./,c=>c.toUpperCase()))};

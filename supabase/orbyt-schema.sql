@@ -5539,7 +5539,7 @@ notify pgrst, 'reload schema';
 -- Orbyt update 43: updated terms (Matt's v2): acceptance books the vendor, price changes as updated quotes
 -- When an agent accepts a quote on an introduction made after the terms were posted, for a vendor on the updated terms
 -- (accepted them, or from the effective date for everyone), the vendor is booked right away. Older jobs keep the confirm step.
--- The vendor gets a "You're booked" email. Booked jobs can record price changes, with emails both ways.
+-- The vendor gets a "Quote accepted" email. Accepted jobs can record price changes, with emails both ways.
 -- Keep the dates in public.vendor_on_new_terms in sync with TERMS_UPDATE in the portal. Safe to run more than once.
 
 alter table public.bids add column if not exists price_changed_at  timestamptz;
@@ -5633,10 +5633,10 @@ begin
         'See my requests', 'passed');
     elsif new.status = 'selected' and old.status in ('submitted', 'changes') and v.id is not null then
       -- updated terms: the agent accepting the quote books the vendor, with no confirm step
-      perform public.orbyt_email(array[public.vendor_email(v.id)], 'You''re booked for ' || p.address, 'You''re booked',
+      perform public.orbyt_email(array[public.vendor_email(v.id)], 'Your quote for ' || p.address || ' was accepted', 'Quote accepted',
         public.ep('Good news, ' || public.h(public.first_name(coalesce(v.contact_name, v.name))) || '. ' || public.h(p.agent_name) || ' accepted your quote of '
-                  || public.money_text(new.amount) || ' for the ' || public.h(cat) || ' at ' || place || ', so you''re booked for the job.')
-        || public.ep('Reach out to ' || public.h(public.first_name(p.agent_name)) || ' to schedule, and send your agreement and payment details to the client directly. If you agree a price change, update your quote in the portal within 1 business day.'),
+                  || public.money_text(new.amount) || ' for the ' || public.h(cat) || ' at ' || place || ', so the job is yours.')
+        || public.ep('Reach out to ' || public.h(public.first_name(p.agent_name)) || ' to schedule, and set up your agreement and any deposit or payment with the client directly. If you agree a price change, update your quote in the portal within 1 business day.'),
         'See the job', 'booked');
     elsif new.status = 'selected' then
       perform public.orbyt_email(team, vname || ' confirmed the ' || cat || ' at ' || p.address, 'Booked and confirmed',

@@ -3951,6 +3951,7 @@ const termsForm=r=>{const v=r!=="agent"?vendorById(myVendorId()):null;
     ${r!=="agent"?bizFields("tm",v):""}
     <label class="checkrow top"><input type="checkbox" id="tm-ok" name="ok"> <span>I've read and agree to the ${termsLink(r)}${r==="vendor"?", including the fees in Schedule 1":""}.</span></label>
     ${r!=="agent"?authorityBox("tm",v&&v.legalName):""}
+    <label class="field" style="max-width:420px"><span>Your full name</span><input type="text" id="tm-sign" name="signer" autocomplete="name" placeholder="Type your name to sign"><small class="small">Typing your name here is your electronic signature.</small></label>
     <p class="small" style="margin:0">Read how Orbyt handles your information in our <a href="${esc(new URL("privacy.html",portalHome()).href)}" target="_blank" rel="noopener">Privacy Policy</a>.</p>
     <p class="small warntext tmerr" role="alert" style="margin:0" hidden></p>
     <div class="actions"><button class="btn" type="submit">Agree and continue</button><button class="btn ghost" type="button" data-act="signout">Sign out</button></div></form>`};
@@ -3958,9 +3959,8 @@ function termsGate(){
   const r=termsRole(),done=!!termsAccepted(S.uid,r);
   if(termsUpdateDue()){const name={vendor:"Vendor Terms of Use",agent:"Agent Terms of Use",partner:"Closing Partner Agreement"}[r];
     return `<section class="hello"><div><div class="eyebrow">We've updated our terms</div><h1>Please review the updated ${esc(name)}</h1>
-      <p>Here's what's changing. The full terms are linked below, and you only need to do this once.</p>
-      <ul class="tnlist">${termsUpdatePoints(r).map(x=>`<li>${x}</li>`).join("")}</ul>
-      <p class="small">Jobs from introductions made before ${esc(fmtDate(TERMS_UPDATE.posted))} finish under the earlier terms.</p></div></section>${termsForm(r)}`}
+      <p>Here's what's changing.</p>
+      <ul class="tnlist">${termsUpdatePoints(r).map(x=>`<li>${x}</li>`).join("")}</ul></div></section>${termsForm(r)}`}
   if(r==="partner"){const v=vendorById(myVendorId()),first=String(v.contactName||"").split(" ")[0]||v.name;
     return `<section class="hello"><div><div class="eyebrow">Welcome to the Orbyt network</div><h1>Your listing is live, ${esc(first)}</h1>
       <p>Here's how your closing partner listing works${done?".":", and the updated agreement to accept. Your first 90 days are free from the day you accept it."}</p></div></section>
@@ -3977,10 +3977,11 @@ function termsGate(){
 }
 document.addEventListener("submit",e=>{const f=e.target.closest('form[data-form="acceptterms"]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
   const r=termsRole();if(!r)return;const el=f.querySelector(".tmerr"),fd=new FormData(f);
-  const bad=r!=="agent"&&bizErr(fd)?bizErr(fd):!fd.get("ok")?`Check the box to agree to the ${TERMS[r].title}.`:"";
+  const bad=r!=="agent"&&bizErr(fd)?bizErr(fd):!fd.get("ok")?`Check the box to agree to the ${TERMS[r].title}.`:String(fd.get("signer")||"").trim().length<3?"Type your full name to sign.":"";
   if(bad){if(el){el.textContent=bad;el.hidden=false}return}
   const args={p_version:TERMS[r].version,p_user_agent:navigator.userAgent.slice(0,300)};
-  guard(async()=>{let res=await sb.rpc("accept_terms",r!=="agent"?{...args,p_details:bizData(fd)}:args);
+  guard(async()=>{const signer=String(fd.get("signer")||"").trim();
+    let res=await sb.rpc("accept_terms",{...args,p_details:r!=="agent"?{...bizData(fd),signer_name:signer}:{signer_name:signer}});
     // before update 10 is run, the database only knows the two-field version
     if(res.error&&r==="vendor"&&/function|p_details|schema cache/i.test(res.error.message||""))res=await sb.rpc("accept_terms",args);
     fail(res.error,"terms");
@@ -4001,14 +4002,14 @@ function agreementViewer(){
 const termsWhen=a=>`${esc(fmtStamp(a.accepted_at))}${a.source==="signup"?" at sign-up":" in the portal"}`;
 function agreementLine(v){const t=v.userId&&termsAccepted(v.userId,typeof isPartner==="function"&&isPartner(v)?"partner":"vendor"),old=agreementsFor(v.id)[0];if(!v.userId&&!old)return"";
   const rows=[];
-  if(t)rows.push(`<p class="small" style="margin:6px 0 0">Agreed to the ${termsLink("vendor","Vendor Terms of Use")} ${termsWhen(t)}</p>`);
+  if(t)rows.push(`<p class="small" style="margin:6px 0 0">Agreed to the ${termsLink("vendor","Vendor Terms of Use")} ${termsWhen(t)}${t.signer_name?`, signed by ${esc(t.signer_name)}`:""}</p>`);
   else if(v.userId)rows.push(`<p class="small warntext" style="margin:6px 0 0">${v.approved===false?"Hasn't agreed to the current Vendor Terms of Use. They'll be asked right after you approve them.":"Hasn't agreed to the current Vendor Terms of Use yet. They'll be asked when they next sign in."}</p>`);
   if(old)rows.push(`<p class="small" style="margin:6px 0 0">Earlier agreement signed ${esc(fmtStamp(old.signed_at))} by ${esc(old.signer_name)} · <button class="linkbtn" data-act="agview" data-id="${esc(old.id)}">View</button></p>`);
   if(v.userId)rows.push(smsLine(v.userId).replace('<div class="small">','<div class="small" style="margin:6px 0 0">'));
   return rows.join("")}
 const agreementPill=v=>v.userId&&v.approved!==false&&Array.isArray(D.terms_acceptances)&&!termsAccepted(v.userId,typeof isPartner==="function"&&isPartner(v)?"partner":"vendor")?' <span class="pill late">Terms not accepted</span>':"";
 const agentTermsLine=uid=>{if(!uid)return"";const t=termsAccepted(uid,"agent");
-  return (t?`<div class="small">Agreed to terms ${esc(fmtStamp(t.accepted_at))}</div>`:`<div class="small warntext">Hasn't agreed to terms yet</div>`)+smsLine(uid)};
+  return (t?`<div class="small">Agreed to terms ${esc(fmtStamp(t.accepted_at))}${t.signer_name?`, signed by ${esc(t.signer_name)}`:""}</div>`:`<div class="small warntext">Hasn't agreed to terms yet</div>`)+smsLine(uid)};
 const myAgreementBtn=()=>{const r=myRole();if(!r)return"";const old=r==="vendor"&&agreementsFor(myVendorId())[0];
   return `<button class="linkbtn" data-act="mydetails">My details</button>${old?`<button class="linkbtn" data-act="agview" data-id="${esc(old.id)}">Signed agreement</button>`:""}`};
 function printAgreement(html){

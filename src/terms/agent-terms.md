@@ -4,7 +4,7 @@
 
 These Agent Terms of Use (the **\"Terms\"**) are a binding agreement between Orbyt LLC, a California limited liability company located at 711 S Nardo Ave, Suite 308, Solana Beach, California 92075 (**\"Orbyt\"**), and the real estate agent who registers to use the Orbyt vendor network (**\"Agent\"**). Orbyt and Agent are each a \"party\" and together the \"parties.\"
 
-**How Agent accepts these Terms.** Agent accepts these Terms, and they take effect, on the date Agent checks the box or clicks to agree to these Terms when creating an account through the Orbyt website or portal (together, the **\"Portal\"**). No signature is required.  If Agent does not agree to these Terms, Agent must not use the Services.
+**How Agent accepts these Terms.** Agent accepts these Terms, and they take effect, on the date Agent checks the box or clicks to agree to these Terms when creating an account through the Orbyt website or portal (together, the **\"Portal\"**). No handwritten signature is required. The person accepting may be asked to type their name, which serves as their electronic signature, and Agent agrees that this, and checking the box or clicking to agree, have the same effect as a handwritten signature.  If Agent does not agree to these Terms, Agent must not use the Services.
 
 **Teams and brokerages.** If Agent registers on behalf of a team or brokerage, the person registering confirms they are authorized to bind it, and \"Agent\" includes that team or brokerage and each of its members who use the Services.
 

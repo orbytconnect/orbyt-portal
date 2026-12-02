@@ -4,7 +4,7 @@
 
 These Vendor Terms of Use (the **\"Terms\"**) are a binding agreement between Orbyt LLC, a California limited liability company located at 711 S Nardo Ave, Suite 308, Solana Beach, California 92075 (**\"Orbyt\"**), and the business that registers to join the Orbyt vendor network (**\"Vendor\"**). Orbyt and Vendor are each a \"party\" and together the \"parties.\"
 
-**How Vendor accepts these Terms.** Vendor accepts these Terms, and they take effect, on the date Vendor checks the box or clicks to agree to these Terms when creating a vendor account or joining the network through the Orbyt website or vendor portal (together, the **\"Portal\"**). No signature is required.  If Vendor does not agree to these Terms, Vendor must not join the network or use the Portal.
+**How Vendor accepts these Terms.** Vendor accepts these Terms, and they take effect, on the date Vendor checks the box or clicks to agree to these Terms when creating a vendor account or joining the network through the Orbyt website or vendor portal (together, the **\"Portal\"**). No handwritten signature is required. The person accepting may be asked to type their name, which serves as their electronic signature, and Vendor agrees that this, and checking the box or clicking to agree, have the same effect as a handwritten signature.  If Vendor does not agree to these Terms, Vendor must not join the network or use the Portal.
 
 **Authority.** The person accepting these Terms confirms that they are authorized to bind Vendor. If they are not, they are personally bound by these Terms. Vendor is responsible for everyone who uses the Portal or acts for Vendor, and any breach by them is a breach by Vendor.
 

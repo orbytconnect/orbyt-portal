@@ -609,7 +609,7 @@ function termsUpdatePoints(r){
       "<b>If the price or scope changes</b> after acceptance, whether the agent or client asks or you need to make the change, agree it with them first, then update your quote in the portal within 1 business day. It doesn't need to be accepted again. The fee is adjusted to the final amount you bill.",
       "<b>If a job is cancelled after acceptance,</b> or the client doesn't pay, the fee on the accepted quote is still owed.",
       "<b>Closing partner services</b> you list separately are never part of the vendor network or its fees.",
-      "<b>Going forward,</b> updates take effect as soon as they're posted here, with a notice in the portal and an email. They never apply to introductions already made."],
+      "<b>Going forward,</b> updates take effect as soon as they're posted here, with a notice in the portal and an email."],
     agent:["<b>Accepting a vendor's quote commits them to the job</b> at that price, scope and timing, so accept only what you or your client intend to go ahead with.",
       "<b>Record every hire in the portal.</b> Accept the quote before the vendor starts. If your client hires one directly, record it within 2 business days.",
       "<b>If the price or scope changes</b> after you accept, whether you or your client asked or the vendor needs to make the change, agree it with the vendor first. Then they update their quote in the portal within 1 business day, or you can ask them to. It doesn't need to be accepted again, and you never owe Orbyt anything.",

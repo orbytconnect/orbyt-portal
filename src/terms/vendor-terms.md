@@ -1,10 +1,10 @@
 # ORBYT VENDOR TERMS OF USE
 
-*Last updated: October 25, 2026*
+*Last updated: December 1, 2026*
 
 These Vendor Terms of Use (the **\"Terms\"**) are a binding agreement between Orbyt LLC, a California limited liability company located at 711 S Nardo Ave, Suite 308, Solana Beach, California 92075 (**\"Orbyt\"**), and the business that registers to join the Orbyt vendor network (**\"Vendor\"**). Orbyt and Vendor are each a \"party\" and together the \"parties.\"
 
-**How Vendor accepts these Terms.** Vendor accepts these Terms, and they take effect, on the earliest of the date Vendor (a) checks the box or clicks to agree to these Terms when creating a vendor account or joining the network through the Orbyt website or vendor portal (together, the **\"Portal\"**), (b) accepts, responds to, quotes on, or performs work from an Introduction, or (c) pays any fee or buys a promotion. No signature is required. If Vendor does not agree to these Terms, Vendor must not join the network or use the Portal.
+**How Vendor accepts these Terms.** Vendor accepts these Terms, and they take effect, on the date Vendor checks the box or clicks to agree to these Terms when creating a vendor account or joining the network through the Orbyt website or vendor portal (together, the **\"Portal\"**). No signature is required.  If Vendor does not agree to these Terms, Vendor must not join the network or use the Portal.
 
 **Authority.** The person accepting these Terms confirms that they are authorized to bind Vendor. If they are not, they are personally bound by these Terms. Vendor is responsible for everyone who uses the Portal or acts for Vendor, and any breach by them is a breach by Vendor.
 
@@ -12,27 +12,35 @@ These Vendor Terms of Use (the **\"Terms\"**) are a binding agreement between Or
 
 ## 1. How the Network Works
 
-**1.1 What Orbyt does.** Orbyt runs an on-demand, trusted vendor network that introduces real estate agents to local vendors who can get homes ready to list, sell, or move into. Orbyt\'s role is limited to making introductions and providing the Portal (together, the **\"Services\"**).
+**1.1 What Orbyt does.** Orbyt runs an on-demand, trusted vendor network that introduces real estate agents to local vendors who can get homes ready to list, sell, or move into. Orbyt\'s role is limited to making introductions and providing the Portal (together, the **\"Services\"**). The Portal also includes a closing partner directory, which is separate from the vendor network.
 
 **1.2 Defined terms.** In these Terms:
 
 > \(a\) **\"Agent\"** means a real estate agent, broker, or brokerage, and its team members.
 >
-> \(b\) **\"Introduction\"** means Orbyt introducing Vendor to an Agent for a specific property or project. That Agent is an **\"Introduced Agent\"** and that property is an **\"Introduced Property.\"**
+> \(b\) **\"Introduction\"** means Orbyt introducing Vendor to an Agent for a specific property or project, whether or not Orbyt introduces other vendors for the same property or project at the same time. That Agent is an **\"Introduced Agent\"** and that property is an **\"Introduced Property.\"**
 >
 > \(c\) **\"Client\"** means whoever hires Vendor for a Job, whether an Agent, a seller, a buyer, a homeowner, a property manager, or anyone else.
 >
-> \(d\) **\"Job\"** means any work Vendor performs, or agrees to perform, for a Client that comes from an Introduction. The work itself is the **\"Vendor Services.\"**
+> \(d\) **\"Job\"** means any work Vendor performs, or agrees to perform, for a Client that comes from an Introduction. The work itself is the **\"Vendor Services.\"** A Job does not include any service Vendor lists as a Closing Partner.
 >
 > \(e\) **\"Client Contract\"** means the quote, estimate, proposal, work order, invoice, or contract between Vendor and a Client for a Job, whether written, electronic, or oral.
 >
 > \(f\) **\"Orbyt Parties\"** means Orbyt, its affiliates, and each of their owners, members, managers, officers, employees, contractors, agents, successors, and assigns.
 >
 > \(g\) **\"Claim\"** means any claim, demand, complaint, lawsuit, arbitration, investigation, lien, or other proceeding, whether threatened or actual.
+>
+> \(h\) **\"Offer\"** means Vendor\'s quote for a Job, including its price, scope, and expected dates, submitted through the Portal in response to an Introduction. The Portal asks Vendor to include an expiration date with each Offer. An Offer can be accepted through the end of that date and not afterward. If Vendor does not include an expiration date, the Offer does not expire.
+>
+> \(i\) **\"Acceptance\"** means the Introduced Agent, on its own behalf or for its Client, accepting Vendor\'s Offer in the Portal while the Offer is open. The date the Agent does this is the \"Acceptance Date.\"
+>
+> \(j\) **\"Closing Partner\"** means a mortgage lender, loan originator, title company, escrow company, insurance agency, home inspection company, or other settlement service provider listed in the Orbyt closing partner directory.
 
-**1.3 No guaranteed work.** Orbyt decides which Introductions to make based on what each property needs. Orbyt does not promise any number of Introductions, Jobs, or any level of income, and may introduce other vendors in the same category or area.
+**1.3 An open marketplace, not an exclusive referral.** Orbyt runs the network as an open marketplace. For each request Orbyt receives from an Agent, Orbyt will usually introduce several vendors, including more than one vendor in the same category, so that the Agent and its Client can compare and choose. This is how the network normally works, and Vendor should assume that every Introduction is also made to other vendors unless Orbyt tells Vendor otherwise in writing. Orbyt decides which vendors, and how many, to introduce based on what each property needs. Orbyt does not promise any number of Introductions, Jobs, or any level of income, and nothing in these Terms gives Vendor exclusivity for any Agent, Client, property, category, or area.
 
-**1.4 Responding to Introductions.** Vendor will respond to each Introduction within forty-eight (48) hours by accepting it, declining it, or asking for more information. Vendor is free to decline any Introduction or Job, and Orbyt will not penalize, suspend, or remove Vendor for declining. If Vendor does not respond in time, Orbyt may offer the Introduction to another vendor.
+**1.4 Responding to Introductions.** Vendor will respond to each Introduction within forty-eight (48) hours by submitting an Offer, declining the Introduction, or asking for more information. Vendor is free to decline any Introduction, and Orbyt will not penalize, suspend, or remove Vendor for declining. If Vendor submits an Offer, Vendor is bound by it. When the Introduced Agent submits an Acceptance of the Offer while it is open, the Acceptance books Vendor for the Job at the price, scope, and dates in the Offer, and Vendor must perform it under Section 4.1. The Agent or its Client decides which vendor, if any, to hire, and the Agent records that choice by an Acceptance in the Portal. An Offer does not reserve the Job for Vendor, and Orbyt may introduce additional vendors at any time, including if Vendor does not respond in time. Vendor will not start work on a Job from an Introduction until it has received an Acceptance, unless the Client has hired Vendor directly, in which case Section 8.2(d) applies.
+
+**1.5 Closing Partner services.** A business can be both a Vendor and a Closing Partner. These Terms apply only to the services Vendor offers as a Vendor. They never apply to a service Vendor lists as a Closing Partner, which is governed by Vendor\'s separate Closing Partner agreement with Orbyt. Orbyt does not make Introductions for, and charges no fee under these Terms on, a service Vendor lists as a Closing Partner, and Vendor will not list the same service as both. If these Terms and the Closing Partner agreement conflict about a service Vendor lists as a Closing Partner, the Closing Partner agreement governs.
 
 ## 2. Orbyt Is Not a Party to Vendor\'s Jobs
 
@@ -66,17 +74,17 @@ Vendor agrees to the following for as long as it is in the network.
 
 **3.5 Insurance does not limit responsibility.** These insurance requirements are minimums. They do not limit Vendor\'s obligations or liability under these Terms. Orbyt does not waive any requirement by failing to request, review, or object to a certificate or policy.
 
-**3.6 Vendor Personnel.** Vendor will make sure that all Vendor Personnel are qualified, trained, supervised, lawfully employed or engaged, properly classified, and paid. Subcontractors must hold the licenses and insurance their work requires. Vendor is responsible for the acts and omissions of all Vendor Personnel as if they were Vendor\'s own. To the extent permitted by law, Vendor will screen Vendor Personnel before they enter any occupied or listed home.
+**3.6 Vendor Personnel.** Vendor will make sure that all Vendor Personnel are qualified, trained, supervised, lawfully employed or engaged, properly classified, and paid. Subcontractors must hold the licenses and insurance their work requires. Vendor is responsible for the acts and omissions of all Vendor Personnel as if they were Vendor\'s own. To the extent permitted by law, Vendor will screen Vendor Personnel before they enter any occupied or listed home. Vendor decides whom it hires or engages and how it screens, trains, supervises, schedules, and pays Vendor Personnel. Orbyt does not hire, fire, supervise, direct, schedule, train, or pay Vendor Personnel, does not set their wages or working conditions, and does not carry out or verify Vendor\'s screening. No Vendor Personnel is an employee or joint employee of any Orbyt Party.
 
 **3.7 Quality of work.** Vendor will perform each Job professionally, safely, in a good and workmanlike manner consistent with industry standards, in line with the Client Contract and the law, and will respond to Clients promptly.
 
 ## 4. Delivering on Jobs
 
-**4.1 Vendor\'s commitment.** Once Vendor accepts a Job, Vendor will perform it on the schedule and to the scope agreed with the Client, and will show up when committed.
+**4.1 Vendor\'s commitment.** Once the Introduced Agent submits an Acceptance of Vendor\'s Offer, Vendor is booked for the Job and will perform it on the schedule and to the scope agreed with the Client, and will show up when committed.
 
 **4.2 Time-sensitive work.** Vendor understands that listing work is often tied to deadlines such as photography, open houses, list dates, inspections, escrow, and closing, and that late, incomplete, or defective work can cause a Client losses. As between Vendor and the Orbyt Parties, Vendor alone bears all responsibility and liability for those losses.
 
-**4.3 Delays and problems.** Vendor will tell the Client, and Orbyt, as soon as possible and in any case within twenty-four (24) hours after Vendor becomes aware that it may miss a committed date, cannot complete a Job, or needs to materially change the price or scope.
+**4.3 Delays and problems.** Vendor will tell the Client, and Orbyt, as soon as possible and in any case within twenty-four (24) hours after Vendor becomes aware that it may miss a committed date, cannot complete a Job, or needs to materially change the price or scope. Section 8.2(a) separately requires Vendor to report an agreed price change within one (1) business day.
 
 **4.4 No abandonment.** Vendor will not abandon a Job or fail to appear without notice. If Vendor cannot complete a Job, Vendor will promptly tell the Client, cooperate in handing the work over to a replacement, and refund any payment for work not performed as required by the Client Contract and the law.
 
@@ -116,29 +124,35 @@ Vendor agrees to the following for as long as it is in the network.
 
 ## 8. Fees
 
-**8.1 Fee Schedule.** Vendor will pay Orbyt the fees in Schedule 1 (the **\"Fee Schedule\"**), as updated under Section 8.7.
+**8.1 Fee Schedule.** Vendor will pay Orbyt the fees in Schedule 1 (the **\"Fee Schedule\"**), as updated under Section 18.2.
 
-> \(a\) **First job fee.** Applies to the first Protected Job (defined in Section 9.3) Vendor completes for each Introduced Agent, including for any client that Agent represents or refers to Vendor.
+> \(a\) **First job fee.** Applies to the first Protected Job (defined in Section 9.3) Vendor is hired for by each Introduced Agent, including for any client that Agent represents or refers to Vendor.
 >
 > \(b\) **Repeat fee.** Applies to each later Protected Job with the same Introduced Agent or Introduced Client during the Protection Period, whether it is booked through Orbyt or directly.
 >
-> \(c\) **Job value.** Fees are calculated on the final amount Vendor bills the Client for the Job, not including sales tax.
+> \(c\) **Job value.** Fees are calculated on the final amount Vendor bills the Client for the Job, not including sales tax. Orbyt first invoices the fee on the accepted Offer and adjusts it to the final amount under Section 8.2(c). If the Job is cancelled or the Client does not pay, the fee on the accepted Offer is still owed under Section 8.4.
 >
 > \(d\) **Staging extensions.** For staging Jobs, fees apply to the initial staging contract only. Monthly extensions while the home is still on the market are not subject to any fee.
 
-**8.2 Reporting and payment.** Within five (5) business days after a Job is completed, Vendor will report the final invoice amount to Orbyt through the Portal or by email to ashleigh@orbytconnect.com. Orbyt may confirm the amount with the Introduced Agent and will then send Vendor an invoice. Payment is due within fifteen (15) days after the Job is completed.
+**8.2 Offers, Acceptance, and payment.** Fees are paid as follows:
+
+> \(a\) **Offers in the Portal.** Vendor will submit each Offer through the Portal and keep it accurate. If Vendor agrees any change to the price of a Job with the Introduced Agent or Client, whether before or after work starts, Vendor will report it to Orbyt within one (1) business day after agreeing to it by submitting an updated Offer in the Portal. If the scope of a Job changes materially before work starts, Vendor will also update the Offer. An updated Offer replaces the earlier Offer for the Job. It records a price already agreed, so it does not need a new Acceptance and does not change the Acceptance Date.
+>
+> \(b\) **Payment due from Acceptance.** After an Acceptance, Orbyt will send Vendor an invoice for the fee calculated on the accepted Offer. Payment is due within fifteen (15) days after the Acceptance Date, whether or not the Job has started or been completed.
+>
+> \(c\) **Adjustment to the final amount.** Within five (5) business days after a Job is completed, Vendor will report the final amount it billed the Client to Orbyt through the Portal or by email to ashleigh@orbytconnect.com. Orbyt may confirm the amount with the Introduced Agent. If the final amount is higher than the accepted Offer, Orbyt will invoice the difference, due within fifteen (15) days of that invoice. If it is lower, Orbyt will credit the difference against Vendor\'s next fee, or refund it if no further fee becomes due within sixty (60) days. The adjustment is based on the amount Vendor bills, whether or not the Client pays it.
+>
+> \(d\) **Jobs without an Acceptance.** If Vendor agrees a Protected Job with a Client without an Acceptance, including a Job booked directly under Section 9.3, Vendor will report it and the agreed price to Orbyt through the Portal within five (5) business days after agreeing it. The fee is calculated on that agreed price, adjusted under Section 8.2(c), and is due within fifteen (15) days after the date Vendor agreed the Job with the Client.
 
 **8.3 Saved payment methods.** Payments are processed by Orbyt\'s third-party payment processor under its terms. Orbyt does not store full card or bank account numbers. If Vendor saves a card or bank account in the Portal, Vendor authorizes Orbyt, through its processor, to charge it for each Orbyt invoice on or after the due date. Orbyt will send each invoice at least five (5) days before charging it. Vendor may withdraw this authorization by removing the payment method from the Portal. Doing so does not affect amounts already due.
 
-**8.4 Cancelled or unpaid Jobs.** No fee is owed on a Job that is cancelled before any work is done, or for any amount the Client does not pay Vendor. If Vendor later collects that amount, the fee on it is due within fifteen (15) days of collection.
+**8.4 Fee earned on selection.** The fee pays for Orbyt\'s Introduction. No fee is owed if Vendor is not chosen. Once Vendor receives an Acceptance, or agrees a Protected Job with a Client under Section 8.2(d), the fee on the accepted Offer or agreed price is earned. If the Job is later cancelled, or the Client does not pay Vendor, that fee is still owed and is not reduced or refunded. Section 8.2(c) adjusts the fee only where the Job goes ahead and Vendor bills a different final amount.
 
 **8.5 Late payment.** If a fee is past due, Orbyt may pause new Introductions and any promoted placement until it is paid. Amounts more than thirty (30) days past due accrue a late charge of 1.5% per month, or the maximum allowed by law if less. Vendor will pay Orbyt\'s reasonable costs of collecting past-due amounts, including attorneys\' fees.
 
 **8.6 Records and invoice disputes.** Vendor will keep records of each Job for two (2) years after completion and will provide copies of Client invoices on request. If Vendor under-reports a Job, Vendor will pay the fee shortfall within fifteen (15) days of notice. Vendor must raise any dispute about an Orbyt invoice in writing within thirty (30) days of the invoice date. Otherwise the invoice is final.
 
-**8.7 Changes to fees.** Orbyt may change the Fee Schedule or introduce subscription plans in the same way as any other change to these Terms under Section 18.2. Orbyt will post the updated Fee Schedule in the Portal and on the Orbyt website, with a notice of the change and the date it takes effect, at least thirty (30) days before it takes effect. Fee changes apply only to Introductions made after the change takes effect. Vendor\'s continued use of the Services or the Portal after that date means Vendor accepts the change. If Vendor does not agree, Vendor must leave the network before the change takes effect.
-
-**8.8 Taxes.** Fees do not include taxes. Vendor is responsible for all taxes on its own income and on the Vendor Services.
+**8.7 Taxes.** Fees do not include taxes. Vendor is responsible for all taxes on its own income and on the Vendor Services.
 
 ## 9. First Job Protection and Non-Circumvention
 
@@ -146,7 +160,7 @@ Vendor agrees to the following for as long as it is in the network.
 
 **9.2 Protected relationships.** When Orbyt introduces Vendor to an Agent, Vendor\'s relationship with that Introduced Agent, and with the seller or other Client for the Introduced Property (an **\"Introduced Client\"**), is protected for the Protection Period. The **\"Protection Period\"** for each Introduced Agent and Introduced Client runs until twelve (12) months after the most recent Introduction Orbyt made between them and Vendor, and is extended under Section 9.6 if Vendor leaves the network.
 
-**9.3 Fees apply however the Job is booked.** During the Protection Period, every paid Job Vendor does for an Introduced Agent, for any client that Introduced Agent represents or refers to Vendor, or for an Introduced Client, including at another property, is a **\"Protected Job\"**. Each Protected Job carries the fees in Section 8.1, whether it is booked through Orbyt or directly. Every Job booked through the Portal comes from an Introduction and carries a fee, however long it has been since the first Introduction. Vendor will report each Protected Job under Section 8.2.
+**9.3 Fees apply however the Job is booked.** During the Protection Period, every paid Job Vendor does for an Introduced Agent, for any client that Introduced Agent represents or refers to Vendor, or for an Introduced Client, including at another property, is a **\"Protected Job\"**. Each Protected Job carries the fees in Section 8.1, whether it is booked through Orbyt or directly. Vendor will report each Protected Job under Section 8.2. A Protected Job does not include any service Vendor lists as a Closing Partner.
 
 **9.4 Non-circumvention.** Vendor will not, directly or indirectly, ask, encourage, or agree with any Introduced Agent or Introduced Client to book work outside of Orbyt to avoid a fee. Vendor will not offer a discount for booking directly, and will not split, delay, re-label, or under-report any Job to avoid a fee.
 
@@ -196,7 +210,7 @@ Vendor may choose to run promotions that increase its visibility to Agents, at t
 
 **12.5 Return and duration.** When Vendor leaves the network, or when Orbyt asks, Vendor will delete or return Client Information and Orbyt\'s information, except what it needs to finish an active Job or must keep by law. These obligations continue for two (2) years after Vendor leaves the network, for trade secrets for as long as they remain trade secrets, and for property access information for as long as it could still be used.
 
-**12.6 How Orbyt uses Vendor\'s information.** Orbyt may share Vendor\'s profile and contact information with Agents and Clients to make Introductions, and will otherwise handle personal information as described in Orbyt\'s Privacy Policy at [portal.orbytconnect.com/privacy.html](https://portal.orbytconnect.com/privacy.html).
+**12.6 How Orbyt uses Vendor\'s information.** Orbyt may share Vendor\'s profile and contact information with Agents and Clients to make Introductions, and will otherwise handle personal information as described in Orbyt\'s Privacy Policy at portal.orbytconnect.com/privacy.html.
 
 ## 13. Independent Businesses and Disclaimers
 
@@ -284,7 +298,7 @@ Vendor may choose to run promotions that increase its visibility to Agents, at t
 
 **18.1 Changes to the Services.** Orbyt may change, suspend, or discontinue any part of the Services or the Portal at any time.
 
-**18.2 Changes to these Terms.** Orbyt may update these Terms from time to time. Orbyt will post each updated version in the Portal and on the Orbyt website, with a notice of the change and the date it takes effect, at least thirty (30) days before it takes effect. Orbyt may also tell Vendor by email but is not required to. Vendor should check the Portal regularly. Section 8.7 applies the same process to fee changes. Changes apply going forward only. Vendor\'s continued use of the Services or the Portal after a change takes effect means Vendor accepts the updated Terms. If Vendor does not agree, Vendor must leave the network before the change takes effect.
+**18.2 Changes to these Terms.** Orbyt may make changes to these Terms, including the Fee Schedule and subscription plans, and to any policies referred to in them from time to time. After Vendor has affirmatively accepted these Terms, any later change will be effective upon posting of the revised Terms on the Portal. Notice of each change will be posted on the Portal for at least thirty (30) days, and an email notice will be sent to registered Vendors. Vendor is responsible for reviewing the notice and any changes. Vendor\'s continued use of the Services or the Portal after Orbyt posts a change means Vendor accepts the change. For the avoidance of doubt, a change does not apply to any Introduction made or Job accepted on or before the day the change is posted.
 
 **18.3 Disputes already pending.** No change to Section 19 applies to a dispute that either party had given notice of before the change was posted.
 
@@ -310,7 +324,7 @@ Vendor may choose to run promotions that increase its visibility to Agents, at t
 
 **20.1 Entire agreement.** These Terms, including Schedules 1, 2 and 3 and any policies referred to in them, are the entire agreement between the parties about the vendor network and replace any earlier discussions about it. If Vendor and Orbyt have signed a separate written agreement about the vendor network, that agreement controls where it conflicts with these Terms. Any confidentiality agreement the parties signed earlier stays in effect for information shared under it.
 
-**20.2 Notices and electronic communications.** Orbyt may send notices to the email address in Vendor\'s account or through the Portal. Vendor may send notices to Orbyt at ashleigh@orbytconnect.com. Vendor agrees to receive communications from Orbyt electronically, and agrees that electronic agreements, notices, and records satisfy any requirement that they be in writing. If Vendor gives Orbyt a mobile number, Vendor agrees to receive calls and texts from Orbyt about Introductions and its account. Message and data rates may apply, and Vendor may opt out of marketing messages at any time.
+**20.2 Notices and electronic communications.** Orbyt may send notices to the email address in Vendor\'s account or through the Portal. Vendor may send notices to Orbyt at ashleigh@orbytconnect.com. Vendor agrees to receive communications from Orbyt electronically, and agrees that electronic agreements, notices, and records satisfy any requirement that they be in writing. If Vendor gives Orbyt a mobile number and agrees in the Portal to receive texts, Vendor consents to receive calls and texts from Orbyt about Introductions and its account at that number. Message frequency varies and message and data rates may apply. Vendor can reply STOP to opt out at any time. Consent to marketing texts is not a condition of using the Services.
 
 **20.3 Assignment.** Vendor may not transfer these Terms without Orbyt\'s written consent, except to a buyer of Vendor\'s business who agrees to these Terms. Orbyt may transfer these Terms to an affiliate or to a successor to its business.
 
@@ -329,13 +343,13 @@ Vendor pays fees only on Jobs that come from Introductions, as set out in Sectio
 **First job with a new Introduced Agent.** Sliding scale by job value. Each portion of the job is charged at its own rate, like tax brackets, so a bigger job never moves to a higher rate.
 
   -----------------------------------------------------------------------
-  **Portion of job value**            **Rate**
-  ----------------------------------- -----------------------------------
-  First \$1,000                       12%
+  **Portion of job value**                        **Rate**
+  ----------------------------------------------- -----------------------
+  First \$1,000                                   12%
 
-  \$1,001 to \$5,000                  8%
+  \$1,001 to \$5,000                              8%
 
-  Above \$5,000                       5%
+  Above \$5,000                                   5%
   -----------------------------------------------------------------------
 
 \$25 minimum and \$600 cap per Job.
@@ -356,8 +370,12 @@ Vendor will include the following notice, or wording that is substantially the s
 
 Every Vendor carries the insurance in Section 3.3 and uploads a certificate under Section 3.4. This Schedule sets when Orbyt LLC must also be named as an additional insured, based on the services Vendor offers. If Vendor offers services in more than one group, the strictest requirement applies. Orbyt may update this Schedule under Section 18.2.
 
-| **Group** | **Services** | **Orbyt named as additional insured** |
-|---|---|---|
-| Higher risk | General contractor and remodeling, roofing, plumbing, electrical, HVAC, concrete, flooring, drywall, fencing, garage doors, appliance repair, solar panel cleaning, pest control, and tree service | Required before Vendor\'s first Introduction |
-| Standard | Handyman, landscaping, pool services, moving, junk removal, gutter cleaning, pressure washing, window cleaning, and staging | Required within thirty (30) days after Orbyt approves Vendor |
-| Lower risk | All other services, including cleaning, carpet cleaning, painting, photography, organizing, signage, and home inspection | Not required |
+  ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  **Group**     **Services**                                                                                                                                                                                         **Orbyt named as additional insured**
+  ------------- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- --------------------------------------------------------------
+  Higher risk   General contractor and remodeling, roofing, plumbing, electrical, HVAC, concrete, flooring, drywall, fencing, garage doors, appliance repair, solar panel cleaning, pest control, and tree service   Required before Vendor\'s first Introduction
+
+  Standard      Handyman, landscaping, pool services, moving, junk removal, gutter cleaning, pressure washing, window cleaning, and staging                                                                          Required within thirty (30) days after Orbyt approves Vendor
+
+  Lower risk    All other services, including cleaning, carpet cleaning, painting, photography, organizing, and signage                                                                                              Not required
+  ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

@@ -565,7 +565,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 .emptystate{border:1px dashed var(--line);border-radius:var(--r);padding:40px 24px;text-align:center;background:var(--surface)}
 .emptystate p{max-width:54ch;margin:8px auto 18px;color:var(--ink-2)}
 .banner{border-radius:8px;padding:10px 14px;font-size:14px;margin-top:16px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2)}
-.banner.warn{color:var(--warn)}
+.banner.warn{color:var(--warn)}.tnotice{background:#FBF6E6;border-color:#E6D7A3;color:var(--ink)}.tnrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}.tnacts{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.tnlist{margin:10px 0 2px;padding-left:20px;display:grid;gap:6px;line-height:1.5}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--primary);color:var(--on-primary);padding:10px 18px;border-radius:999px;font-size:14px;z-index:20;max-width:calc(100% - 32px)}
 @media (prefers-reduced-motion:no-preference){.toast{animation:up .2s ease-out}@keyframes up{from{transform:translate(-50%,8px);opacity:0}}}
 </style>
@@ -702,7 +702,7 @@ const quoteOpen=b=>!!b&&b.amount!=null&&["submitted","changes"].includes(b.statu
 const quoteExpired=b=>quoteOpen(b)&&!!b.expiresOn&&b.expiresOn<isoDay(new Date());
 const quoteExp=b=>!quoteOpen(b)?"":b.expiresOn?(quoteExpired(b)?"Quote expired "+fmtDate(b.expiresOn):"Quote expires "+fmtDate(b.expiresOn)):"Quote does not expire.";
 const timeline=b=>[workDays(b),canStart(b),quoteExp(b)].filter(Boolean).join(" · ");
-function selBtn(b){return quoteExpired(b)?`<span class="small warntext">Quote expired ${esc(fmtDate(b.expiresOn))}. Request changes for an updated quote.</span>`:`<button class="btn sm" data-act="select" data-id="${esc(b.id)}">Add to team</button>`}
+function selBtn(b){return quoteExpired(b)?`<span class="small warntext">Quote expired ${esc(fmtDate(b.expiresOn))}. Request changes for an updated quote.</span>`:`<button class="btn sm" data-act="select" data-id="${esc(b.id)}">Accept quote</button>`}
 const fmtDate=d=>d?new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"}):"";
 const vendorById=id=>S.vendors.find(v=>v.id===id);
 const projById=id=>S.projects.find(p=>p.id===id);
@@ -856,6 +856,8 @@ function vendorTasks(vid){
       meta:`Requested ${ago(b.requestedAt)} by ${p.agent}${submitted?"":" · email reminder sent"}`});
     if(b.changesAt)T.push({id:"chg-"+b.id+"-"+b.changesAt,cls:"k-warn",urgent:b.status==="changes",label:"Changes requested",title:`${b.changesBy||p.agent} asked for changes to your ${b.category.toLowerCase()} bid for ${p.address}`,
       meta:b.changeNote||"",when:b.changesAt,act:{...open,label:"Update bid"},auto:b.status!=="changes",autoLabel:"Updated bid sent"});
+    if(typeof priceAsked==="function"&&priceAsked(b))T.push({id:"price-"+b.id+"-"+b.changesAt,cls:"k-warn",urgent:true,label:"Update your price",title:`${p.agent} says the price for ${p.address} changed`,
+      meta:`${b.category}${b.changeNote?" · "+b.changeNote:""} · update your quote within 1 business day`,when:b.changesAt,act:{a:"vopen",id:b.id,label:"Update quote"},auto:false});
     if(b.status==="selected"&&b.done&&b.finalAmount==null)T.push({id:"final-"+b.id,cls:"k-warn",urgent:true,label:"Final amount",title:`Send your final invoice amount for ${p.address}`,
       meta:`${b.category} for ${p.agent} · job marked done ${ago(b.doneAt)}`,when:b.doneAt||"",act:{a:"vopen",id:b.id,label:"Send amount"},auto:false});
     if(b.chosenAt&&["chosen","selected","declined"].includes(b.status))T.push({id:"chosen-"+b.id,cls:"k-bid",urgent:b.status==="chosen",label:"You're on the team",title:`Confirm the ${b.category.toLowerCase()} job at ${p.address}`,
@@ -885,24 +887,27 @@ const bookOrder=b=>b.confirmedAt||b.selectedAt||b.chosenAt||b.submittedAt||"";
 function autoFeeType(b){const p=projById(b.projectId);if(!p)return"first";
   return S.bids.some(o=>o.id!==b.id&&o.vendorId===b.vendorId&&o.status==="selected"&&projById(o.projectId)?.agent===p.agent&&bookOrder(o)<bookOrder(b))?"repeat":"first"}
 const addDaysIso=(iso,n)=>{const d=new Date(iso);d.setDate(d.getDate()+n);return isoDay(d)};
-/* Invoice on award is built but off until the Vendor Terms are updated: INV_ON_AWARD.
-   Under the Vendor Terms updated Nov 20, 2026, Orbyt invoices when a job is awarded (the vendor confirms the booking),
-   on the accepted bid, due PAY_DAYS days from the invoice date. If the final amount differs, the fee is adjusted.
-   Jobs awarded before a vendor accepted the update, and before it took effect for everyone, keep the old rule:
-   invoiced after the job wraps on the final amount, due PAY_DAYS days after the job wraps. */
-const INV_AWARD_FROM="2026-12-21";
-const awardAt=b=>b.status==="selected"&&b.confirmedAt?b.confirmedAt:null;
-const INV_ON_AWARD=false,INV_TERMS="vendor-terms-2026-11-20";
-function awardBilled(b){if(!INV_ON_AWARD)return false;const a=awardAt(b);if(!a)return false;if(isoDay(new Date(a))>=INV_AWARD_FROM)return true;
-  const v=vendorById(b.vendorId),t=v&&v.userId&&typeof acceptancesFor==="function"&&acceptancesFor(v.userId).find(x=>x.version===INV_TERMS);
-  return !!(t&&String(t.accepted_at)<=String(a))}
+/* Updated terms (Matt's v2, posted TERMS_UPDATE.posted): an Offer is binding, the agent's Acceptance books the vendor
+   (no confirm step) and is the Acceptance Date. Orbyt invoices the fee on the accepted Offer, due PAY_DAYS days after the
+   Acceptance Date, adjusted to the final amount. The fee is still owed if the job is later cancelled (Vendor Terms 8.4).
+   Changes never apply to an Introduction made on or before the posting day. For people who accepted earlier terms they
+   apply from TERMS_UPDATE.effective (30 days after posting, as the old 18.2 requires), or from when they accept, if sooner.
+   The database applies the same rule when an agent picks a quote (public.vendor_on_new_terms). Keep the dates in sync. */
+const TERMS_UPDATE={posted:"2026-12-01",effective:"2026-12-31",vendor:"vendor-terms-2026-12-01",agent:"agent-terms-2026-12-01",partner:"partner-terms-2026-12-01"};
+const introNew=b=>!!(b&&(b.requestedAt||b.introducedAt))&&isoDay(new Date(b.requestedAt||b.introducedAt))>TERMS_UPDATE.posted;
+function vendorNewTermsAt(vendorId,at){const d=isoDay(at?new Date(at):new Date());if(d>=TERMS_UPDATE.effective)return true;
+  const v=vendorById(vendorId),t=v&&v.userId&&typeof acceptancesFor==="function"&&acceptancesFor(v.userId).find(x=>x.version===TERMS_UPDATE.vendor);
+  return !!(t&&(!at||String(t.accepted_at)<=String(at)))}
+const onNewTerms=(b,at)=>introNew(b)&&vendorNewTermsAt(b.vendorId,at);
+const awardAt=b=>b.chosenAt||(b.status==="selected"?b.confirmedAt:null)||null;
+function awardBilled(b){const a=awardAt(b);return !!a&&onNewTerms(b,a)}
 function invRow(b){
   const p=projById(b.projectId),auto=autoFeeType(b),type=b.feeType||auto,inv=b.invoice||{},award=awardBilled(b);
   const finalOk=b.finalAmount!=null&&(!award||b.finalConfirmedAt);
   const value=finalOk?b.finalAmount:(b.amount||0);
   const fee=type==="waived"?0:type==="repeat"?feeRepeat(value):feeFirst(value);
   const doneAt=jobDoneAt(b,p),invAt=inv.at||null,awardDay=awardAt(b);
-  const due=award?addDaysIso(invAt||awardDay,PAY_DAYS):doneAt?addDaysIso(doneAt,PAY_DAYS):"";
+  const due=award?addDaysIso(awardDay,PAY_DAYS):doneAt?addDaysIso(doneAt,PAY_DAYS):"";
   const fs=!doneAt?null:b.finalDispute&&!b.finalConfirmedAt?"disputed":b.finalAmount==null?"needsfinal":!b.finalConfirmedAt&&(!award||b.finalAmount!==b.amount)?"needsconfirm":null;
   const billed=inv.status==="invoiced"||inv.status==="paid";
   const status=inv.status==="paid"?"paid":inv.status==="invoiced"?"invoiced":inv.status==="waived"?"void":award?"ready":fs||"ready";
@@ -911,11 +916,12 @@ function invRow(b){
   return{b,p,v:vendorById(b.vendorId),type,auto,value,fee,billedFee:billed&&invFee!=null?invFee:fee,doneAt,due,status,fs,inv,award,awardAt:awardDay,adj,cancelled,
     overdue:status==="invoiced"&&due&&due<isoDay(new Date())};
 }
-const invRows=()=>S.bids.filter(b=>b.status==="selected"&&b.vendorId&&projById(b.projectId)&&(awardBilled(b)||jobDoneAt(b,projById(b.projectId)))).map(invRow).filter(r=>r.status!=="void");
-/* jobs cancelled after they were invoiced: the fee is voided or refunded (Vendor Terms 8.4) */
+// booked jobs, plus accepted jobs cancelled later under the updated terms (the fee is still owed)
+const invRows=()=>S.bids.filter(b=>b.vendorId&&projById(b.projectId)&&(awardBilled(b)||(b.status==="selected"&&jobDoneAt(b,projById(b.projectId))))).map(invRow).filter(r=>r.status!=="void");
+/* older-terms jobs cancelled after they were invoiced: the fee is voided or refunded (old Vendor Terms 8.4) */
 const shortDay=d=>new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
 const invDates=r=>r.inv.at?`Invoiced ${shortDay(isoDay(new Date(r.inv.at)))}, due ${shortDay(r.due)}`:r.due?"Due "+shortDay(r.due):"–";
-const creditRows=()=>S.bids.filter(b=>b.status!=="selected"&&b.vendorId&&b.invoice&&["invoiced","paid"].includes(b.invoice.status)&&projById(b.projectId)).map(invRow);
+const creditRows=()=>S.bids.filter(b=>b.status!=="selected"&&!awardBilled(b)&&b.vendorId&&b.invoice&&["invoiced","paid"].includes(b.invoice.status)&&projById(b.projectId)).map(invRow);
 function splitTasks(T){
   const dm=doneMap();
   const off=t=>t.auto||(dm[t.id]&&!(t.resurface&&ageDays(dm[t.id])>=t.resurface));
@@ -970,7 +976,7 @@ function render(){
   let h=S.dbMissing?`<div class="banner warn">Shared data isn't available in this view. Open the page on claude.ai while signed in to see and save projects.</div>`:"";
   if(!allLoaded()&&!S.dbMissing)h+=`<div class="emptystate" style="margin-top:28px"><h2>Loading the desk</h2><p>Pulling in projects, vendors, bids and tasks.</p></div>`;
   else if(!S.session)h=protoBanner()+authView();
-  else{const k=kind();h+=protoBanner()+(k==="vendor"?vendorView():k==="agent"?agentView():orbytView())}
+  else{const k=kind();h+=protoBanner()+(typeof termsNotice==="function"?termsNotice():"")+(k==="vendor"?vendorView():k==="agent"?agentView():orbytView())}
   if(S.quoteView&&S.session)h+=quoteViewer();
   else if(S.vendorCard)h+=vendorCard(vendorById(S.vendorCard));
   else if(S.nudge&&kind()==="orbyt")h+=nudgeDialog();
@@ -1286,12 +1292,13 @@ function requestDetail(b){
         :`<form class="form" data-form="confirm" data-id="${esc(b.id)}"><div class="grid"><label class="field"><span>Proposed start date</span><input type="date" id="cf-d-${esc(b.id)}" name="startDate" value="${esc(b.availableFrom||"")}"></label>
           <label class="field"><span>Note to the agent (optional)</span><input type="text" id="cf-n-${esc(b.id)}" name="note" placeholder="I'll call tomorrow to set the walkthrough"></label></div>
           <div class="actions"><button class="btn" type="submit">Confirm job</button><button class="btn ghost" type="button" data-act="form" data-key="decline:${esc(b.id)}">Can't take it</button></div></form>`):""}</div>`;
-  else if(b.status==="selected")bid+=sum+`<div class="callout good"><h3>Booked</h3><p>You confirmed ${b.confirmedAt?ago(b.confirmedAt):""}${b.startDate?", starting "+fmtDate(b.startDate):""}. Reach out to ${esc(p.agent.split(" ")[0])} if you haven't yet.</p>${payLine}
+  else if(b.status==="selected")bid+=sum+`<div class="callout good"><h3>${onNewTerms(b,b.chosenAt||b.confirmedAt)?"Quote accepted":"Booked"}</h3><p>${onNewTerms(b,b.chosenAt||b.confirmedAt)?`${esc(firstName(p.agent))} accepted your quote ${b.chosenAt?ago(b.chosenAt):""}. Set up your agreement and any deposit or payment with the client directly`:`You confirmed ${b.confirmedAt?ago(b.confirmedAt):""}`}${b.startDate?", starting "+fmtDate(b.startDate):""}. Reach out to ${esc(p.agent.split(" ")[0])} if you haven't yet.</p>${payLine}
     ${b.done&&b.finalAmount!=null?`<p class="small" style="margin:0">Job marked complete ${ago(b.doneAt)}. Final amount ${money(b.finalAmount)}, ${b.finalConfirmedAt?"confirmed by "+esc(firstName(p.agent)):b.finalDispute?esc(firstName(p.agent))+" asked about it. Ashleigh will follow up.":"waiting on "+esc(firstName(p.agent))+" to confirm"}.${reviewed(b)?" The agent left a review.":""}</p>`
       :S.canWrite?`<form class="form" data-form="vendordone" data-id="${esc(b.id)}" style="margin-top:4px"><h3>${b.done?"Report your final invoice amount":"Mark the job complete"}</h3><div class="grid">
         <label class="field"><span>Final invoice amount ($)</span><input type="number" id="vd-a-${esc(b.id)}" name="amount" min="0" step="1" required value="${esc(b.amount??"")}"></label>
         <label class="field"><span>What changed from your bid? (optional)</span><input type="text" id="vd-n-${esc(b.id)}" name="note" placeholder="Added the garage door, +$150"></label></div>
-        <div class="actions"><button class="btn sm" type="submit">${b.done?"Send final amount":"Mark job complete"}</button><span class="small">${esc(firstName(p.agent))} confirms the amount. Orbyt's fee is based on it.</span></div></form>`:""}</div>`;
+        <div class="actions"><button class="btn sm" type="submit">${b.done?"Send final amount":"Mark job complete"}</button><span class="small">${esc(firstName(p.agent))} confirms the amount. ${awardBilled(b)?"If it's different from your accepted quote, Orbyt adjusts the fee.":"Orbyt's fee is based on it."}</span></div></form>`:""}
+    ${priceChangeBox(b,p)}</div>`;
   else bid+=(b.status==="declined"&&b.declineStage==="request"?"":sum)+`<p class="small" style="margin:10px 0 0">${b.status==="passed"?"The client went another way on this one. Thanks for bidding.":b.status==="declined"?(b.declineStage==="request"?"You let Ashleigh know you can't bid on this one":"You let them know you can't take this one")+(b.declineReason&&b.declineReason!=="Other"?` (${esc(b.declineReason.toLowerCase())}).`:"."):"Your bid is with the agent and their client. You'll see it here when they decide."}</p>`;
   if(b.status==="passed"&&typeof lostBox==="function")bid+=lostBox(b);
   const chat=typeof msgInline==="function"&&msgOn()?msgInline(p.id,b.vendorId,{title:"Messages with "+firstName(p.agent)}):"";
@@ -1822,7 +1829,7 @@ function invoicingView(){
   if(S.copyFallback)h+=`<div class="form" style="margin-bottom:16px"><label class="field"><span>Invoice details to copy</span><textarea id="inv-copy" rows="10" readonly>${esc(S.copyFallback)}</textarea></label><div><button class="btn ghost sm" data-act="clearcopy">Done</button></div></div>`;
   h+=`<section class="section"><h2>Ready to invoice</h2>${ready.length?`<div class="invgroups">${vendGroups(ready).map(([vid,rs])=>{const v=vendorById(vid),vk=vid.replace(/[^A-Za-z0-9_-]/g,"");
     return `<article class="invcard"><div class="sechead" style="margin:0"><div><h3>${v?`<button class="vlink" data-act="vcard" data-id="${esc(vid)}">${esc(v.name)}</button>`:"Vendor"}</h3><span class="small">${esc([v&&v.contactName,v&&vEmail(v)].filter(Boolean).join(" · "))}</span></div><div class="invtotal num">${money2(sum(rs))}</div></div>
-      <div class="tablewrap"><table><thead><tr><th>Project</th><th>Job value</th><th>Fee type</th><th>Orbyt fee</th><th>Due</th></tr></thead><tbody>${rs.map(r=>`<tr><td><span class="strong">${esc(r.p.address)}</span><div class="small">${esc(r.b.category)} · ${esc(r.p.agent)}${r.b.category==="Staging"?" · initial contract only":""}${r.award?" · booked "+esc(fmtDate(isoDay(new Date(r.awardAt)))):""}</div></td>
+      <div class="tablewrap"><table><thead><tr><th>Project</th><th>Job value</th><th>Fee type</th><th>Orbyt fee</th><th>Due</th></tr></thead><tbody>${rs.map(r=>`<tr><td><span class="strong">${esc(r.p.address)}</span><div class="small">${esc(r.b.category)} · ${esc(r.p.agent)}${r.b.category==="Staging"?" · initial contract only":""}${r.cancelled?' · <span class="warntext">cancelled after acceptance, fee still owed</span>':""}${r.award?" · booked "+esc(fmtDate(isoDay(new Date(r.awardAt)))):""}</div></td>
         <td class="money">${money2(r.value)}<div class="small">${r.award&&!(r.b.finalAmount!=null&&r.b.finalConfirmedAt)?"Accepted bid":"Final amount"}</div></td><td>${typeSel(r)}</td><td class="money" title="${esc(feeBreakdown(r.type,r.value).join("; "))}">${money2(r.fee)}</td><td class="num">${fmtDate(r.award?addDaysIso(new Date().toISOString(),PAY_DAYS):r.due)}</td></tr>`).join("")}</tbody></table></div>
       ${S.canWrite?`<form class="invactions" data-form="markinvoiced" data-v="${esc(vid)}"><button class="btn ghost sm" type="button" data-act="copyinvoice" data-v="${esc(vid)}">Copy invoice details</button>
         <label class="field"><span>Invoice number (optional)</span><input type="text" id="in-${vk}" name="number" placeholder="ORB-1003"></label><button class="btn sm" type="submit">Mark invoiced</button></form>`:""}</article>`}).join("")}</div>`:`<p class="small">Nothing ready right now. Jobs land here once the final amount is confirmed.</p>`}</section>`;
@@ -1836,7 +1843,7 @@ function invoicingView(){
       <td>${r.v?esc(r.v.name):""}</td><td>${esc(r.p.address)}<div class="small">${esc(r.b.category)} · final ${money2(r.value)}, bid ${money2(r.b.amount||0)}</div></td><td class="money">${money2(r.billedFee)}</td><td class="money">${money2(r.fee)}</td>
       <td class="money ${r.adj<0?"":"strong"}">${r.adj>0?"+":"−"}${money2(Math.abs(r.adj))}<div class="small">${r.adj>0?"Extra invoice":"Credit or refund"}</div></td>
       <td>${S.canWrite?`<button class="btn sm" data-act="markadjusted" data-id="${esc(r.b.id)}">Mark adjusted</button>`:""}</td></tr>`).join("")}</tbody></table></div></section>`;
-  if(credits.length)h+=`<section class="section"><h2>Cancelled after invoicing</h2><p class="small" style="margin:-6px 0 10px">No fee is owed on a job cancelled before work starts. Void the unpaid ones, and refund or credit the paid ones.</p>
+  if(credits.length)h+=`<section class="section"><h2>Cancelled after invoicing (older terms)</h2><p class="small" style="margin:-6px 0 10px">Under the earlier Vendor Terms, no fee is owed on a job cancelled before work starts. Jobs accepted under the updated terms still owe the fee and stay in the lists above. Void the unpaid ones, and refund or credit the paid ones.</p>
     <div class="tablewrap"><table><thead><tr><th>Vendor</th><th>Project</th><th>Invoice</th><th>Fee</th><th></th></tr></thead><tbody>${credits.map(r=>`<tr>
       <td>${r.v?esc(r.v.name):""}</td><td>${esc(r.p.address)}<div class="small">${esc(r.b.category)}</div></td><td class="small">${esc(r.inv.number||"No number")}<div>${r.inv.status==="paid"?"Paid":"Unpaid"}</div></td><td class="money">${money2(r.billedFee)}</td>
       <td>${S.canWrite?`<button class="btn sm" data-act="voidinvoice" data-id="${esc(r.b.id)}">${r.inv.status==="paid"?"Mark refunded or credited":"Void invoice"}</button>`:""}</td></tr>`).join("")}</tbody></table></div></section>`;
@@ -2374,7 +2381,9 @@ function projectDetail(p,mode){
   }
   const picks=(p.categories||[]).map(c=>[c,teamBid(p.id,c)]).filter(x=>x[1]);
   if(picks.length){const total=picks.reduce((s,[,b])=>s+(b.amount||0),0);
-    (lat?(x=>{side+=x}):(x=>{h+=x}))(`<div class="team"><div class="eyebrow">Who's booked</div><ul>${picks.map(([c,b])=>`<li><span>${esc(c)}: ${vLink(b)}${b.status==="chosen"?' <span class="small">(waiting to confirm)</span>':""}</span><span class="num">${money(b.amount)}</span></li>`).join("")}
+    (lat?(x=>{side+=x}):(x=>{h+=x}))(`<div class="team"><div class="eyebrow">Who's booked</div><ul>${picks.map(([c,b])=>`<li><span>${esc(c)}: ${vLink(b)}${b.status==="chosen"?' <span class="small">(waiting to confirm)</span>':""}${b.priceChangedAt?` <span class="small">(price updated ${esc(ago(b.priceChangedAt))})</span>`:""}${priceAsked(b)?' <span class="small warntext">(asked to update price)</span>':""}${b.status==="selected"&&!b.done&&S.canWrite&&onNewTerms(b,b.chosenAt||b.confirmedAt)&&!priceAsked(b)?` <button class="linkbtn small" data-act="form" data-key="askprice:${esc(b.id)}">Price changed?</button>`:""}</span><span class="num">${money(b.amount)}</span></li>${S.openForm==="askprice:"+b.id?`<li><form class="form" data-form="askprice" data-id="${esc(b.id)}" style="width:100%"><p class="small" style="margin:0">Agreed a different price with ${esc(bidName(b))}? They'll be asked to update their quote in the portal, so the records match. Nothing changes for you.</p>
+        <label class="field"><span>What changed?</span><input type="text" id="ap-n-${esc(b.id)}" name="note" placeholder="Added the garage, now $2,300" required></label>
+        <div class="actions"><button class="btn sm" type="submit">Ask them to update it</button><button class="btn ghost sm" type="button" data-act="cancel">Cancel</button></div></form></li>`:""}`).join("")}
       <li class="total"><span>Vendor total, ${picks.filter(([,b])=>b.status==="selected").length} of ${(p.categories||[]).length} booked</span><span class="num">${money(total)}</span></li>
       ${PM_ON&&isOrbyt&&p.pm?`<li><span>Project management (10%, $500 minimum)</span><span class="num">${money(Math.max(500,total*.1))}</span></li>`:""}</ul></div>`)}
   if(S.canWrite)h+=`<div class="actions" style="margin-top:18px"><button class="btn ghost sm" data-act="listed" data-id="${esc(p.id)}" data-v="${p.listed?0:1}">${p.listed?"Move back to active":"Mark as listed"}</button>
@@ -2512,6 +2521,17 @@ function manualBidForm(p,c){
     <label class="field"><span>Notes</span><textarea id="mb-note-${k}" name="note" rows="2" placeholder="What's included, the schedule, availability"></textarea></label>${pdfField("mb-f-"+k)}
     <div class="actions"><button class="btn" type="submit">Add bid</button><button class="btn ghost" type="button" data-act="cancel">Cancel</button></div></form>`;
 }
+/* updated terms: a price change agreed after acceptance is recorded as an updated quote within 1 business day (Vendor 8.2(a), Agent 4.11) */
+const priceAsked=b=>!!b.changesAt&&b.status==="selected"&&(!b.priceChangedAt||String(b.changesAt)>String(b.priceChangedAt));
+function priceChangeBox(b,p){if(b.status!=="selected"||b.done||!S.canWrite||!onNewTerms(b,b.chosenAt||b.confirmedAt))return"";
+  const ask=priceAsked(b),open=ask||S.openForm==="price:"+b.id;
+  if(!open)return `<p class="small" style="margin:8px 0 0">Agreed a different price with ${esc(firstName(p.agent))}? <button class="linkbtn" data-act="form" data-key="price:${esc(b.id)}">Update your quote</button> within 1 business day.${b.priceChangedAt?` Last updated ${esc(ago(b.priceChangedAt))}.`:""}</p>`;
+  return `<form class="form" data-form="pricechange" data-id="${esc(b.id)}" style="margin-top:8px"><h3>Update your quote</h3>
+    ${ask?`<p class="small warntext" style="margin:0">${esc(b.changesBy||firstName(p.agent))} says the price changed${b.changeNote?`: &ldquo;${esc(b.changeNote)}&rdquo;`:"."} Please update it within 1 business day.</p>`:""}
+    <div class="grid"><label class="field"><span>New agreed price ($)</span><input type="number" id="pc-a-${esc(b.id)}" name="amount" min="0" step="1" required value="${esc(b.amount??"")}"></label>
+    <label class="field"><span>What changed?</span><input type="text" id="pc-n-${esc(b.id)}" name="note" placeholder="Added the garage, +$300"></label></div>
+    <p class="small" style="margin:0">This records a price you've already agreed, so ${esc(firstName(p.agent))} doesn't need to accept it again. Orbyt's fee adjusts to match.</p>
+    <div class="actions"><button class="btn sm" type="submit">Save updated price</button>${ask?"":`<button class="btn ghost sm" type="button" data-act="cancel">Cancel</button>`}</div></form>`}
 function feeTypeFor(b){const p=projById(b.projectId);return p&&S.bids.some(o=>o.id!==b.id&&o.vendorId===b.vendorId&&o.status==="selected"&&projById(o.projectId)?.agent===p.agent)?"repeat":"first"}
 function feeEstLine(b,amt){const ty=feeTypeFor(b),a=Number(amt)||0;if(!a)return"Enter your amount to see the estimate.";
   const f=ty==="repeat"?feeRepeat(a):feeFirst(a);return `On ${money(a)}, Orbyt's fee would be about ${money2(f)} (${(f/a*100).toFixed(1)}%).`}
@@ -2520,7 +2540,7 @@ function feeCallout(b){const p=projById(b.projectId),ty=feeTypeFor(b);
     <p style="margin:0">${ty==="repeat"?`You've worked with ${esc(firstName(p.agent))} through Orbyt before, so this is a <b>repeat job</b>: 2% of the final invoice, $15 minimum, $100 cap.`
       :`This would be your <b>first job with ${esc(firstName(p.agent))}</b>: 12% of the first $1,000, 8% from $1,000 to $5,000 and 5% above that, with a $25 minimum and $600 cap. Future jobs with ${esc(firstName(p.agent))} drop to 2%.`}</p>
     <p class="strong num" id="fee-est-${esc(b.id)}" style="margin:0">${feeEstLine(b,b.amount)}</p>
-    <p class="small" style="margin:0">You only pay if you're booked. It's based on your final invoice amount and due 15 days after the job wraps. The client pays you directly, as always.</p></div>`}
+    <p class="small" style="margin:0">You only pay if your quote is accepted. ${onNewTerms(b)?"Your quote is a binding offer. If the agent accepts it, the job is yours, and Orbyt invoices the fee on it, due 15 days later, adjusted to your final amount.":"It's based on your final invoice amount and due 15 days after the job wraps."} The client pays you directly, as always.</p></div>`}
 function declineForm(b,stage){const R=stage==="request"?["Booked that week","Outside my area","Not the kind of job I do","Job's too small for us","Other"]:["Booked that week now","The scope changed","Can't meet the timeline","Other"];
   return `<form class="form" data-form="decline" data-id="${esc(b.id)}" data-stage="${stage}"><fieldset><legend class="legend">${stage==="request"?"Why can't you bid on this one?":"Why can't you take it?"}</legend>
     <div class="chips">${R.map((r,i)=>`<label class="chip"><input type="radio" name="reason" id="dr-${esc(b.id)}-${i}" value="${esc(r)}" ${i===0?"required":""}>${esc(r)}</label>`).join("")}</div></fieldset>
@@ -2788,7 +2808,7 @@ document.addEventListener("click",e=>{
   else if(a==="select"){const b=S.bids.find(x=>x.id===t.dataset.id);if(b)guard(async()=>{
     await col("bids").doc(b.id).update({status:"chosen",chosenAt:now()});
     for(const o of bidsFor(b.projectId,b.category))if(o.id!==b.id&&["submitted","changes"].includes(o.status))await col("bids").doc(o.id).update({status:"passed"});
-  },bidName(b)+" is on the team. They'll confirm next, then the client pays them directly.")}
+  },bidName(b)+" is on the team. They'll reach out to schedule, and the client pays them directly.")}
   else if(a==="unselect"){const b=S.bids.find(x=>x.id===t.dataset.id);if(b)guard(async()=>{
     await col("bids").doc(b.id).update({status:"submitted",done:false,chosenAt:null,confirmedAt:null,steps:{}});
     for(const o of bidsFor(b.projectId,b.category))if(o.status==="passed")await col("bids").doc(o.id).update({status:"submitted"});
@@ -2882,6 +2902,11 @@ document.addEventListener("submit",e=>{
   else if(k==="submitbid"){const b=S.bids.find(x=>x.id===f.dataset.id);const rev=b&&b.status==="changes";
     guard(async()=>{const pdf=await uploadPdf(fd);await col("bids").doc(f.dataset.id).update({amount:Number(fd.get("amount")),days:Number(fd.get("days"))||null,availableFrom:fd.get("availableFrom")||"",expiresOn:fd.get("expiresOn")||"",
     note:(fd.get("note")||"").trim(),status:"submitted",submittedAt:now(),...(rev?{rev:(b.rev||0)+1,prevAmount:b.amount}:{}),...pdf});S.openForm=null},rev?"Updated bid sent.":"Bid sent. The agent will see it in their tasks.")}
+  else if(k==="pricechange"){const b=S.bids.find(x=>x.id===f.dataset.id);if(!b)return;const amt=Number(fd.get("amount"));
+    if(!(amt>=0)){toast("Add the new price.");return}
+    guard(async()=>{await col("bids").doc(b.id).update({amount:amt,prevAmount:b.amount,priceChangedAt:now(),priceChangeNote:(fd.get("note")||"").trim()});S.openForm=null},"Updated. The agent and Ashleigh will see the new price.")}
+  else if(k==="askprice"){const b=S.bids.find(x=>x.id===f.dataset.id);if(!b)return;
+    guard(async()=>{await col("bids").doc(b.id).update({changeNote:(fd.get("note")||"").trim(),changesAt:now(),changesBy:kind()==="agent"?roleVal():"Ashleigh at Orbyt"});S.openForm=null},"Sent. The vendor will be asked to update their quote.")}
   else if(k==="changes")guard(async()=>{await col("bids").doc(f.dataset.id).update({status:"changes",changeNote:fd.get("note").trim(),changesAt:now(),changesBy:kind()==="agent"?roleVal():"Ashleigh at Orbyt"});S.openForm=null},"Change request sent. The vendor will see it in their tasks.");
   else if(k==="confirm")guard(async()=>{await col("bids").doc(f.dataset.id).update({status:"selected",confirmedAt:now(),startDate:fd.get("startDate")||"",confirmNote:(fd.get("note")||"").trim()})},"Job confirmed. Reach out to the agent to schedule and share your payment terms.");
   else if(k==="decline"){const b=S.bids.find(x=>x.id===f.dataset.id);const rs=fd.get("reason")||"",nt=(fd.get("note")||"").trim();

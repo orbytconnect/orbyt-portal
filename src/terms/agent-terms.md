@@ -1,24 +1,24 @@
 # ORBYT AGENT TERMS OF USE
 
-*Last updated: October 25, 2026*
+*Last updated: December 1, 2026*
 
 These Agent Terms of Use (the **\"Terms\"**) are a binding agreement between Orbyt LLC, a California limited liability company located at 711 S Nardo Ave, Suite 308, Solana Beach, California 92075 (**\"Orbyt\"**), and the real estate agent who registers to use the Orbyt vendor network (**\"Agent\"**). Orbyt and Agent are each a \"party\" and together the \"parties.\"
 
-**How Agent accepts these Terms.** Agent accepts these Terms, and they take effect, on the earliest of the date Agent (a) checks the box or clicks to agree to these Terms when creating an account through the Orbyt website or portal (together, the **\"Portal\"**), (b) requests a match or an Introduction by any means, including by form, email, text, or phone, or (c) accepts or passes on an Introduction. No signature is required. If Agent does not agree to these Terms, Agent must not use the Services.
+**How Agent accepts these Terms.** Agent accepts these Terms, and they take effect, on the date Agent checks the box or clicks to agree to these Terms when creating an account through the Orbyt website or portal (together, the **\"Portal\"**). No signature is required.  If Agent does not agree to these Terms, Agent must not use the Services.
 
 **Teams and brokerages.** If Agent registers on behalf of a team or brokerage, the person registering confirms they are authorized to bind it, and \"Agent\" includes that team or brokerage and each of its members who use the Services.
 
-**Key terms.** Sections 2 and 3 explain that Vendors are independent businesses and that Orbyt does not perform or guarantee their work. Sections 10 (Disclaimers), 11 (Release) and 12 (Limitation of Liability) limit Orbyt\'s liability. Section 16 requires most disputes to be resolved by individual arbitration, not in court or as a class action.
+**Key terms.** Sections 2 and 3 explain that Vendors and Closing Partners are independent businesses and that Orbyt does not perform or guarantee their work. Sections 10 (Disclaimers), 11 (Release) and 12 (Limitation of Liability) limit Orbyt\'s liability. Section 16 requires most disputes to be resolved by individual arbitration, not in court or as a class action.
 
 ## 1. How the Network Works for Agents
 
-**1.1 What Orbyt does.** Orbyt runs an on-demand vendor network that introduces real estate agents to local vendors who can help get homes ready to list, sell, or move into. Orbyt\'s role is limited to making introductions and providing the Portal (together, the **\"Services\"**).
+**1.1 What Orbyt does.** Orbyt runs an on-demand vendor network that introduces real estate agents to local vendors who can help get homes ready to list, sell, or move into. Orbyt\'s role is limited to making introductions and providing the Portal (together, the **\"Services\"**). The Portal also includes a closing partner directory, which works differently and is described in Section 1.7.
 
 **1.2 Defined terms.** In these Terms:
 
 > \(a\) **\"Vendor\"** means an independent business in the Orbyt vendor network.
 >
-> \(b\) **\"Introduction\"** means Orbyt introducing Agent, or Agent\'s Client, to a Vendor for a specific property or project.
+> \(b\) **\"Introduction\"** means Orbyt introducing Agent, or Agent\'s Client, to a Vendor for a specific property or project, whether or not Orbyt introduces other Vendors for the same property or project at the same time.
 >
 > \(c\) **\"Client\"** means a seller, buyer, homeowner, landlord, or other person Agent represents or refers to a Vendor.
 >
@@ -27,12 +27,24 @@ These Agent Terms of Use (the **\"Terms\"**) are a binding agreement between Orb
 > \(e\) **\"Orbyt Parties\"** means Orbyt, its affiliates, and each of their owners, members, managers, officers, employees, contractors, agents, successors, and assigns.
 >
 > \(f\) **\"Claim\"** means any claim, demand, complaint, lawsuit, arbitration, investigation, lien, or other proceeding, whether threatened or actual.
+>
+> \(g\) **\"Offer\"** means a Vendor\'s quote for a Job, including its price, scope, and expected dates, submitted through the Portal in response to an Introduction. The Portal asks the Vendor to include an expiration date with each Offer. An Offer can be accepted through the end of that date and not afterward. If the Vendor does not include an expiration date, the Offer does not expire.
+>
+> \(h\) **\"Acceptance\"** means Agent accepting a Vendor\'s Offer in the Portal, before it expires, under Section 1.5.
+>
+> \(i\) **\"Closing Partner\"** means a mortgage lender, loan originator, title company, escrow company, insurance agency, home inspection company, or other settlement service provider listed in the Orbyt closing partner directory. A business can be both a Vendor and a Closing Partner.
 
-**1.3 Cost.** Orbyt does not currently charge Agents for Introductions. Orbyt is paid by Vendors under separate terms. If Orbyt decides to charge Agents for Introductions, it will give notice under Section 15 before any charge applies.
+**1.3 Cost.** Orbyt does not currently charge Agents for Introductions. Orbyt is paid by Vendors and by Closing Partners under separate terms. If Orbyt decides to charge Agents for Introductions, it will give notice under Section 15 before any charge applies.
 
-**1.4 No obligation either way.** Agent and its Clients are never required to hire a Vendor Orbyt introduces. Vendors are asked to reply to each Introduction within forty-eight (48) hours, and if a Vendor does not, Orbyt may offer the Introduction to another Vendor. Orbyt does not promise that a suitable Vendor will be available in every category, area, price range, or timeframe.
+**1.4 Several Vendors for each request.** Agent and its Clients are never required to hire a Vendor Orbyt introduces. For each request, Orbyt will usually introduce several Vendors, including more than one Vendor in the same category, so that Agent and its Client can compare Offers and choose. Vendors are asked to reply to each Introduction within forty-eight (48) hours, and Orbyt may introduce additional Vendors at any time, including if a Vendor does not reply. A Vendor may decline any Introduction, but a Vendor that submits an Offer is bound by it, and Agent\'s Acceptance of the Offer books the Vendor for the Job. Orbyt does not promise that a suitable Vendor will be available in every category, area, price range, or timeframe.
 
-## 2. Vendors Are Independent. Orbyt Is Not a Party to Any Job
+**1.5 Agent must accept the Vendor in the Portal.** When Agent, or its Client, decides to hire a Vendor that Orbyt introduced, Agent will accept that Vendor\'s Offer in the Portal before the Vendor starts work. This applies whether the decision is Agent\'s or its Client\'s, and whether the Vendor Contract will be with Agent or with the Client. Agent will not tell a Vendor to start work, or confirm a booking with a Vendor outside the Portal, without first completing an Acceptance. If a Client hires a Vendor directly without telling Agent first, Agent will record the Acceptance in the Portal within two (2) business days after Agent learns of it. If Agent accepts an Offer for a Client, Agent confirms it has the Client\'s authority to do so.
+
+**1.6 What an Acceptance means.** An Acceptance records which Vendor was chosen and the Offer accepted, so that Orbyt can let the other Vendors know and calculate the chosen Vendor\'s fee. An Acceptance also books the Vendor: the Vendor is bound to perform the Job at the price, scope, and dates in its Offer. Agent should accept only an Offer that Agent or its Client intends to go ahead with. Agent pays Orbyt nothing because of an Acceptance. An Acceptance is not a contract with Orbyt and does not make Orbyt a party to the Job. Where Agent accepts for a Client, the Vendor Contract is between the Vendor and the Client, and Section 4.5 applies only where Agent contracts with the Vendor in its own name.
+
+**1.7 Closing Partner directory.** The Portal also includes a directory of Closing Partners, which Agent can browse. Closing Partners pay Orbyt a flat fee for advertising, and listings and spotlights appear in a rotating order. Orbyt does not refer, recommend, endorse, or steer Agent or any Client to any Closing Partner, does not make Introductions to a Closing Partner, and does not introduce Agent to a Closing Partner on request. Agent and its Clients are free to choose any provider, or none. If a business is both a Vendor and a Closing Partner, Orbyt makes Introductions only for the services it offers as a Vendor, and never for the services it lists as a Closing Partner.
+
+## 2. Vendors and Closing Partners Are Independent. Orbyt Is Not a Party to Any Job or Transaction
 
 **2.1 Orbyt introduces. The Vendor performs.** Each Job is a direct relationship between the Vendor and whoever hires it, whether that is Agent or a Client. Orbyt is not a party to any Vendor Contract. Orbyt is not a contractor, subcontractor, employer, broker, agent, partner, guarantor, or insurer of any Vendor. Orbyt does not perform, supervise, direct, control, or inspect any Vendor\'s work, and does not set any Vendor\'s prices, schedule, methods, or terms.
 
@@ -42,9 +54,11 @@ These Agent Terms of Use (the **\"Terms\"**) are a binding agreement between Orb
 
 **2.4 Vendor terms are for Orbyt\'s benefit.** Orbyt\'s agreement with Vendors, including its insurance and conduct requirements, exists for Orbyt\'s benefit. It does not make Agent or any Client a third-party beneficiary or give either of them rights against Orbyt.
 
+**2.5 Closing Partners are independent.** Each Closing Partner is an independent business. Orbyt is not a party to any transaction between a Closing Partner and Agent or a Client. Orbyt does not originate loans, issue title or insurance policies, hold escrow funds, or give financial, legal, or tax advice, and is not responsible for a Closing Partner\'s services, advice, disclosures, pricing, or conduct. Agent\'s and its Clients\' rights and remedies are against the Closing Partner, under their agreement with it and the law.
+
 ## 3. What Orbyt\'s Checks Mean
 
-**3.1 What Orbyt checks.** Before a Vendor joins the network, Orbyt asks for proof of the Vendor\'s license where the Vendor\'s work requires one and proof of general liability insurance, and checks references. Orbyt may also review public license records and online reviews.
+**3.1 What Orbyt checks.** Before a Vendor joins the network, Orbyt asks for proof of the Vendor\'s license where the Vendor\'s work requires one, and checks references. Orbyt requires each Vendor to upload a certificate of general liability insurance within thirty (30) days after Orbyt approves the Vendor, and does not make Introductions while required coverage is not in place. Orbyt may also review public license records and online reviews.
 
 **3.2 What those checks do not do.** Orbyt\'s checks are made when the Vendor joins and from time to time after that. They rely on information supplied by the Vendor and third parties. They do not verify the quality of any Vendor\'s work, its pricing, or its suitability for a particular Job. Orbyt\'s agreement with Vendors requires them to screen their workers before entering an occupied or listed home where the law allows, but Orbyt does not carry out or verify that screening and does not run background checks itself unless it says otherwise in writing. They do not confirm that a license or policy is still in force on the date of a Job, or that it covers a particular Job.
 
@@ -52,13 +66,15 @@ These Agent Terms of Use (the **\"Terms\"**) are a binding agreement between Orb
 
 **3.4 Reviews and recommendations.** Reviews in the Portal are the opinions of the people who wrote them. Any match, recommendation, or ranking Orbyt makes is Orbyt\'s judgment about fit. It is not a promise about the Vendor\'s performance.
 
+**3.5 Closing Partners.** Before a Closing Partner is listed, Orbyt may review its licenses and registrations, and may do so again from time to time. Those checks rely on information supplied by the Closing Partner and third parties, are for Orbyt\'s own decisions about whether to list it, and do not verify the quality, pricing, or suitability of its services or that it complies with the law. A listing is not an endorsement. Agent and its Clients decide whether to use a Closing Partner and should confirm its license, terms, and fees before doing so.
+
 ## 4. Agent\'s Responsibilities
 
 **4.1 Duties to Clients stay with Agent.** Agent remains solely responsible for its duties to its Clients and its brokerage, including advice, disclosures, and decisions about preparing, marketing, or buying a property. Orbyt does not provide real estate, legal, tax, construction, inspection, or design services.
 
 **4.2 Telling Clients.** When Agent introduces a Vendor to a Client, or hires a Vendor for a Client\'s property, Agent will tell the Client that the Vendor is an independent business, that the Client or Agent contracts with the Vendor directly, and that Orbyt is not a party to the Job and does not guarantee the Vendor\'s work. Agent may use the wording in Schedule 1. Agent will not state or suggest that Orbyt performs, supervises, guarantees, or is responsible for any Vendor\'s work.
 
-**4.3 Client information.** Agent confirms that it has its Client\'s permission to share the Client\'s contact details, property details, and any other information Agent gives Orbyt or a Vendor, and will comply with privacy laws that apply to Agent.
+**4.3 Client information.** Agent confirms that it has its Client\'s permission to share the Client\'s contact details, property details, and any other information Agent gives Orbyt, a Vendor, or a Closing Partner, and will comply with privacy laws that apply to Agent.
 
 **4.4 Property access.** Agent decides whether, when, and how a Vendor gets access to a property. Agent will follow the rules of its brokerage, MLS, association, and lockbox provider on giving access to third parties, which may prohibit sharing lockbox codes or electronic keys with people who are not licensees. Orbyt does not control property access and is not responsible for any access Agent or its Client gives.
 
@@ -66,13 +82,17 @@ These Agent Terms of Use (the **\"Terms\"**) are a binding agreement between Orb
 
 **4.6 License.** Agent holds an active California real estate license in good standing and, if required, is affiliated with a licensed broker. Agent will tell Orbyt promptly if its license lapses, is suspended, or is revoked.
 
-**4.7 No referral payments.** Orbyt does not pay Agents or brokerages for using Vendors, and no part of any fee a Vendor pays Orbyt is shared with any Agent or brokerage. Agent will not ask for or accept anything of value from a Vendor in exchange for a referral where the law prohibits it, and will make any disclosure about Vendor relationships that its duties to Clients require.
+**4.7 No referral payments.** Orbyt does not pay Agents or brokerages for using Vendors or Closing Partners, and no part of any fee a Vendor or Closing Partner pays Orbyt is shared with any Agent or brokerage. Agent will not ask for or accept anything of value from a Vendor or Closing Partner, or give anything of value to a Closing Partner, in exchange for a referral where the law prohibits it, and will make any disclosure about Vendor and Closing Partner relationships that its duties to Clients require.
 
 **4.8 Fair housing.** Agent will not ask Orbyt to match, include, or exclude a Vendor, or to treat any Client or property differently, based on any characteristic protected by fair housing or anti-discrimination law.
 
-**4.9 How Orbyt is paid, and non-circumvention.** Vendors pay Orbyt a fee on paid work they do for Agent, for Agent\'s Clients, and for any client Agent refers to them, for twelve (12) months after Orbyt\'s most recent Introduction between them, whether the work is booked through Orbyt or directly. Agent does not pay these fees. Agent will not ask, encourage, or agree with a Vendor to book work outside of Orbyt, or to split, delay, or under-report a Job, to avoid Orbyt\'s fees.
+**4.9 How Orbyt is paid, and non-circumvention.** Vendors pay Orbyt a fee on paid work they do as Vendors for Agent, for Agent\'s Clients, and for any client Agent refers to them, for twelve (12) months after Orbyt\'s most recent Introduction between them, whether the work is booked through Orbyt or directly, but not on any service a business lists as a Closing Partner. Agent does not pay these fees. Agent will not ask, encourage, or agree with a Vendor to book work outside of Orbyt, to skip or delay an Acceptance under Section 1.5, or to split, delay, or under-report a Job, to avoid Orbyt\'s fees.
 
 **4.10 Helping confirm Jobs.** Orbyt may ask Agent whether a Vendor it introduced has done work for Agent or its Clients and what the Vendor billed, so that Orbyt can confirm the Vendor\'s fee. Agent will answer reasonable requests honestly, to the extent it can do so consistently with its duties to its Clients.
+
+**4.11 Reporting price changes.** If Agent agrees a change to the price of a Job with a Vendor, or agrees it for a Client, Agent will report it to Orbyt within one (1) business day after agreeing to it by requesting an updated Offer from the Vendor in the Portal. The updated Offer replaces the earlier Offer for the Job. It records a price already agreed, so it does not need a new Acceptance.
+
+**4.11 Closing Partners.** Agent will not state or suggest to a Client that Orbyt recommends, endorses, or refers business to any Closing Partner, or that Orbyt is responsible for a Closing Partner\'s services. If Agent mentions a Closing Partner listed in the Portal to a Client, Agent will tell the Client that Closing Partners pay for advertising, that Orbyt does not recommend one over another, and that the Client is free to choose any provider. Agent decides whether to use or mention any Closing Partner, and remains solely responsible for its own duties to Clients, including any disclosure of its relationship with a Closing Partner and its compliance with RESPA and the other laws that apply to Agent.
 
 ## 5. When a Job Goes Wrong
 
@@ -84,9 +104,9 @@ These Agent Terms of Use (the **\"Terms\"**) are a binding agreement between Orb
 
 ## 6. Reviews and Content
 
-**6.1 Honest reviews.** Reviews Agent posts must reflect Agent\'s own, genuine experience with the Vendor, be accurate where they state facts, and not be defamatory, abusive, or misleading. Agent will not accept anything of value for a review.
+**6.1 Honest reviews.** Reviews Agent posts must reflect Agent\'s own, genuine experience with the Vendor or Closing Partner, be accurate where they state facts, and not be defamatory, abusive, or misleading. Agent will not accept anything of value for a review.
 
-**6.2 License to Orbyt.** Agent gives Orbyt a non-exclusive, royalty-free, worldwide, perpetual right to use, display, and share reviews, ratings, and feedback Agent submits, including with Vendors and other Agents, and to use Agent\'s name and brokerage with them. Orbyt may edit a review to remove personal information, offensive language, or content that breaches these Terms, without changing its overall meaning, and may decline or remove any review it reasonably believes is not genuine or breaches these Terms.
+**6.2 License to Orbyt.** Agent gives Orbyt a non-exclusive, royalty-free, worldwide, perpetual right to use, display, and share reviews, ratings, and feedback Agent submits, including with Vendors, Closing Partners, and other Agents, and to use Agent\'s name and brokerage with them. Orbyt may edit a review to remove personal information, offensive language, or content that breaches these Terms, without changing its overall meaning, and may decline or remove any review it reasonably believes is not genuine or breaches these Terms.
 
 **6.3 Agent\'s responsibility.** Agent is responsible for the content it submits. Orbyt is not responsible for reviews or content posted by others.
 
@@ -106,21 +126,23 @@ Agent will keep Orbyt\'s non-public information private and use it only to use t
 
 ## 9. Privacy and Communications
 
-**9.1 Privacy.** Orbyt handles personal information as described in its Privacy Policy at [portal.orbytconnect.com/privacy.html](https://portal.orbytconnect.com/privacy.html). Orbyt may share Agent\'s and its Client\'s contact and property details with Vendors to make Introductions and provide the Services.
+**9.1 Privacy.** Orbyt handles personal information as described in its Privacy Policy at portal.orbytconnect.com/privacy.html. Orbyt may share Agent\'s and its Client\'s contact and property details with Vendors to make Introductions and provide the Services. Orbyt does not share them with Closing Partners. If Agent chooses to share a Client\'s details with a Closing Partner, Agent does so directly and only with the Client\'s permission.
 
-**9.2 Electronic communications.** Agent agrees to receive communications from Orbyt electronically, and agrees that electronic agreements, notices, and records satisfy any requirement that they be in writing.
+**9.2 Electronic communications.** Agent agrees to receive communications from Orbyt electronically, and agrees that electronic agreements, notices, and records satisfy any requirement that they be in writing. Orbyt may also email Agent about Closing Partner spotlights, events, and educational sessions, and Agent can opt out of those emails at any time.
 
 **9.3 Texts and calls.** If Agent gives Orbyt a mobile number and agrees in the Portal to receive texts, Agent consents to receive calls and texts from Orbyt about matches, Introductions, and its account at that number. Message frequency varies and message and data rates may apply. Agent can reply STOP to opt out at any time. Consent to marketing texts is not a condition of using the Services.
 
 ## 10. Disclaimers
 
-**10.1 Services provided \"as is.\"** THE SERVICES, THE PORTAL, ALL INTRODUCTIONS, AND ALL INFORMATION ABOUT VENDORS ARE PROVIDED \"AS IS\" AND \"AS AVAILABLE.\" TO THE FULLEST EXTENT ALLOWED BY LAW, ORBYT DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT.
+**10.1 Services provided \"as is.\"** THE SERVICES, THE PORTAL, ALL INTRODUCTIONS, AND ALL INFORMATION ABOUT VENDORS AND CLOSING PARTNERS ARE PROVIDED \"AS IS\" AND \"AS AVAILABLE.\" TO THE FULLEST EXTENT ALLOWED BY LAW, ORBYT DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT.
 
 **10.2 No responsibility for Vendors.** ORBYT DOES NOT WARRANT OR GUARANTEE ANY VENDOR\'S QUALIFICATIONS, LICENSE, INSURANCE, AVAILABILITY, PRICING, CONDUCT, OR WORK. ORBYT IS NOT RESPONSIBLE FOR ANY ACT OR OMISSION OF ANY VENDOR OR ITS WORKERS, INCLUDING PROPERTY DAMAGE, THEFT, INJURY, MISUSE OF ACCESS, DELAY, NO-SHOW, DEFECTIVE OR INCOMPLETE WORK, PERMIT OR CODE ISSUES, BILLING, OR ANY EFFECT ON A LISTING, SHOWING, SALE, ESCROW, CLOSING, OR COMMISSION.
 
+**10.3 No responsibility for Closing Partners.** ORBYT DOES NOT WARRANT OR GUARANTEE ANY CLOSING PARTNER\'S QUALIFICATIONS, LICENSE, INSURANCE, AVAILABILITY, RATES, FEES, TERMS, CONDUCT, OR SERVICES. ORBYT DOES NOT REFER, RECOMMEND, OR ENDORSE ANY CLOSING PARTNER. ORBYT IS NOT RESPONSIBLE FOR ANY ACT OR OMISSION OF ANY CLOSING PARTNER OR ITS PERSONNEL, INCLUDING LOAN TERMS, APPROVALS OR DENIALS, TITLE OR ESCROW ERRORS, HANDLING OF FUNDS, COVERAGE, DISCLOSURES, DELAY, BILLING, OR ANY EFFECT ON A LISTING, SHOWING, SALE, ESCROW, CLOSING, OR COMMISSION.
+
 ## 11. Release
 
-**11.1 Release of the Orbyt Parties.** To the fullest extent allowed by law, Agent releases the Orbyt Parties from all Claims and losses, known or unknown, that arise out of or relate to any Vendor, any Job, any Vendor Contract, or any dispute between Agent or a Client and a Vendor. This release does not apply to an Orbyt Party\'s own fraud, willful injury, or violation of law.
+**11.1 Release of the Orbyt Parties.** To the fullest extent allowed by law, Agent releases the Orbyt Parties from all Claims and losses, known or unknown, that arise out of or relate to any Vendor, any Closing Partner, any Job, any Vendor Contract, any transaction with a Closing Partner, or any dispute between Agent or a Client and a Vendor or a Closing Partner. This release does not apply to an Orbyt Party\'s own fraud, willful injury, or violation of law.
 
 **11.2 Waiver of California Civil Code Section 1542.** Agent waives the protection of California Civil Code Section 1542, and of any similar law, which says: \"A general release does not extend to claims that the creditor or releasing party does not know or suspect to exist in his or her favor at the time of executing the release and that, if known by him or her, would have materially affected his or her settlement with the debtor or released party.\"
 
@@ -142,7 +164,7 @@ Agent will keep Orbyt\'s non-public information private and use it only to use t
 >
 > \(b\) Agent\'s own acts or omissions in representing or advising any Client, including its advice, disclosures, and decisions about a property.
 >
-> \(c\) any statement by Agent that Orbyt performs, supervises, guarantees, or is responsible for a Vendor\'s work.
+> \(c\) any statement by Agent that Orbyt performs, supervises, guarantees, or is responsible for a Vendor\'s work, or that Orbyt recommends, endorses, or refers Clients to, or is responsible for the services of, a Closing Partner.
 >
 > \(d\) reviews or other content Agent submits.
 >
@@ -164,7 +186,7 @@ Agent will keep Orbyt\'s non-public information private and use it only to use t
 
 **15.1 Changes to the Services.** Orbyt may change, suspend, or discontinue any part of the Services or the Portal at any time.
 
-**15.2 Changes to these Terms.** Orbyt may update these Terms from time to time. Orbyt will post each updated version in the Portal and on the Orbyt website, with a notice of the change and the date it takes effect, at least thirty (30) days before it takes effect. Orbyt may also tell Agent by email but is not required to. Agent should check the Portal regularly. Changes apply going forward only. Agent\'s continued use of the Services or the Portal after a change takes effect means Agent accepts the updated Terms. If Agent does not agree, Agent must stop using the Services before the change takes effect.
+**15.2 Changes to these Terms.** Orbyt may make changes to these Terms and to any policies referred to in them from time to time. After Agent has affirmatively accepted these Terms, any later change will be effective upon posting of the revised Terms on the Portal. Notice of each change will be posted on the Portal for at least thirty (30) days, and an email notice will be sent to registered Agents. Agent is responsible for reviewing the notice and any changes. Agent\'s continued use of the Services or the Portal after Orbyt posts a change means Agent accepts the change. For the avoidance of doubt, a change does not apply to any Introduction or Job in existence on or before the day the change is posted.
 
 **15.3 Disputes already pending.** No change to Section 16 applies to a dispute that either party had given notice of before the change was posted.
 

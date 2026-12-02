@@ -3947,7 +3947,7 @@ document.addEventListener("input",e=>{const el=e.target;if(!el.matches||!el.matc
   f&&f.querySelectorAll(".bizname").forEach(b=>b.textContent=el.value.trim()||"[Legal business name]")},true);
 const termsForm=r=>{const v=r!=="agent"?vendorById(myVendorId()):null;
   return `<form class="form" data-form="acceptterms" novalidate><h2>${esc(TERMS[r].title.replace(/^Orbyt /,""))}</h2>
-    <p class="small" style="margin:0">Read the full ${termsLink(r,"Terms of Use")}. They open in a new tab, where you can print or save a copy.</p>
+    <p class="small" style="margin:0">${r==="partner"?`Read the full ${termsLink(r,"Agreement")}. It opens in a new tab, where you can print or save a copy.`:`Read the full ${termsLink(r,"Terms of Use")}. They open in a new tab, where you can print or save a copy.`}</p>
     ${r!=="agent"?bizFields("tm",v):""}
     <label class="checkrow top"><input type="checkbox" id="tm-ok" name="ok"> <span>I've read and agree to the ${termsLink(r)}${r==="vendor"?", including the fees in Schedule 1":""}.</span></label>
     ${r!=="agent"?authorityBox("tm",v&&v.legalName):""}

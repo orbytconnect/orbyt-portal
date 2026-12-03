@@ -3937,7 +3937,7 @@ const shortVersion=r=>`<section class="section">${keyHighlights(r)}</section>`;
 const BIZ_TYPES=["Sole proprietor","LLC","Corporation","Partnership"];
 function bizFields(pre,v){v=v||{};
   return `<div class="grid"><label class="field"><span>Company name</span><input type="text" id="${pre}-legal" name="legal" value="${esc(v.legalName||"")}" data-bizname required>
-      <small class="small">As it appears on your license or insurance</small></label>
+      <small class="small">As it appears on your license or insurance. Franchisees, enter your own company's name.</small></label>
     <label class="field"><span>DBA (optional)</span><input type="text" id="${pre}-dba" name="dba" value="${esc(v.dba||"")}"></label>
     <label class="field"><span>Business type</span><select id="${pre}-btype" name="btype"><option value="">Choose one</option>${BIZ_TYPES.map(x=>`<option ${v.businessType===x?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
     <label class="field"><span>Your title</span><input type="text" id="${pre}-title" name="title" value="${esc(v.signerTitle||"")}" placeholder="Owner, manager, partner"></label></div>`}
@@ -4847,12 +4847,12 @@ const suPerson=()=>`<div class="grid"><label class="field"><span>First name</spa
   <label class="field"><span>Your title</span><input type="text" id="su-title" name="title" placeholder="Owner, manager, partner" autocomplete="organization-title"></label>
   <label class="field"><span>Mobile phone</span><input type="tel" id="su-phone" name="phone" autocomplete="tel" required></label></div>
   <label class="field"><span>Email</span><input type="email" id="su-email" name="email" autocomplete="email" required></label>`;
-const suBiz=()=>`<div class="grid"><label class="field"><span>Company name</span><input type="text" id="su-legal" name="legal" data-bizname required><small class="small">As it appears on your license or insurance</small></label>
-  <label class="field"><span>Business name agents see (optional)</span><input type="text" id="su-dba" name="dba" placeholder="Your DBA, if it's different"></label></div><input type="hidden" id="su-company" name="company">`;
+const suBiz=()=>`<div class="grid"><label class="field"><span>Company name</span><input type="text" id="su-legal" name="legal" data-bizname required><small class="small">As it appears on your license or insurance. Franchisees, enter your own company's name.</small></label>
+  <label class="field"><span>Business name agents see (optional)</span><input type="text" id="su-dba" name="dba" placeholder="Your DBA or franchise brand, if it's different"></label></div><input type="hidden" id="su-company" name="company">`;
 // who is agreeing: the company (and the person can sign for it), or the person on their own, like a loan officer who works under a larger lender
 const signAsBox=(pre,name,kind)=>`<div class="field signas"><span>Who is agreeing?</span><div class="checks stack">
   <label><input type="radio" id="${pre}-as-co" name="signas" value="company"> <span>My company, <b class="bizname">${esc(name||"[Company name]")}</b>. I'm authorized to sign for it.</span></label>
-  <label><input type="radio" id="${pre}-as-me" name="signas" value="self"> <span>Just me. I work under a larger company, for example ${kind==="vendor"?"as a designer or contractor with a larger firm":"as a loan officer"}, and I'm joining as an individual.</span></label></div></div>`;
+  <label><input type="radio" id="${pre}-as-me" name="signas" value="self"> <span>Just me. I work under a larger company, for example ${kind==="vendor"?"as a designer or contractor with a larger firm":"as a loan officer or an insurance agent with a larger agency"}, and I'm joining as an individual.</span></label></div></div>`;
 const SIGNAS_ERR="Choose whether you're agreeing for your company or just for yourself.";
 // license number and expiration date, used on sign-up, Get approved and My details
 const licFields=(pre,num,exp,label,ph,opt)=>`<div class="grid"><label class="field"><span>${label}${opt?" (if your trade is licensed)":""}</span><input type="text" id="${pre}-license" name="license" value="${esc(num||"")}" placeholder="${esc(ph||"")}"></label>

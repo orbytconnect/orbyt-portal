@@ -21,7 +21,7 @@ function partnerListing(v,area){const tel=String(v.phone||"").replace(/[^\d+]/g,
       <div class="small">${[v.contactName,vsv(v).join(", "),v.license?"License "+v.license:"",v.eoInsurance?"Carries E&O insurance (self-reported)":""].filter(Boolean).map(esc).join(" · ")}</div></div></div><div class="small">${ratingHtml(v.id)}</div></div>
     ${v.adHeadline||v.adBody?`<div class="adcopy">${v.adHeadline?`<div class="adhead">${esc(v.adHeadline)}</div>`:""}${v.adBody?`<div class="small">${esc(v.adBody)}</div>`:""}</div>`:""}
     <div class="small">${[v.phone?`<a href="tel:${esc(tel)}">${esc(v.phone)}</a>`:"",v.email?`<a href="mailto:${esc(v.email)}">${esc(v.email)}</a>`:"",web?`<a href="${esc(web)}" target="_blank" rel="noopener">Website</a>`:"",vendorDocs(v.id)].filter(Boolean).join(" · ")}</div>
-    <div class="small">Works in ${esc(areasShort(v.areas))}${area&&(v.areas||[]).includes(area)?` · <span class="strong">covers ${esc(String(area).split(" / ")[0])}</span>`:""}</div></div>`}
+    <div class="small">Serves ${esc(areasShort(v.areas))}${area&&(v.areas||[]).includes(area)?` · <span class="strong">covers ${esc(String(area).split(" / ")[0])}</span>`:""}</div></div>`}
 // listing status: free for 90 days from agreeing, then $20 a month
 function listingAccept(v){if(!v.userId)return"";const a=(D.terms_acceptances||[]).filter(x=>x.user_id===v.userId&&String(x.version||"").startsWith("partner-terms-")&&x.version>="partner-terms-2026-11-10").sort((x,y)=>String(x.accepted_at).localeCompare(String(y.accepted_at)))[0];return a?String(a.accepted_at).slice(0,10):""}
 function listingStatus(v){const acc=listingAccept(v),today=dayKey(),b=billingOf(v.id);
@@ -65,11 +65,11 @@ function partnerSignupView(){
     <h1>Closing services</h1>
     <p class="small" style="margin:0">For lenders, title, escrow, insurance, inspectors, appraisers, notaries and home warranty companies. List your business in Orbyt's closing partner directory for San Diego agents. Your first 90 days are free, then it's $20 a month for your marketing listing. Cancel anytime.</p>
     <form class="authform" data-proto="signup" data-kind="partner" novalidate>
-      <div class="stepnote"><span class="strong">Step 1 of 2: create your account.</span> About 2 minutes. Then you'll go straight to your dashboard, where Get listed asks for your exact services, license number and years in business${S.billPublic?", then your card":""}. Every field is required unless it says optional.</div>
+      <div class="stepnote"><span class="strong">Step 1 of 2: create your account.</span> About 2 minutes. Then you'll go straight to your dashboard, where Get listed asks for your exact services, license number and expiration date, and years in business${S.billPublic?", then your card":""}. Every field is required unless it says optional.</div>
       ${suSec(1,"About you",suPerson())}
-      ${suSec(2,"Your business",suBiz())}
-      ${suSec(3,"What you offer",`<small class="small">Pick your line of work. You'll choose your exact services on your dashboard next.</small>${svcPicker("partner","su-svc",[],[],CLOSING_HINT,true)}`)}
-      ${suSec(4,"Where you work",ck("area",AREAS)+suOtherArea())}
+      ${suSec(2,"Your company",suBiz())}
+      ${suSec(3,"Your services",`<small class="small">Pick your line of work. You'll choose your exact services on your dashboard next.</small>${svcPicker("partner","su-svc",[],[],CLOSING_HINT,true)}`)}
+      ${suSec(4,"Service area",ck("area",AREAS)+suOtherArea())}
       <div class="knowbox"><div class="eyebrow">Good to know before you join</div>
         <div class="knowrow"><span class="knowico" aria-hidden="true">$</span><div><span class="strong">Your marketing listing.</span> Free for your first 90 days, then $20 a month, billed monthly. It covers your directory listing, rotating spotlights in Orbyt's emails and posts to agents, and invitations to Orbyt networking and education events. The fee is flat and never depends on contacts, loans, policies or closings. Cancel anytime.<span id="su-cardnote">${S.billPublic?CARD_NOTE:""}</span>
           ${keyHighlights("partner")}</div></div></div>
@@ -81,12 +81,12 @@ function partnerSignupView(){
     </form></div></section>`}
 async function partnerSignup(f,fd,email,pass,pass2,done,btn){
   const g=k=>String(fd.get(k)||"").trim(),first=g("first"),last=g("last"),svcs=fd.getAll("svc").map(String),areas=[...fd.getAll("area").map(String),...otherAreas(fd)],tp=null;
-  const checks=[[!g("company"),"Add your legal entity name.","#su-legal"],[!first||!last,"Add your first and last name.",!first?"#su-first":"#su-last"],
+  const checks=[[!g("company"),"Add your company name.","#su-legal"],[!first||!last,"Add your first and last name.",!first?"#su-first":"#su-last"],
     [!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),"Enter a valid email.","#su-email"],[g("phone").replace(/\D/g,"").length<10,"Add a mobile phone number, with area code.","#su-phone"],
-    [!svcs.length,"Pick what you offer.","#su-svc-0"],[!!tp,tp&&tp.msg,tp&&"#"+tp.el.querySelector('input[name="sub"]').id],[!areas.length,"Pick or type at least one area you work in.","#su-area-0"],
+    [!svcs.length,"Pick your services.","#su-svc-0"],[!!tp,tp&&tp.msg,tp&&"#"+tp.el.querySelector('input[name="sub"]').id],[!areas.length,"Pick at least one service area.","#su-area-0"],
     [!!pwProblem(pass),pwProblem(pass),"#su-pass"],[pass!==pass2,"Those passwords don't match. Type them again.","#su-pass2"],
-    [!g("legal"),"Add your legal business name.","#su-legal"],[!g("title"),"Add your title.","#su-title"],
-    [!fd.get("terms"),`Check the box to agree to the ${TERMS.partner.title}.`,"#su-terms"]];
+    [!g("legal"),"Add your company name.","#su-legal"],[!g("title"),"Add your title.","#su-title"],
+    [!fd.get("signas"),SIGNAS_ERR,"#su-as-co"],[!fd.get("terms"),`Check the box to agree to the ${TERMS.partner.title}.`,"#su-terms"]];
   const hit=checks.find(c=>c[0]);
   if(hit){done(hit[1]);const el=f.querySelector(hit[2]);if(el){el.scrollIntoView({block:"center"});try{el.focus({preventScroll:true})}catch(_){}}return}
   const meta={ref:S.ref||"",role:"vendor",partner_kind:"closing",license:g("license"),full_name:first+" "+last,phone:g("phone"),areas,terms_version:TERMS.partner.version,user_agent:navigator.userAgent.slice(0,300),...smsMeta(fd),

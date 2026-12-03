@@ -40,7 +40,7 @@ function appVendors(){const A=byKey(D.vendor_admin,"vendor_id"),P=byKey(D.vendor
     return{id:v.id,userId:v.user_id,name:v.name,contactName:v.contact_name||"",email:v.email||"",phone:v.phone||"",web:v.website||"",
       services:v.services||[],category:(v.services||[])[0]||"",areas:normAreas(v.areas||[]),areaNote:v.area_note||"",years:v.years_in_business||"",
       team:v.team_size||"",leadTime:v.lead_time||"",worksWithAgents:v.works_with_agents||"",portfolioUrl:v.portfolio_url||"",
-      photoIds:(v.photo_paths||[]).map(x=>"vendor-photos:"+x),instagram:v.instagram||"",eoInsurance:!!v.eo_insurance,portfolioPdf:v.portfolio_pdf?"vendor-photos:"+v.portfolio_pdf:"",portfolioPdfPath:v.portfolio_pdf||"",overviewPdf:v.overview_pdf||"",promoServices:v.promo_services||[],serviceDetails:v.service_details||[],kind:v.kind||"vendor",license:v.license_number||"",promoOffer:v.promo_offer||"",promoDetails:v.promo_details||"",promoRequestedAt:v.promo_requested_at||"",featuredUntil:a.featured_until||"",listingPaidThrough:a.listing_paid_through||"",overviewPdfName:v.overview_pdf_name||"",adHeadline:v.ad_headline||"",adBody:v.ad_body||"",adImage:v.ad_image||"",portfolioPdfName:v.portfolio_pdf_name||"",available:v.available!==false,source:v.source||"",createdAt:v.created_at,
+      photoIds:(v.photo_paths||[]).map(x=>"vendor-photos:"+x),instagram:v.instagram||"",eoInsurance:!!v.eo_insurance,portfolioPdf:v.portfolio_pdf?"vendor-photos:"+v.portfolio_pdf:"",portfolioPdfPath:v.portfolio_pdf||"",overviewPdf:v.overview_pdf||"",promoServices:v.promo_services||[],serviceDetails:v.service_details||[],kind:v.kind||"vendor",license:v.license_number||"",licenseExpires:v.license_expires||"",promoOffer:v.promo_offer||"",promoDetails:v.promo_details||"",promoRequestedAt:v.promo_requested_at||"",featuredUntil:a.featured_until||"",listingPaidThrough:a.listing_paid_through||"",overviewPdfName:v.overview_pdf_name||"",adHeadline:v.ad_headline||"",adBody:v.ad_body||"",adImage:v.ad_image||"",portfolioPdfName:v.portfolio_pdf_name||"",available:v.available!==false,source:v.source||"",createdAt:v.created_at,
       approved:a.vendor_id?!!a.approved:(kind()==="orbyt"?false:true),featured:!!a.featured,licensed:!!a.licensed,insured:!!a.insured,repeatJobs:a.repeat_jobs||0,approvedAt:a.approved_at,
       pricing:p.pricing||{},references:p.references_text||"",heard:p.heard_about||"",signupNotes:p.signup_notes||"",promoInterest:p.promo_interest||"",coiIds:coi,coiId:coi[0]||"",coiUrl:p.coi_url||"",insurance:p.insurance||{},insPaths:p.insurance_paths||[],
       legalName:p.legal_name||"",dba:p.dba||"",businessType:p.business_type||"",signerTitle:p.signer_title||"",marketingOptOut:!!p.marketing_opt_out,
@@ -337,14 +337,15 @@ function signupView(m){
         <label class="field"><span>Last name</span><input type="text" id="su-last" name="last" autocomplete="family-name" required></label>
         <label class="field"><span>Mobile phone</span><input type="tel" id="su-phone" name="phone" autocomplete="tel" required></label>
         <label class="field"><span>Brokerage</span><input type="text" id="su-brokerage" name="brokerage" autocomplete="organization" required></label></div>
-        <label class="field"><span>Email</span><input type="email" id="su-email" name="email" autocomplete="email" required></label>`)}
+        <label class="field"><span>Email</span><input type="email" id="su-email" name="email" autocomplete="email" required></label>
+        ${licFields("su","","","DRE license number","01234567")}`)}
       ${suSec(2,"Your login",`<div class="grid"><label class="field"><span>Create a password</span><input type="password" id="su-pass" name="password" autocomplete="new-password" required></label>
         <label class="field"><span>Type it again</span><input type="password" id="su-pass2" name="password2" autocomplete="new-password" required></label></div>${pwRules()}${showPw("su-show")}`)}
       ${suSec(3,"Agree and join",`<label class="checkrow top"><input type="checkbox" id="su-terms" name="terms"> <span>I agree to the ${termsLink(m)}.</span></label>${smsBox("su-sms")}`)}`
       :`<div class="stepnote"><span class="strong">Step 1 of 2: create your account.</span> About 2 minutes. Then you'll go straight to your dashboard, where Get approved asks for your exact services, a few business details and 2 to 3 agent references. Every field is required unless it says optional.</div>
       ${suSec(1,"About you",suPerson())}
-      ${suSec(2,"Your business",suBiz())}
-      ${suSec(3,"Your work",`<small class="small">Pick each kind of work you do. You'll choose your exact services on your dashboard next.</small>${svcPicker("vendor","su-svc",[],[],null,true)}
+      ${suSec(2,"Your company",suBiz())}
+      ${suSec(3,"Your services",`<small class="small">Pick each kind of work you do. You'll choose your exact services on your dashboard next.</small>${svcPicker("vendor","su-svc",[],[],null,true)}
         <label class="field"><span>Request a category (optional, separate with commas)</span><input type="text" id="su-othersvc" name="othersvc" placeholder="Anything you offer that isn't listed"></label>
         <div class="field cwq" id="su-cw"><span>Is any of your work part of a home sale's closing?</span>
           <p class="small" style="margin:0 0 6px">For example: inspections or reports required by the purchase contract or the lender (home, termite, roof or sewer), appraisals, notary or signing services, or home warranties.</p>
@@ -353,7 +354,7 @@ function signupView(m){
             <button class="btn sm" type="button" id="su-cwgo" data-act="cwswitch">Continue as a closing partner</button></div>
           <div id="su-cwsome" hidden><label class="field"><span>Which of your services are part of closings?</span><input type="text" id="su-cwnote" name="cwnote" maxlength="200" placeholder="Termite reports for escrow"></label>
             <p class="small" style="margin:4px 0 0">Those jobs won't come through Orbyt introductions, so there's never a fee on them. You're welcome to list that work in the closing partner directory too.</p></div></div>`)}
-      ${suSec(4,"Where you work",ck("area",AREAS)+suOtherArea())}
+      ${suSec(4,"Service area",ck("area",AREAS)+suOtherArea())}
       <div class="knowbox"><div class="eyebrow">Good to know before you join</div>
         <div class="knowrow"><span class="knowico" aria-hidden="true">$</span><div><span class="strong">Fees.</span> Orbyt is free to join. You only pay a fee when an introduction turns into a paid job, and the client pays you directly, the same as always. <button class="linkbtn" type="button" data-act="feetoggle">See the fee structure</button>
           <div id="su-fees" hidden>${signupFees()}${keyHighlights("vendor")}</div></div></div>
@@ -469,20 +470,21 @@ document.addEventListener("submit",async e=>{
       const svcs=[...new Set([...fd.getAll("svc"),...String(fd.get("othersvc")||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>x.charAt(0).toUpperCase()+x.slice(1))])];
       const g=k=>String(fd.get(k)||"").trim(),V=m==="vendor",digits=g("phone").replace(/\D/g,""),tp=null;
       // [problem, message, field to jump to]
-      const checks=[[V&&!g("company"),"Add your legal entity name.","#su-legal"],[!first||!last,"Add your first and last name.",!first?"#su-first":"#su-last"],
+      const checks=[[V&&!g("company"),"Add your company name.","#su-legal"],[!first||!last,"Add your first and last name.",!first?"#su-first":"#su-last"],
         [!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),"Enter a valid email.","#su-email"],[digits.length<10,"Add a mobile phone number, with area code.","#su-phone"],
         [!V&&!g("brokerage"),"Add your brokerage.","#su-brokerage"],
-        [V&&!svcs.length,"Pick or type at least one service you offer.","#su-svc-0"],[!!tp,tp&&tp.msg,tp&&"#"+tp.el.querySelector('input[name="sub"]').id],[V&&!areas.length,"Pick or type at least one area you work in.","#su-area-0"],
+        [V&&!svcs.length,"Pick or type at least one service you offer.","#su-svc-0"],[!!tp,tp&&tp.msg,tp&&"#"+tp.el.querySelector('input[name="sub"]').id],[V&&!areas.length,"Pick at least one service area.","#su-area-0"],
         [V&&!fd.get("closingwork"),"Tell me whether any of your work is part of a home sale's closing.","#su-cw-0"],
         [V&&fd.get("closingwork")==="yes","Your work is part of closings, so it's listed in the closing partner directory instead. Tap Continue as a closing partner.","#su-cwgo"],
         [V&&fd.get("closingwork")==="some"&&g("cwnote").length<3,"Tell me which of your services are part of closings.","#su-cwnote"],
         [!!pwProblem(pass),pwProblem(pass),"#su-pass"],[pass!==pass2,"Those passwords don't match. Type them again.","#su-pass2"],
-        [V&&!g("legal"),"Add your legal business name.","#su-legal"],[V&&!g("title"),"Add your title.","#su-title"],
-        [!fd.get("terms"),`Check the box to agree to the ${TERMS[m].title}.`,"#su-terms"],[false]];
+        [V&&!g("legal"),"Add your company name.","#su-legal"],[V&&!g("title"),"Add your title.","#su-title"],
+        [!V&&g("license").length<3,"Add your DRE license number.","#su-license"],[!V&&!okDay(g("licexp")),"Add your license expiration date.","#su-licexp"],
+        [V&&!fd.get("signas"),SIGNAS_ERR,"#su-as-co"],[!fd.get("terms"),`Check the box to agree to the ${TERMS[m].title}.`,"#su-terms"],[false]];
       const hit=checks.find(c=>c[0]);
       if(hit){done(hit[1]);const el=hit[2]&&f.querySelector(hit[2]);if(el){el.scrollIntoView({block:"center"});try{el.focus({preventScroll:true})}catch(_){}}return}
       const meta={ref:S.ref||"",role:m,full_name:first+" "+last,phone:String(fd.get("phone")||"").trim(),areas,terms_version:TERMS[m].version,user_agent:navigator.userAgent.slice(0,300),...smsMeta(fd)};
-      if(m==="agent")meta.brokerage=String(fd.get("brokerage")||"").trim();
+      if(m==="agent")Object.assign(meta,{brokerage:g("brokerage"),license_number:g("license"),license_expires:g("licexp")});
       else Object.assign(meta,bizData(fd),{marketing_opt_out:!!fd.get("optout"),company:String(fd.get("company")).trim(),services:svcs,service_details:fd.getAll("sub").map(String),heard_about:String(fd.get("heard")||"").trim(),
         closing_work:String(fd.get("closingwork")||""),signup_notes:fd.get("closingwork")==="some"?"Closing work: some. "+g("cwnote"):""});
       const{data,error}=await sb.auth.signUp({email,password:pass,options:{data:meta,emailRedirectTo:portalHome()}});
@@ -538,7 +540,7 @@ function agentRows(){
   const profs=(D.profiles||[]).filter(p=>p.role==="agent");
   const rows=profs.map(p=>{const ps=S.projects.filter(x=>x.agentId===p.id||(p.email&&em(x.agentEmail)===em(p.email)));
     const sh=S.projects.filter(x=>!ps.includes(x)&&(x.members||[]).some(m=>m.userId===p.id||(p.email&&em(m.email)===em(p.email))));
-    return{id:p.id,name:p.full_name||p.email,email:p.email||"",phone:p.phone||"",brokerage:p.brokerage||"",areas:normAreas(p.areas||[]),status:p.status,joined:p.created_at,ps,sh}});
+    return{id:p.id,name:p.full_name||p.email,email:p.email||"",phone:p.phone||"",brokerage:p.brokerage||"",areas:normAreas(p.areas||[]),status:p.status,joined:p.created_at,license:p.license_number||"",licExp:p.license_expires||"",ps,sh}});
   // agents who are on projects (imported or added by Ashleigh) but haven't made an account
   const seen=new Set(profs.map(p=>em(p.email))),off={};
   for(const x of S.projects){const k=em(x.agentEmail)||"name:"+String(x.agent||"").toLowerCase();if(!x.agent||seen.has(em(x.agentEmail)))continue;
@@ -556,13 +558,13 @@ function agentsView(){
     ${rows.length?`<div class="tablewrap"><table><thead><tr><th>Agent</th><th>Contact</th><th>Areas</th><th class="num">Projects</th><th>Status</th><th></th></tr></thead><tbody>
     ${rows.map(r=>{const live=r.ps.filter(p=>!p.listed).length,last=[...r.ps].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)))[0];
       return `<tr><td><span class="strong">${esc(r.name)}</span>${r.brokerage?`<div class="small">${esc(r.brokerage)}</div>`:""}${r.joined?`<div class="small">Joined ${esc(fmtStamp(r.joined))}</div>`:""}${r.id&&r.status==="active"?agentTermsLine(r.id):""}${r.id&&referredByName(r.id)?`<div class="small">Referred by ${esc(referredByName(r.id))}</div>`:""}</td>
-        <td>${r.email?`<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`:""}${r.phone?`<div class="small"><a href="tel:${esc(r.phone.replace(/[^\d+]/g,""))}">${esc(r.phone)}</a></div>`:""}</td>
+        <td>${r.email?`<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`:""}${r.phone?`<div class="small"><a href="tel:${esc(r.phone.replace(/[^\d+]/g,""))}">${esc(r.phone)}</a></div>`:""}${r.id?licLine(r.license,r.licExp,"DRE"):""}</td>
         <td class="small">${esc(r.areas.join(", "))}</td>
         <td class="num">${r.ps.length}${r.ps.length?`<div class="small">${live} active</div>`:""}${last?`<div class="small"><button class="linkbtn" data-act="openmatch" data-id="${esc(last.id)}">${esc(last.address)}</button></div>`:""}${r.sh.length?`<div class="small">Shared on ${r.sh.length}: <button class="linkbtn" data-act="openmatch" data-id="${esc(r.sh[0].id)}">${esc(r.sh[0].address)}</button></div>`:""}</td>
         <td>${pill[r.status]||""}</td>
         <td style="white-space:nowrap">${!r.id?"":r.status==="pending"?`<button class="btn sm" data-act="agstatus" data-id="${esc(r.id)}" data-v="active">Approve</button> <button class="linkbtn" data-act="agstatus" data-id="${esc(r.id)}" data-v="declined">Decline</button>`
           :r.status==="active"?`<button class="linkbtn" data-act="agstatus" data-id="${esc(r.id)}" data-v="declined">Turn off access</button>`:`<button class="linkbtn" data-act="agstatus" data-id="${esc(r.id)}" data-v="active">Turn access back on</button>`}${r.id?` <button class="linkbtn" data-act="agedit" data-id="${esc(r.id)}">Edit</button> <button class="linkbtn" data-act="agdel" data-id="${esc(r.id)}">Delete</button>`:""}</td></tr>
-        ${r.id&&S.agEdit===r.id?`<tr class="delrow"><td colspan="6">${personForm("agentedit",r.id,{name:r.name,email:r.email,phone:r.phone,brokerage:r.brokerage},"agent",true)}</td></tr>`:""}
+        ${r.id&&S.agEdit===r.id?`<tr class="delrow"><td colspan="6">${personForm("agentedit",r.id,{name:r.name,email:r.email,phone:r.phone,brokerage:r.brokerage,license:r.license,licexp:r.licExp},"agent",true)}</td></tr>`:""}
         ${r.id&&S.agDel===r.id?`<tr class="delrow"><td colspan="6"><div class="callout" style="margin:0"><p style="margin:0"><span class="strong">Delete ${esc(r.name)} for good?</span> This removes their login and profile, and it can't be undone.</p>
           ${r.ps.length?`<label class="checkrow top" style="margin-top:8px"><input type="checkbox" id="agdel-proj"> <span>Also delete their ${r.ps.length} ${r.ps.length===1?"project":"projects"} (${esc(r.ps.map(x=>x.address).join(", "))}). Otherwise ${r.ps.length===1?"it stays":"they stay"} in your desk.</span></label>`:""}
           <div class="actions"><button class="btn sm danger" data-act="agdelgo" data-id="${esc(r.id)}">Delete for good</button><button class="btn ghost sm" data-act="agdel" data-id="">Cancel</button></div></div></td></tr>`:""}`}).join("")}
@@ -665,8 +667,8 @@ const SHORT={
     "Keep your licenses current and carry general liability insurance of at least $1M per occurrence and $2M aggregate. Depending on your services, Orbyt also needs to be named as an additional insured (Schedule 3).",
     "You cover claims about your work, Orbyt's liability is limited, and most disputes go to individual arbitration in San Diego."],
   partner:["Orbyt sells you marketing: a listing in its closing partner directory for agents, rotating spotlights in Orbyt's emails and posts, and invitations to networking and education events.",
-    "It's an open directory. Any licensed provider can list, agents see partners in a rotating order, and Orbyt doesn't refer, recommend or introduce anyone. Nothing anyone pays is for referrals.",
-    "Your first 90 days are free, then it's $20 a month, billed monthly. The fee is flat and never depends on contacts or closings. Cancel anytime.",
+    "It's an open directory. Any licensed provider can list, agents see partners in a rotating order, and Orbyt doesn't refer, recommend or introduce anyone. No paid referrals.",
+    "Your first 90 days are free, then it's $20 a month, billed monthly. The fee is flat and never depends on contacts or closings.",
     "Keep your licenses current, follow the rules for your industry, and contact a client only with the agent's or the client's permission.",
     "Orbyt's liability is limited, and disputes go to individual arbitration in San Diego."],
   agent:["Orbyt doesn't charge agents for introductions. Vendors pay Orbyt a fee on work that comes from them.",
@@ -681,15 +683,15 @@ const shortVersion=r=>`<section class="section">${keyHighlights(r)}</section>`;
 /* ---------- vendor Review & Agree: business details, authority, marketing opt-out ---------- */
 const BIZ_TYPES=["Sole proprietor","LLC","Corporation","Partnership"];
 function bizFields(pre,v){v=v||{};
-  return `<div class="grid"><label class="field"><span>Legal business name</span><input type="text" id="${pre}-legal" name="legal" value="${esc(v.legalName||"")}" data-bizname required>
+  return `<div class="grid"><label class="field"><span>Company name</span><input type="text" id="${pre}-legal" name="legal" value="${esc(v.legalName||"")}" data-bizname required>
       <small class="small">As it appears on your license or insurance</small></label>
     <label class="field"><span>DBA (optional)</span><input type="text" id="${pre}-dba" name="dba" value="${esc(v.dba||"")}"></label>
     <label class="field"><span>Business type</span><select id="${pre}-btype" name="btype"><option value="">Choose one</option>${BIZ_TYPES.map(x=>`<option ${v.businessType===x?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
     <label class="field"><span>Your title</span><input type="text" id="${pre}-title" name="title" value="${esc(v.signerTitle||"")}" placeholder="Owner, manager, partner"></label></div>`}
-const authorityBox=(pre,name)=>`<label class="checkrow top"><input type="checkbox" id="${pre}-auth" name="authority"> <span>I have authority to agree to these terms on behalf of <b class="bizname">${esc(name||"[Legal business name]")}</b>.</span></label>`;
-function bizErr(fd){return !String(fd.get("legal")||"").trim()?"Add your legal business name.":!fd.get("btype")?"Choose your business type.":!String(fd.get("title")||"").trim()?"Add your title."
-  :!fd.get("authority")?"Check the box to confirm you have authority to agree for the business.":""}
-const bizData=fd=>({legal_name:String(fd.get("legal")||"").trim(),dba:String(fd.get("dba")||"").trim(),business_type:String(fd.get("btype")||""),signer_title:String(fd.get("title")||"").trim(),authority:!!fd.get("authority")});
+const authorityBox=(pre,name)=>`<label class="checkrow top"><input type="checkbox" id="${pre}-auth" name="authority"> <span>I have authority to agree to these terms on behalf of <b class="bizname">${esc(name||"[Company name]")}</b>.</span></label>`;
+function bizErr(fd){return !String(fd.get("legal")||"").trim()?"Add your company name.":!fd.get("btype")&&fd.get("signas")!=="self"?"Choose your business type.":!String(fd.get("title")||"").trim()?"Add your title."
+  :!fd.get("signas")?SIGNAS_ERR:""}
+const bizData=fd=>({legal_name:String(fd.get("legal")||"").trim(),dba:String(fd.get("dba")||"").trim(),business_type:String(fd.get("btype")||""),signer_title:String(fd.get("title")||"").trim(),authority:fd.get("signas")?fd.get("signas")==="company":!!fd.get("authority"),...(fd.get("signas")?{signing_as:String(fd.get("signas"))}:{})});
 function signupFees(){
   return `<div class="feegrid">
     <div class="feecard"><span class="eyebrow">First job with a new agent</span><table class="agtable"><tbody><tr><td>First $1,000</td><td>12%</td></tr><tr><td>$1,001 to $5,000</td><td>8%</td></tr><tr><td>Above $5,000</td><td>5%</td></tr></tbody></table>
@@ -699,13 +701,13 @@ function signupFees(){
     <div class="feecard"><span class="eyebrow">Recurring service</span><p class="small" style="margin:0">For ongoing work, like pest treatments, staging renewals or landscape maintenance, the fee applies to the first job only. Orbyt never charges on the recurring visits after that.</p></div></div>`}
 // the business name in the authority line follows what's typed
 document.addEventListener("input",e=>{const el=e.target;if(!el.matches||!el.matches("input[data-bizname]"))return;const f=el.closest("form");
-  f&&f.querySelectorAll(".bizname").forEach(b=>b.textContent=el.value.trim()||"[Legal business name]")},true);
+  f&&f.querySelectorAll(".bizname").forEach(b=>b.textContent=el.value.trim()||"[Company name]")},true);
 const termsForm=r=>{const v=r!=="agent"?vendorById(myVendorId()):null;
   return `<form class="form" data-form="acceptterms" novalidate><h2>${esc(TERMS[r].title.replace(/^Orbyt /,""))}</h2>
     <p class="small" style="margin:0">${r==="partner"?`Read the full ${termsLink(r,"Agreement")}. It opens in a new tab, where you can print or save a copy.`:`Read the full ${termsLink(r,"Terms of Use")}. They open in a new tab, where you can print or save a copy.`}</p>
     ${r!=="agent"?bizFields("tm",v):""}
     <label class="checkrow top"><input type="checkbox" id="tm-ok" name="ok"> <span>I've read and agree to the ${termsLink(r)}${r==="vendor"?", including the fees in Schedule 1":""}.</span></label>
-    ${r!=="agent"?authorityBox("tm",v&&v.legalName):""}
+    ${r!=="agent"?signAsBox("tm",v&&v.legalName):""}
     <label class="field" style="max-width:420px"><span>Your full name</span><input type="text" id="tm-sign" name="signer" autocomplete="name" placeholder="Type your name to sign"><small class="small">Typing your name here is your electronic signature.</small></label>
     <p class="small" style="margin:0">Read how Orbyt handles your information in our <a href="${esc(new URL("privacy.html",portalHome()).href)}" target="_blank" rel="noopener">Privacy Policy</a>.</p>
     <p class="small warntext tmerr" role="alert" style="margin:0" hidden></p>
@@ -908,6 +910,16 @@ document.addEventListener("submit",e=>{const f=e.target.closest('form[data-form=
   const exp=String(fd.get("expires")||"");if(!exp){toast("Add the date the policy is good through.");return}
   guard(async()=>{fail((await sb.from("vendor_admin").update({insurance_verified_path:cur.path,insurance_verified_at:new Date().toISOString(),insurance_expires:exp,insured:true}).eq("vendor_id",v.id)).error,"insurance");await S.db.reload()},
     `Verified. ${v.name} gets a confirmation email.`)},true);
+// one line for a license: number and expiration, flagged when it's lapsed or within 30 days
+function licLine(num,exp,pre){if(!num&&!exp)return `<div class="small">No license on file</div>`;const t=todayStr(),late=!!exp&&exp<t,soon=!!exp&&!late&&daysTo(exp)<=30;
+  return `<div class="small ${late?"warntext":""}">${esc([pre&&num&&!new RegExp("^"+pre,"i").test(num)?pre+" "+num:num].filter(Boolean).join(""))}${exp?` · ${late?"expired":"expires"} ${esc(fmtDate(exp))}`:" · no expiration date"}${soon?' <span class="pill late">Soon</span>':""}</div>`}
+function licenseAlerts(){const A=[],t=todayStr();
+  const add=(id,name,exp,who,act)=>{if(!exp)return;
+    if(exp<t)A.push({id:"licexp-"+id+"-"+exp,cls:"k-warn",urgent:true,label:"License expired",title:`${name}'s license expired ${fmtDate(exp)}`,meta:who+" · They've been emailed to add their renewal date.",when:exp,act,auto:false});
+    else if(daysTo(exp)<=30)A.push({id:"licsoon-"+id+"-"+exp,cls:"k-ink",urgent:false,label:"License expiring",title:`${name}'s license expires ${fmtDate(exp)}`,meta:who+" · They get a reminder email 30 days before.",when:exp,act,auto:false})};
+  for(const v of S.vendors.filter(v=>v.userId&&v.approved!==false))add(v.id,v.name,v.licenseExpires,typeof isPartner==="function"&&isPartner(v)?"Closing partner":"Vendor",{a:"vcard",id:v.id,label:"Open"});
+  for(const p of (D.profiles||[]).filter(p=>p.role==="agent"&&p.status==="active"))add(p.id,p.full_name||p.email,p.license_expires,"Agent",{a:"tab",tab:"agents",label:"Open Agents"});
+  return A}
 function insuranceAlerts(){const A=[];
   for(const v of S.vendors.filter(v=>v.userId&&v.approved!==false)){const st=insState(v);
     if(st.has&&!st.verified)A.push({id:"ins-"+v.id+"-"+st.cur.path,cls:"k-ink",urgent:st.g==="high",label:"Check insurance",title:`Check ${v.name}'s insurance certificate`,
@@ -946,12 +958,13 @@ function personForm(kindOf,id,d,role,admin){
       ${f("name",role==="vendor"?"Your name":"Name","text",d.name)}${f("phone","Mobile phone","tel",d.phone)}
       ${role==="agent"?f("brokerage","Brokerage","text",d.brokerage):""}${role==="vendor"&&!admin?f("web","Website","text",d.web):""}
       ${admin?f("email","Login email","email",d.email):""}</div>
+    ${role==="agent"||!admin?licFields("pf-"+kindOf,d.license,d.licexp,role==="agent"?"DRE license number":"License number",role==="agent"?"01234567":"",role==="vendor"&&!d.partner):""}
     ${admin?`<p class="small" style="margin:0">Changing the login email switches their sign-in right away, with no confirmation email, so double-check the spelling. Their projects follow the new email.</p>`:""}
     <p class="small warntext pferr" role="alert" style="margin:0" hidden></p>
     <div class="actions"><button class="btn sm" type="submit">Save</button><button class="btn ghost sm" type="button" data-act="${admin?"agedit":"mydetailsclose"}" data-id="">Cancel</button></div></form>`}
 function myDetailsView(){
   const r=myRole(),me=S.me||{},v=r==="vendor"?vendorById(myVendorId()):null;
-  const d=r==="vendor"?{company:v&&v.name,name:me.full_name||(v&&v.contactName),phone:me.phone||(v&&v.phone),web:v&&v.web}:{name:me.full_name,phone:me.phone,brokerage:me.brokerage};
+  const d=r==="vendor"?{company:v&&v.name,name:me.full_name||(v&&v.contactName),phone:me.phone||(v&&v.phone),web:v&&v.web,license:v&&v.license,licexp:v&&v.licenseExpires,partner:typeof isPartner==="function"&&isPartner(v)}:{name:me.full_name,phone:me.phone,brokerage:me.brokerage,license:me.license_number,licexp:me.license_expires};
   return `<div class="scrim" data-act="mydetailsclose"></div><div class="vcard" role="dialog" aria-modal="true" aria-labelledby="md-title">
     <div class="vchead"><div><div class="eyebrow">Your account</div><h2 id="md-title" style="font-weight:500;margin-top:4px">My details</h2></div><button class="xbtn" data-act="mydetailsclose" aria-label="Close">×</button></div>
     ${personForm("mydetails","",d,r,false)}
@@ -994,9 +1007,12 @@ document.addEventListener("change",e=>{const sel=e.target.closest&&e.target.clos
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.myDetails){S.myDetails=false;render()}});
 document.addEventListener("submit",e=>{const f=e.target.closest('form[data-form="mydetails"],form[data-form="myemail"],form[data-form="agentedit"],form[data-form="chagent"]');if(!f)return;
   e.preventDefault();e.stopImmediatePropagation();const fd=new FormData(f),g=k=>String(fd.get(k)||"").trim(),k=f.dataset.form;
+  const licBad=fd.has("license")&&!!g("license")&&!okDay(g("licexp"));
+  if((k==="mydetails"||k==="agentedit")&&licBad)return pfErr(f,"Add the license expiration date.");
+  const lic=fd.has("license")?{license_number:g("license")||null,license_expires:g("license")&&okDay(g("licexp"))?g("licexp"):null}:{};
   if(k==="mydetails"){if(!g("name"))return pfErr(f,"Add your name.");const r=myRole();
-    guard(async()=>{fail((await sb.from("profiles").update(r==="agent"?{full_name:g("name"),phone:g("phone")||null,brokerage:g("brokerage")||null}:{full_name:g("name"),phone:g("phone")||null}).eq("id",S.uid)).error,"details");
-      if(r==="vendor"){const vid=myVendorId();fail((await sb.from("vendors").update({name:g("company")||undefined,website:g("web")||null}).eq("id",vid)).error,"details")}
+    guard(async()=>{fail((await sb.from("profiles").update(r==="agent"?{full_name:g("name"),phone:g("phone")||null,brokerage:g("brokerage")||null,...lic}:{full_name:g("name"),phone:g("phone")||null}).eq("id",S.uid)).error,"details");
+      if(r==="vendor"){const vid=myVendorId();fail((await sb.from("vendors").update({name:g("company")||undefined,website:g("web")||null,...lic}).eq("id",vid)).error,"details")}
       const{data}=await sb.from("profiles").select("*").eq("id",S.uid).maybeSingle();if(data){S.me=data;if(r==="agent")S.role=S.session="agent:"+(data.full_name||data.email)}
       S.myDetails=false;await S.db.reload()},"Saved.");return}
   if(k==="myemail"){const em=g("email").toLowerCase(),er=f.querySelector(".emerr"),okp=f.querySelector(".emok");
@@ -1008,7 +1024,7 @@ document.addEventListener("submit",e=>{const f=e.target.closest('form[data-form=
       show(`Check ${em} for a confirmation link. You may also get one at your current address. Your login switches once you confirm.`,true)})();return}
   if(k==="agentedit"){const id=f.dataset.id,prof=(D.profiles||[]).find(x=>x.id===id);if(!prof)return;const em=g("email").toLowerCase();
     if(!g("name"))return pfErr(f,"Add their name.");if(!okEmail(em))return pfErr(f,"Enter a valid email.");
-    guard(async()=>{fail((await sb.from("profiles").update({full_name:g("name"),phone:g("phone")||null,brokerage:g("brokerage")||null}).eq("id",id)).error,"details");
+    guard(async()=>{fail((await sb.from("profiles").update({full_name:g("name"),phone:g("phone")||null,brokerage:g("brokerage")||null,...lic}).eq("id",id)).error,"details");
       if(em!==String(prof.email||"").toLowerCase())fail((await sb.rpc("admin_set_email",{p_user:id,p_email:em})).error,"email");
       S.agEdit=null;await S.db.reload()},"Saved. Their projects are updated too.");return}
   if(k==="chagent"){const pid=f.dataset.id,who=g("who");let row;
@@ -1367,10 +1383,10 @@ function setupMissing(v,card){if(!v)return[];
   if(v.services&&typeof insGroup==="function"&&insGroup(vsv(v))==="high"&&!((v.insurance||{}).path))out.push("certificate of insurance");
   return out}
 async function loadSetupV(uid){try{
-  const{data:v}=await sb.from("vendors").select("id,name,kind,years_in_business,team_size,lead_time,website,instagram,portfolio_url,license_number").eq("user_id",uid).maybeSingle();
+  const{data:v}=await sb.from("vendors").select("*").eq("user_id",uid).maybeSingle();
   if(!v){S.setupV=null;return}
   const{data:pv}=await sb.from("vendor_private").select("references_text").eq("vendor_id",v.id).maybeSingle();
-  S.setupV={id:v.id,name:v.name,kind:v.kind,license:v.license_number||"",eoInsurance:!!v.eo_insurance,years:v.years_in_business||"",team:v.team_size||"",leadTime:v.lead_time||"",web:v.website||"",instagram:v.instagram||"",portfolioUrl:v.portfolio_url||"",references:(pv&&pv.references_text)||""}
+  S.setupV={id:v.id,name:v.name,kind:v.kind,license:v.license_number||"",licenseExpires:v.license_expires||"",eoInsurance:!!v.eo_insurance,years:v.years_in_business||"",team:v.team_size||"",leadTime:v.lead_time||"",web:v.website||"",instagram:v.instagram||"",portfolioUrl:v.portfolio_url||"",references:(pv&&pv.references_text)||""}
 }catch(_){S.setupV=null}}
 function finishSetupView(){const v=S.setupV,miss=setupMissing(v);if(v.kind==="closing")return finishPartnerView(v,miss);
   const sel=(id,label,list,val)=>`<label class="field"><span>${label}</span><select id="fs-${id}" name="${id}"><option value="">Choose one</option>${list.map(x=>`<option ${x===val?"selected":""}>${esc(x)}</option>`).join("")}</select></label>`;
@@ -1390,7 +1406,8 @@ document.addEventListener("submit",async e=>{const f=e.target.closest('form[data
   const fd=new FormData(f),g=k=>String(fd.get(k)||"").trim(),err=f.querySelector(".autherr"),btn=f.querySelector('button[type="submit"]');
   const show=(m,sel)=>{err.textContent=m;err.hidden=!m;const el=sel&&f.querySelector(sel);if(el){el.scrollIntoView({block:"center"});try{el.focus({preventScroll:true})}catch(_){}}};
   const hit=[[!g("years"),"Choose your years in business.","#fs-years"],[!g("team"),"Choose your team size.","#fs-team"],[!g("lead"),"Choose your typical lead time.","#fs-lead"],
-    [g("references").length<10,"Add 2 to 3 agent references, with names and phone numbers or emails.","#fs-refs"]].find(c=>c[0]);
+    [g("references").length<10,"Add 2 to 3 agent references, with names and phone numbers or emails.","#fs-refs"],
+    [fd.has("license")&&!!g("license")&&!okDay(g("licexp")),"Add your license expiration date.","#fs-licexp"]].find(c=>c[0]);
   if(hit)return show(hit[1],hit[2]);
   btn.disabled=true;show("");
   try{const inDash=!!(S.session&&S.db),v=inDash?vendorById(myVendorId()):S.setupV;
@@ -1399,6 +1416,7 @@ document.addEventListener("submit",async e=>{const f=e.target.closest('form[data
     if(fd.has("license"))up.license_number=g("license")||null;
     let r=await sb.from("vendors").update(up).eq("id",v.id);
     if(r.error)throw r.error;
+    if(fd.has("licexp")){const e=await sb.from("vendors").update({license_expires:g("license")&&okDay(g("licexp"))?g("licexp"):null}).eq("id",v.id);if(e.error)console.warn("licexp",e.error)}
     r=await sb.from("vendor_private").update({references_text:g("references")}).eq("vendor_id",v.id);if(r.error)throw r.error;
     if(inDash){await S.db.reload();render();toast("Saved. Thanks!");return}
     await loadSetupV(S.uid);render();window.scrollTo(0,0)
@@ -1424,7 +1442,7 @@ function finishPartnerView(v,miss){
   return `<section class="auth one"><div class="authcard"><div class="eyebrow">Step 2 of 2</div><h1>Finish your listing${S.pendingName?", "+esc(S.pendingName):""}</h1>
     <p class="small" style="margin:0">Your account is created. Add these details so I can check your license and get ${esc(v.name||"your business")} listed in the closing partner directory. Still needed: ${esc(miss.join(", "))}.</p>
     <form class="authform" data-form="finishpartner" novalidate>
-      <label class="field"><span>License or certification number</span><input type="text" id="fp-license" name="license" value="${esc(v.license)}" placeholder="NMLS, DRE, DFPI, Dept. of Insurance, Pest Control Board, BREA, notary commission or inspector certification"></label>
+      ${licFields("fp",v.license,v.licenseExpires,"License or certification number","NMLS, DRE, DFPI, Dept. of Insurance, Pest Control Board, BREA, notary commission or inspector certification")}
       <div class="grid"><label class="field"><span>Years in business</span><select id="fp-years" name="years"><option value="">Choose one</option>${YEARS.map(x=>`<option ${x===v.years?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
         <label class="field"><span>Website (optional)</span><input type="text" id="fp-web" name="web" value="${esc(v.web)}" placeholder="yourbusiness.com"></label></div>
       <label class="checkrow top"><input type="checkbox" id="fp-eo" name="eo" ${v.eoInsurance?"checked":""}> <span>We carry errors and omissions (E&amp;O) insurance <span class="small">(optional, shown on your listing as reported by you)</span></span></label>
@@ -1435,13 +1453,14 @@ function finishPartnerView(v,miss){
 document.addEventListener("submit",async e=>{const f=e.target.closest('form[data-form="finishpartner"]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
   const fd=new FormData(f),g=k=>String(fd.get(k)||"").trim(),err=f.querySelector(".autherr"),btn=f.querySelector('button[type="submit"]');
   const show=(m,sel)=>{err.textContent=m;err.hidden=!m;const el=sel&&f.querySelector(sel);if(el){el.scrollIntoView({block:"center"});try{el.focus({preventScroll:true})}catch(_){}}};
-  const hit=[[g("license").length<3,"Add your license, commission or certification number.","#fp-license"],[!g("years"),"Choose your years in business.","#fp-years"]].find(c=>c[0]);
+  const hit=[[g("license").length<3,"Add your license, commission or certification number.","#fp-license"],[!okDay(g("licexp")),"Add your license expiration date.","#fp-licexp"],[!g("years"),"Choose your years in business.","#fp-years"]].find(c=>c[0]);
   if(hit)return show(hit[1],hit[2]);
   btn.disabled=true;show("");
   try{const inDash=!!(S.session&&S.db),v=inDash?vendorById(myVendorId()):S.setupV;
     let r=await sb.from("vendors").update({license_number:g("license"),years_in_business:g("years"),website:g("web")||null}).eq("id",v.id);if(r.error)throw r.error;
     // E&O is optional and self-reported; saved on its own so a missing column (SQL update 41 not run) never blocks the rest
     {const e=await sb.from("vendors").update({eo_insurance:!!fd.get("eo")}).eq("id",v.id);if(e.error)console.warn("eo",e.error)}
+    {const e=await sb.from("vendors").update({license_expires:g("licexp")}).eq("id",v.id);if(e.error)console.warn("licexp",e.error)}
     if(g("references")){r=await sb.from("vendor_private").update({references_text:g("references")}).eq("vendor_id",v.id);if(r.error)throw r.error}
     if(inDash){await S.db.reload();render();toast("Saved. Thanks!");return}
     await loadSetupV(S.uid);render();window.scrollTo(0,0)
@@ -1465,9 +1484,9 @@ function approvalSec(v){if(!v||v.approved!==false||kind()!=="vendor")return"";
   const rows=[],sdOk=!miss.includes("specific services");
   rows.push(fold("apsvc","Your services",pill(sdOk,sdOk?(v.serviceDetails||[]).length+" picked":"Needed"),"The exact services you offer in each kind of work",svcEditCard(v,cp?"partner":"vendor"),!sdOk));
   if(cp){const done=!miss.includes("license number")&&!miss.includes("years in business");
-    rows.push(fold("apdet","License and business details",pill(done,done?"Added":"Needed"),"Your license or certification number and years in business",
+    rows.push(fold("apdet","License and business details",pill(done,done?"Added":"Needed"),"Your license number, expiration date and years in business",
       `<form class="form inner" data-form="finishpartner" novalidate>
-        <label class="field"><span>License or certification number</span><input type="text" id="fp-license" name="license" value="${esc(v.license)}" placeholder="NMLS, DRE, DFPI, Dept. of Insurance, Pest Control Board, BREA, notary commission or inspector certification"></label>
+        ${licFields("fp",v.license,v.licenseExpires,"License or certification number","NMLS, DRE, DFPI, Dept. of Insurance, Pest Control Board, BREA, notary commission or inspector certification")}
         <div class="grid"><label class="field"><span>Years in business</span><select id="fp-years" name="years"><option value="">Choose one</option>${YEARS.map(x=>`<option ${x===v.years?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
           <label class="field"><span>Website (optional)</span><input type="text" id="fp-web" name="web" value="${esc(v.web)}" placeholder="yourbusiness.com"></label></div>
         <label class="checkrow top"><input type="checkbox" id="fp-eo" name="eo" ${v.eoInsurance?"checked":""}> <span>We carry errors and omissions (E&amp;O) insurance <span class="small">(optional, shown on your listing as reported by you)</span></span></label>
@@ -1481,7 +1500,7 @@ function approvalSec(v){if(!v||v.approved!==false||kind()!=="vendor")return"";
         <div class="grid">${sel("years","Years in business",YEARS,v.years)}${sel("team","Team size",TEAM,v.team)}${sel("lead","Typical lead time",LEAD,v.leadTime)}</div>
         <label class="field"><span>Agent references (2 to 3 names and numbers)</span><textarea id="fs-refs" name="references" placeholder="Names and phone numbers or emails">${esc(v.references)}</textarea></label>
         <p class="small" style="margin:0">Agents you've done work for. I'll reach out to them before your first introduction.</p>
-        <label class="field"><span>License number (if your trade is licensed)</span><input type="text" id="fs-license" name="license" value="${esc(v.license)}" placeholder="CSLB, Pest Control Board or other license"></label>
+        ${licFields("fs",v.license,v.licenseExpires,"License number","CSLB, Pest Control Board or other license",true)}
         <p class="autherr small warntext" role="alert" hidden></p><div class="actions"><button class="btn sm" type="submit">Save</button></div></form>`,!(det&&refs)));
     const st=insState(v),has=!!(v.insurance||{}).path;
     const need=st.g==="high";
@@ -1575,10 +1594,18 @@ const suPerson=()=>`<div class="grid"><label class="field"><span>First name</spa
   <label class="field"><span>Your title</span><input type="text" id="su-title" name="title" placeholder="Owner, manager, partner" autocomplete="organization-title"></label>
   <label class="field"><span>Mobile phone</span><input type="tel" id="su-phone" name="phone" autocomplete="tel" required></label></div>
   <label class="field"><span>Email</span><input type="email" id="su-email" name="email" autocomplete="email" required></label>`;
-const suBiz=()=>`<div class="grid"><label class="field"><span>Legal entity name</span><input type="text" id="su-legal" name="legal" data-bizname required><small class="small">As it appears on your license or insurance</small></label>
+const suBiz=()=>`<div class="grid"><label class="field"><span>Company name</span><input type="text" id="su-legal" name="legal" data-bizname required><small class="small">As it appears on your license or insurance</small></label>
   <label class="field"><span>Business name agents see (optional)</span><input type="text" id="su-dba" name="dba" placeholder="Your DBA, if it's different"></label></div><input type="hidden" id="su-company" name="company">`;
-// agreeing to the terms and confirming authority is one checkbox; the authority flag rides along with it
-const suAgree=kind=>`<label class="checkrow top"><input type="checkbox" id="su-terms" name="terms"> <span>I've read and agree to the ${termsLink(kind)}${kind==="vendor"?", including the fee structure,":""} and I have authority to agree on behalf of <b class="bizname">[Legal business name]</b>.</span></label><input type="hidden" id="su-auth" name="authority" value="1">
+// who is agreeing: the company (and the person can sign for it), or the person on their own, like a loan officer who works under a larger lender
+const signAsBox=(pre,name)=>`<div class="field signas"><span>Who is agreeing?</span><div class="checks stack">
+  <label><input type="radio" id="${pre}-as-co" name="signas" value="company"> <span>My company, <b class="bizname">${esc(name||"[Company name]")}</b>. I'm authorized to sign for it.</span></label>
+  <label><input type="radio" id="${pre}-as-me" name="signas" value="self"> <span>Just me. I work under a larger company, for example as a loan officer, and I'm joining as an individual.</span></label></div></div>`;
+const SIGNAS_ERR="Choose whether you're agreeing for your company or just for yourself.";
+// license number and expiration date, used on sign-up, Get approved and My details
+const licFields=(pre,num,exp,label,ph,opt)=>`<div class="grid"><label class="field"><span>${label}${opt?" (if your trade is licensed)":""}</span><input type="text" id="${pre}-license" name="license" value="${esc(num||"")}" placeholder="${esc(ph||"")}"></label>
+  <label class="field"><span>License expires</span><input type="date" id="${pre}-licexp" name="licexp" value="${esc(exp||"")}"><small class="small">I'll remind you 30 days before.</small></label></div>`;
+const okDay=x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x||""));
+const suAgree=kind=>`${signAsBox("su","")}<label class="checkrow top"><input type="checkbox" id="su-terms" name="terms"> <span>I've read and agree to the ${termsLink(kind)}${kind==="vendor"?", including the fee structure":""}.</span></label>
   <label class="field"><span>How did you hear about Orbyt? (optional)</span><input type="text" id="su-heard" name="heard"></label>
   <label class="checkrow top optoutrow"><input type="checkbox" id="su-optout" name="optout"> <span>Prefer not to get Orbyt updates and announcements? Tick this box to opt out.</span></label>`;
 // areas not on the list, typed in by hand
@@ -1715,7 +1742,7 @@ document.addEventListener("click",e=>{const t=e.target.closest('[data-act="vbox"
 /* ---------- Ashleigh: a log of every email the portal sends ---------- */
 const EMAIL_KINDS={approved:"You're approved",admin_signup:"New sign-up (to you)",ready_review:"Ready to review (to you)",bid_request:"Bid request",bid_in:"New bid",bid_reminder:"Bid reminder",
   admin_bid_reminder:"Bid reminder (to you)",agent_intro:"Introduction",partner_intro:"Closing partner intro",job_done:"Job done",message_digest:"New messages",setup_reminder:"Finish setting up",
-  team_invite:"Team invite",booked:"Quote accepted",price_change:"Price change",price_change_request:"Price update request",assigned:"Tagged on a job",insurance_expiring:"Insurance expiring",insurance_expired:"Insurance expired",insurance_upload:"Insurance uploaded",insurance_fix:"Insurance needs a fix",
+  team_invite:"Team invite",booked:"Quote accepted",price_change:"Price change",price_change_request:"Price update request",assigned:"Tagged on a job",insurance_expiring:"Insurance expiring",license_expiring:"License expiring",license_expired:"License expired",insurance_expired:"Insurance expired",insurance_upload:"Insurance uploaded",insurance_fix:"Insurance needs a fix",
   insurance_ok:"Insurance approved",vendor_list_date_changed:"List date changed",vendor_project_canceled:"Project canceled",stepped_back:"Vendor stepped back",lost_reason:"Not picked",
   vendor_promo_on:"Special offer on",vendor_promo_renew:"Special offer renewal",card_request_agent:"Home team card",card_request_admin:"Home team card (to you)"};
 const emailKindLabel=k=>{k=String(k||"");const base=k.split(":")[0];return EMAIL_KINDS[base]||(base.startsWith("expiring")?"Insurance expiring":base.startsWith("admin_")?base.slice(6).replace(/_/g," ").replace(/^./,c=>c.toUpperCase())+" (to you)":base.replace(/_/g," ").replace(/^./,c=>c.toUpperCase()))};

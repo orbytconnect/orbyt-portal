@@ -20,7 +20,7 @@
 /* Layout: brand bar with role switcher, a greeting, then tabs (Tasks / Projects, plus roster and reviews for Orbyt); detail views replace the list with a back link */
 :root{
   --bg:#F6F4EA; --surface:#FFFFFF; --surface-2:#FBFAF3;
-  --ink:#18314F; --ink-2:#2C4260; --muted:#5E6E83; --line:#E3DFD0;
+  --ink:#18314F; --ink-2:#2C4260; --muted:#4E5E73; --line:#E3DFD0;
   --primary:#18314F; --on-primary:#F6F4EA;
   --gold:#A8871F; --gold-soft:rgba(168,135,31,.12);
   --teal:#8BBEB2; --teal-text:#3F7266; --teal-soft:rgba(139,190,178,.22);
@@ -32,7 +32,7 @@
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0E1F33; --surface:#18314F; --surface-2:#142A44;
-  --ink:#F6F4EA; --ink-2:#D5DAE0; --muted:#A3B0C0; --line:#2C4260;
+  --ink:#F6F4EA; --ink-2:#D5DAE0; --muted:#B6C1CE; --line:#2C4260;
   --primary:#F6F4EA; --on-primary:#18314F;
   --gold:#CAAC4B; --gold-soft:rgba(202,172,75,.14);
   --teal:#8BBEB2; --teal-text:#8BBEB2; --teal-soft:rgba(139,190,178,.16);
@@ -41,7 +41,7 @@
 }}
 :root[data-theme="dark"]{
   --bg:#0E1F33; --surface:#18314F; --surface-2:#142A44;
-  --ink:#F6F4EA; --ink-2:#D5DAE0; --muted:#A3B0C0; --line:#2C4260;
+  --ink:#F6F4EA; --ink-2:#D5DAE0; --muted:#B6C1CE; --line:#2C4260;
   --primary:#F6F4EA; --on-primary:#18314F;
   --gold:#CAAC4B; --gold-soft:rgba(202,172,75,.14);
   --teal:#8BBEB2; --teal-text:#8BBEB2; --teal-soft:rgba(139,190,178,.16);
@@ -56,7 +56,7 @@ h1,h2,h3{font-weight:500;margin:0;text-wrap:balance}
 h1{font-size:32px;line-height:1.15}
 h2{font-size:20px;font-weight:400}
 h3{font-size:16px;font-weight:500}
-.eyebrow{font-size:11px;font-weight:300;text-transform:uppercase;letter-spacing:.16em;color:var(--muted)}
+.eyebrow{font-size:11px;font-weight:400;text-transform:uppercase;letter-spacing:.16em;color:var(--muted)}
 .small{font-size:14px;color:var(--muted)}
 .num{font-variant-numeric:tabular-nums}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -576,7 +576,7 @@ td.money{font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap}
 .form{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-top:12px;display:grid;gap:12px}
 .form .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .field{display:flex;flex-direction:column;gap:5px;min-width:0}
-.field>span,.legend{font-size:11px;font-weight:300;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+.field>span,.legend{font-size:11px;font-weight:400;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}input::placeholder,textarea::placeholder{color:var(--muted);opacity:.75}
 .checks{display:flex;flex-wrap:wrap;gap:8px}.checks.stack{flex-direction:column;flex-wrap:nowrap}.checks.stack label{align-items:flex-start}
 .checks label{display:inline-flex;align-items:center;gap:6px;font-size:14px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--surface);cursor:pointer}
 .checks input{accent-color:var(--teal-text)}

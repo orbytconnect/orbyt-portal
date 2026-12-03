@@ -3594,7 +3594,7 @@ function signupView(m){
       <div class="knowbox"><div class="eyebrow">Good to know before you join</div>
         <div class="knowrow"><span class="knowico" aria-hidden="true">$</span><div><span class="strong">Fees.</span> Orbyt is free to join. You only pay a fee when an introduction turns into a paid job, and the client pays you directly, the same as always. <button class="linkbtn" type="button" data-act="feetoggle">See the fee structure</button>
           <div id="su-fees" hidden>${signupFees()}${keyHighlights("vendor")}</div></div></div>
-        <div class="knowrow"><span class="knowico" aria-hidden="true">✓</span><div class="insnote" id="su-insnote" aria-live="polite"><span class="strong">Insurance.</span> Pick your kinds of work above to see what insurance you'll need.</div></div></div>
+        <div class="knowrow"><span class="knowico" aria-hidden="true">✓</span><div class="insnote" id="su-insnote" aria-live="polite"><span class="strong">Insurance.</span> Select your services above to view the insurance requirements for your trade.</div></div></div>
       ${suSec(5,"Your login",`<div class="grid"><label class="field"><span>Create a password</span><input type="password" id="su-pass" name="password" autocomplete="new-password" required></label>
         <label class="field"><span>Type it again</span><input type="password" id="su-pass2" name="password2" autocomplete="new-password" required></label></div>${pwRules()}${showPw("su-show")}`)}
       ${suSec(6,"Agree and join",suAgree("vendor")+smsBox("su-sms"))}`}
@@ -4123,7 +4123,7 @@ document.addEventListener("submit",e=>{const f=e.target.closest('form[data-form=
 // sign-up: say what insurance their services need, as they pick them
 function signupInsNote(){const f=document.querySelector('form[data-proto="signup"][data-kind="vendor"]'),el=$("#su-insnote");if(!f||!el)return;
   const fd=new FormData(f),svcs=[...fd.getAll("svc"),...String(fd.get("othersvc")||"").split(",").map(x=>x.trim()).filter(Boolean).map(canon)],g=insGroup(svcs);
-  if(!svcs.length){el.innerHTML=`<span class="strong">Insurance.</span> Pick your kinds of work above to see what insurance you'll need.`;return}const t=andList(insTrades(svcs,g).map(x=>x.toLowerCase()));
+  if(!svcs.length){el.innerHTML=`<span class="strong">Insurance.</span> Select your services above to view the insurance requirements for your trade.`;return}const t=andList(insTrades(svcs,g).map(x=>x.toLowerCase()));
   el.innerHTML=g==="high"?`<span class="strong">Insurance.</span> Because you offer ${esc(t)}, Orbyt needs to be named as an additional insured on your liability insurance before your first introduction. After you're approved, I'll give you a ready-made email to send your insurance agent.`
     :g==="mid"?`<span class="strong">Insurance.</span> Because you offer ${esc(t)}, Orbyt needs to be named as an additional insured on your liability insurance within 30 days of approval. I'll give you a ready-made email to send your insurance agent.`
     :`<span class="strong">Insurance.</span> Within 30 days of approval, you'll upload a current certificate of your general liability insurance.`;el.hidden=false}

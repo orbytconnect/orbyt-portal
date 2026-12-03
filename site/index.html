@@ -1068,7 +1068,7 @@ function render(){
   let h=S.dbMissing?`<div class="banner warn">Shared data isn't available in this view. Open the page on claude.ai while signed in to see and save projects.</div>`:"";
   if(!S.session)h=authView();
   else if(!allLoaded()&&!S.dbMissing)h+=`<div class="emptystate" style="margin-top:28px"><h2>Loading</h2><p>Pulling in your projects.</p></div>`;
-  else{const k=kind();h+=protoBanner()+(showTermsGate()?termsGate():(typeof termsNotice==="function"?termsNotice():"")+(k==="vendor"?vendorView():k==="agent"?agentView():orbytView()))}
+  else{const k=kind();h+=protoBanner()+(showTermsGate()?termsGate():(typeof termsNotice==="function"?termsNotice():"")+(typeof licNotice==="function"?licNotice():"")+(k==="vendor"?vendorView():k==="agent"?agentView():orbytView()))}
   if(S.quoteView&&S.session)h+=quoteViewer();
   else if(S.agreementView&&S.session)h+=agreementViewer();
   else if(S.myDetails&&S.session&&typeof myDetailsView==="function")h+=myDetailsView();
@@ -3863,6 +3863,23 @@ function termsUpdateDue(){if(typeof TERMS_UPDATE!=="object"||!S.uid||S.teamMembe
   const mine=acceptancesFor(S.uid).filter(a=>String(a.version||"").startsWith(termsPrefix(r)+"-"));
   return mine.length>0&&!mine.some(a=>a.version===TERMS_UPDATE[r])}
 /* 30-day notice of the terms update (Vendor 18.2, Agent 15.2, Partner 12.1), shown until it takes effect for everyone */
+// a license on file with no expiration date (or an agent with no DRE number yet): ask for it at the top of the dashboard
+function licNotice(){if(!S.uid||S.teamMember||!S.canWrite)return"";const k=kind();let num="",label="License number",who="";
+  if(k==="agent"){const me=S.me||{};if(!me.id||me.license_expires)return"";num=me.license_number||"";label="DRE license number";who="agent"}
+  else if(k==="vendor"){const v=vendorById(myVendorId());if(!v||v.approved===false||!v.license||v.licenseExpires)return"";num=v.license;
+    label=typeof isPartner==="function"&&isPartner(v)?"License or certification number":"License number";who="vendor"}
+  else return"";
+  return `<div class="banner tnotice" role="note"><form class="form inner" data-form="licdate" data-who="${who}" novalidate style="margin:0">
+    <span><b>Add your license expiration date.</b> ${num?"Your license number is on file, but not when it expires.":"Add your DRE license number and when it expires."} I'll send you a reminder 30 days before it's due.</span>
+    ${licFields("ln",num,"",label,who==="agent"?"01234567":"")}
+    <p class="small warntext lnerr" role="alert" style="margin:0" hidden></p><div class="actions"><button class="btn sm" type="submit">Save</button></div></form></div>`}
+document.addEventListener("submit",e=>{const f=e.target.closest('form[data-form="licdate"]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
+  const fd=new FormData(f),g=k=>String(fd.get(k)||"").trim(),er=f.querySelector(".lnerr"),show=m=>{er.textContent=m;er.hidden=!m};
+  if(g("license").length<3)return show("Add your license number.");if(!okDay(g("licexp")))return show("Add the date your license expires.");
+  const up={license_number:g("license"),license_expires:g("licexp")};
+  guard(async()=>{if(f.dataset.who==="agent"){fail((await sb.from("profiles").update(up).eq("id",S.uid)).error,"license");const{data}=await sb.from("profiles").select("*").eq("id",S.uid).maybeSingle();if(data)S.me=data}
+    else fail((await sb.from("vendors").update(up).eq("id",myVendorId())).error,"license");
+    await S.db.reload()},"Saved. Thanks!")},true);
 function termsNotice(){if(typeof TERMS_UPDATE!=="object"||!S.uid)return"";const k=kind();if(k!=="vendor"&&k!=="agent")return"";
   if(isoDay(new Date())>=TERMS_UPDATE.effective||isoDay(new Date())<TERMS_UPDATE.posted||needsTerms())return"";
   const r=termsRole();if(!r||!TERMS_UPDATE[r])return"";
@@ -4978,7 +4995,7 @@ document.addEventListener("click",e=>{const t=e.target.closest('[data-act="vbox"
 /* ---------- Ashleigh: a log of every email the portal sends ---------- */
 const EMAIL_KINDS={approved:"You're approved",admin_signup:"New sign-up (to you)",ready_review:"Ready to review (to you)",bid_request:"Bid request",bid_in:"New bid",bid_reminder:"Bid reminder",
   admin_bid_reminder:"Bid reminder (to you)",agent_intro:"Introduction",partner_intro:"Closing partner intro",job_done:"Job done",message_digest:"New messages",setup_reminder:"Finish setting up",
-  team_invite:"Team invite",booked:"Quote accepted",price_change:"Price change",price_change_request:"Price update request",assigned:"Tagged on a job",insurance_expiring:"Insurance expiring",license_expiring:"License expiring",license_expired:"License expired",insurance_expired:"Insurance expired",insurance_upload:"Insurance uploaded",insurance_fix:"Insurance needs a fix",
+  team_invite:"Team invite",booked:"Quote accepted",price_change:"Price change",price_change_request:"Price update request",assigned:"Tagged on a job",insurance_expiring:"Insurance expiring",license_expiring:"License expiring",license_expired:"License expired",license_missing:"License date needed",insurance_expired:"Insurance expired",insurance_upload:"Insurance uploaded",insurance_fix:"Insurance needs a fix",
   insurance_ok:"Insurance approved",vendor_list_date_changed:"List date changed",vendor_project_canceled:"Project canceled",stepped_back:"Vendor stepped back",lost_reason:"Not picked",
   vendor_promo_on:"Special offer on",vendor_promo_renew:"Special offer renewal",card_request_agent:"Home team card",card_request_admin:"Home team card (to you)"};
 const emailKindLabel=k=>{k=String(k||"");const base=k.split(":")[0];return EMAIL_KINDS[base]||(base.startsWith("expiring")?"Insurance expiring":base.startsWith("admin_")?base.slice(6).replace(/_/g," ").replace(/^./,c=>c.toUpperCase())+" (to you)":base.replace(/_/g," ").replace(/^./,c=>c.toUpperCase()))};

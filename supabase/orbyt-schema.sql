@@ -5731,6 +5731,7 @@ grant execute on function public.accept_terms(text, text, jsonb) to authenticate
 -- 2. License expiration dates for vendors, closing partners and agents (and a DRE number for agents),
 --    with a daily email 30 days before and on expiry, copied to Orbyt when one lapses.
 -- 3. Signing up for yourself (for example, a loan officer at a larger lender) no longer needs authority for a company.
+--    Anyone with a license on file but no expiration date (and agents with no DRE number) gets a one-time email asking for it.
 -- Safe to run more than once.
 
 -- 1. regions ---------------------------------------------------------------
@@ -5923,6 +5924,27 @@ begin
         insert into public.license_reminders (subject_id, kind) values (r.id, 'expiring:' || r.exp) on conflict do nothing;
         sent := sent + 1;
       end if;
+    end if;
+  end loop;
+  -- one-time ask for a missing expiration date (the portal also shows a prompt until it's added)
+  for r in
+    select 'vendor' as who, v.id, v.contact_name as person, public.vendor_email(v.id) as email, v.license_number as num
+      from public.vendors v join public.vendor_admin a on a.vendor_id = v.id
+     where v.user_id is not null and a.approved and nullif(trim(v.license_number), '') is not null and v.license_expires is null
+    union all
+    select 'agent', p.id, p.full_name, p.email, p.license_number
+      from public.profiles p
+     where p.role = 'agent' and p.status = 'active' and p.license_expires is null
+  loop
+    if not exists (select 1 from public.license_reminders where subject_id = r.id and kind = 'missing') then
+      perform public.orbyt_email(array[r.email], 'Add your license expiration date', 'One quick detail',
+        public.ep('Hi ' || public.h(public.first_name(r.person)) || ', '
+          || case when r.num is null then 'please add your DRE license number and its expiration date'
+                  else 'your license number is on file with Orbyt, but not when it expires. Please add the expiration date' end
+          || ' in the portal. It takes a few seconds, and I''ll send you a reminder 30 days before it''s due.'),
+        'Add my license date', 'license_missing');
+      insert into public.license_reminders (subject_id, kind) values (r.id, 'missing') on conflict do nothing;
+      sent := sent + 1;
     end if;
   end loop;
   return sent;

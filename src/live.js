@@ -724,7 +724,7 @@ const termsForm=r=>{const v=r!=="agent"?vendorById(myVendorId()):null;
     <p class="small" style="margin:0">${r==="partner"?`Read the full ${termsLink(r,"Agreement")}. It opens in a new tab, where you can print or save a copy.`:`Read the full ${termsLink(r,"Terms of Use")}. They open in a new tab, where you can print or save a copy.`}</p>
     ${r!=="agent"?bizFields("tm",v):""}
     <label class="checkrow top"><input type="checkbox" id="tm-ok" name="ok"> <span>I've read and agree to the ${termsLink(r)}${r==="vendor"?", including the fees in Schedule 1":""}.</span></label>
-    ${r!=="agent"?signAsBox("tm",v&&v.legalName):""}
+    ${r!=="agent"?signAsBox("tm",v&&v.legalName,r):""}
     <label class="field" style="max-width:420px"><span>Your full name</span><input type="text" id="tm-sign" name="signer" autocomplete="name" placeholder="Type your name to sign"><small class="small">Typing your name here is your electronic signature.</small></label>
     <p class="small" style="margin:0">Read how Orbyt handles your information in our <a href="${esc(new URL("privacy.html",portalHome()).href)}" target="_blank" rel="noopener">Privacy Policy</a>.</p>
     <p class="small warntext tmerr" role="alert" style="margin:0" hidden></p>
@@ -1614,15 +1614,15 @@ const suPerson=()=>`<div class="grid"><label class="field"><span>First name</spa
 const suBiz=()=>`<div class="grid"><label class="field"><span>Company name</span><input type="text" id="su-legal" name="legal" data-bizname required><small class="small">As it appears on your license or insurance</small></label>
   <label class="field"><span>Business name agents see (optional)</span><input type="text" id="su-dba" name="dba" placeholder="Your DBA, if it's different"></label></div><input type="hidden" id="su-company" name="company">`;
 // who is agreeing: the company (and the person can sign for it), or the person on their own, like a loan officer who works under a larger lender
-const signAsBox=(pre,name)=>`<div class="field signas"><span>Who is agreeing?</span><div class="checks stack">
+const signAsBox=(pre,name,kind)=>`<div class="field signas"><span>Who is agreeing?</span><div class="checks stack">
   <label><input type="radio" id="${pre}-as-co" name="signas" value="company"> <span>My company, <b class="bizname">${esc(name||"[Company name]")}</b>. I'm authorized to sign for it.</span></label>
-  <label><input type="radio" id="${pre}-as-me" name="signas" value="self"> <span>Just me. I work under a larger company, for example as a loan officer, and I'm joining as an individual.</span></label></div></div>`;
+  <label><input type="radio" id="${pre}-as-me" name="signas" value="self"> <span>Just me. I work under a larger company, for example ${kind==="vendor"?"as a designer or contractor with a larger firm":"as a loan officer"}, and I'm joining as an individual.</span></label></div></div>`;
 const SIGNAS_ERR="Choose whether you're agreeing for your company or just for yourself.";
 // license number and expiration date, used on sign-up, Get approved and My details
 const licFields=(pre,num,exp,label,ph,opt)=>`<div class="grid"><label class="field"><span>${label}${opt?" (if your trade is licensed)":""}</span><input type="text" id="${pre}-license" name="license" value="${esc(num||"")}" placeholder="${esc(ph||"")}"></label>
   <label class="field"><span>License expires</span><input type="date" id="${pre}-licexp" name="licexp" value="${esc(exp||"")}"><small class="small">I'll remind you 30 days before.</small></label></div>`;
 const okDay=x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x||""));
-const suAgree=kind=>`${signAsBox("su","")}<label class="checkrow top"><input type="checkbox" id="su-terms" name="terms"> <span>I've read and agree to the ${termsLink(kind)}${kind==="vendor"?", including the fee structure":""}.</span></label>
+const suAgree=kind=>`${signAsBox("su","",kind)}<label class="checkrow top"><input type="checkbox" id="su-terms" name="terms"> <span>I've read and agree to the ${termsLink(kind)}${kind==="vendor"?", including the fee structure":""}.</span></label>
   <label class="field"><span>How did you hear about Orbyt? (optional)</span><input type="text" id="su-heard" name="heard"></label>
   <label class="checkrow top optoutrow"><input type="checkbox" id="su-optout" name="optout"> <span>Prefer not to get Orbyt updates and announcements? Tick this box to opt out.</span></label>`;
 // areas not on the list, typed in by hand

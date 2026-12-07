@@ -11,7 +11,7 @@ const portalHome=()=>location.origin+"/";
 const D={};                       // raw rows, by table
 const TABLES=["profiles","vendors","vendor_admin","vendor_private","vendor_notes","projects","project_private","project_admin",
   "project_members","default_shares","bids","invoices","reviews","favorites","task_checks","client_links","my_tasks","time_logs",
-  "spend","contacts","market_requests","settings","vendor_agreements","terms_acceptances","review_requests","home_cards","intros","listing_payments","vendor_billing","message_threads","messages","message_reads","sms_consents"];
+  "spend","contacts","market_requests","settings","vendor_agreements","terms_acceptances","review_requests","home_cards","intros","listing_payments","vendor_billing","message_threads","messages","message_reads","sms_consents","client_picks"];
 const nz=v=>v===""||v===undefined?null:v;
 const camel=s=>s.replace(/_([a-z])/g,(m,c)=>c.toUpperCase());
 const snake=s=>s.replace(/[A-Z]/g,c=>"_"+c.toLowerCase());
@@ -426,18 +426,34 @@ function clientLinkBlock(p){
 }
 async function renderClientPage(token){
   $("#who").innerHTML="";
-  const{data,error}=await sb.rpc("client_quotes",{p_token:token});
+  S.cpToken=token;const{data,error}=await sb.rpc("client_quotes",{p_token:token});
   if(error||!data){$("#app").innerHTML=`<section class="auth one"><div class="authcard"><div class="eyebrow">Quotes</div><h1>This link isn't active</h1><p>Ask your agent for a new link to your quotes.</p></div></section>`;return}
+  S.cpData=Object.fromEntries((data.services||[]).map(s=>[s.service,s.pick||null]));
   const d=data,when=d.target_date?new Date(d.target_date+"T12:00:00").toLocaleDateString("en-US",{month:"long",day:"numeric"}):"";
   $("#app").innerHTML=`<section class="clientpage"><div class="eyebrow">Quotes for your ${d.client_type==="Buyer"?"new home":"listing"}</div><h1>${esc(d.address)}</h1>
     <p class="small">Prepared by ${esc(d.agent)} with Orbyt${when?" · "+(d.client_type==="Buyer"?"move-in ":"listing ")+esc(when):""}</p>
-    ${(d.services||[]).map(s=>`<div class="section"><h2>${esc(s.service)}</h2>${(s.quotes||[]).length?`<div class="unrows">${s.quotes.map(q=>`<div class="unrow cs"><div style="min-width:0"><span class="strong">${esc(q.vendor||"Vendor")}</span>${q.booked?' <span class="pill set">Booked</span>':""}${q.overview?`<div class="small"><a href="${esc(ovUrl(q.overview))}" target="_blank" rel="noopener">About ${esc(q.vendor||"them")} (PDF)</a></div>`:""}${q.rating?` <span class="small">★ ${esc(q.rating)} from ${q.review_count} ${q.review_count==1?"agent":"agents"}</span>`:""}${q.note?`<div class="small">${esc(q.note)}</div>`:""}</div>
-      <div class="num unamt">${money(q.amount)}<div class="small">${esc([q.days?q.days+(q.days==1?" day":" days")+" of work":"",q.available_from?"can start "+fmtDate(q.available_from):"",q.booked?"":q.expires_on?(q.expires_on<isoDay(new Date())?"Quote expired ":"Quote expires ")+fmtDate(q.expires_on):"Quote does not expire."].filter(Boolean).join(" · "))}</div></div><div></div></div>`).join("")}</div>`:`<p class="small">Quotes are on the way.</p>`}</div>`).join("")}
+    ${(d.services||[]).some(s=>(s.quotes||[]).length&&!s.quotes.some(q=>q.booked))?`<div class="callout"><p style="margin:0">Tap <span class="strong">This is my pick</span> on the quote you like best, or add a note. ${esc(firstName(d.agent))} sees it right away and takes care of booking. Picking doesn't commit you to anything, and you can change it anytime.</p></div>`:""}
+    ${(d.services||[]).map(s=>{const bk=(s.quotes||[]).some(q=>q.booked),pk=s.pick||null,can=!bk&&(s.quotes||[]).length;return `<div class="section"><h2>${esc(s.service)}</h2>${(s.quotes||[]).length?`<div class="unrows">${s.quotes.map(q=>`<div class="unrow cs${can&&pk&&pk.status==="pick"&&pk.bid_id===q.bid_id?" picked":""}"><div style="min-width:0"><span class="strong">${esc(q.vendor||"Vendor")}</span>${q.booked?' <span class="pill set">Booked</span>':""}${q.overview?`<div class="small"><a href="${esc(ovUrl(q.overview))}" target="_blank" rel="noopener">About ${esc(q.vendor||"them")} (PDF)</a></div>`:""}${q.rating?` <span class="small">★ ${esc(q.rating)} from ${q.review_count} ${q.review_count==1?"agent":"agents"}</span>`:""}${q.note?`<div class="small">${esc(q.note)}</div>`:""}</div>
+      <div class="num unamt">${money(q.amount)}<div class="small">${esc([q.days?q.days+(q.days==1?" day":" days")+" of work":"",q.available_from?"can start "+fmtDate(q.available_from):"",q.booked?"":q.expires_on?(q.expires_on<isoDay(new Date())?"Quote expired ":"Quote expires ")+fmtDate(q.expires_on):"Quote does not expire."].filter(Boolean).join(" · "))}</div></div><div>${can?(pk&&pk.status==="pick"&&pk.bid_id===q.bid_id?`<span class="pill set">✓ Your pick</span>`:`<button class="btn ghost sm" data-act="cpick" data-s="${esc(s.service)}" data-b="${esc(q.bid_id)}">This is my pick</button>`):""}</div></div>`).join("")}</div>
+      ${can?`${pk?`<p class="small" style="margin:8px 0 0">${pk.status==="pick"?`You picked ${esc((s.quotes.find(q=>q.bid_id===pk.bid_id)||{}).vendor||"a vendor")}. ${esc(firstName(d.agent))} will be in touch to book it.`:`You told ${esc(firstName(d.agent))} you're not sure yet.`}</p>`:""}
+      <form class="form cpnote" data-form="cpnote" data-s="${esc(s.service)}" style="margin-top:8px"><label class="field"><span>Note for ${esc(firstName(d.agent))} (optional)</span><input type="text" id="cpn-${esc(s.service.replace(/\W+/g,"-"))}" name="note" maxlength="600" value="${esc(pk&&pk.note||"")}" placeholder="Questions, timing or anything that matters to you"></label>
+        <div class="actions"><button class="btn ghost sm" type="submit">Send note</button>${pk&&pk.status==="unsure"?"":`<button class="linkbtn" type="button" data-act="cunsure" data-s="${esc(s.service)}">Not sure yet</button>`}</div></form>`:""}`:`<p class="small">Quotes are on the way.</p>`}</div>`}).join("")}
     <p class="small">Questions? Reach ${esc(d.agent)}${d.agent_email?" at "+esc(d.agent_email):""}${d.agent_phone?" or "+esc(d.agent_phone):""}. You'll pay each vendor directly.</p></section>`;
 }
 
+// client quotes page: mark a pick, "not sure yet" or a note
+async function clientPick(svc,bid,status,note){
+  const pk=((S.cpData||{})[svc])||null;
+  const{error}=await sb.rpc("client_pick",{p_token:S.cpToken,p_service:svc,p_bid:bid||null,p_status:status,p_note:note??(pk&&pk.note)??null});
+  if(error){toast(error.message||"That didn't go through. Try again.");return}
+  toast(status==="pick"?"Got it. Your agent has been told.":"Sent to your agent.");await renderClientPage(S.cpToken)}
+document.addEventListener("submit",e=>{const f=e.target.closest('form[data-form="cpnote"]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
+  const svc=f.dataset.s,note=String(new FormData(f).get("note")||"").trim(),pk=(S.cpData||{})[svc];
+  clientPick(svc,pk&&pk.status==="pick"?pk.bid_id:null,pk&&pk.status==="pick"?"pick":"unsure",note)},true);
 document.addEventListener("click",async e=>{
   const t=e.target.closest("[data-act]");if(!t)return;const a=t.dataset.act;
+  if(a==="cpick"){clientPick(t.dataset.s,t.dataset.b,"pick");return}
+  if(a==="cunsure"){clientPick(t.dataset.s,null,"unsure");return}
   if(a==="signout"){await sb.auth.signOut();location.href=portalHome()}
   else if(a==="authmode"){S.authMode=t.dataset.m;S.authErr="";S.authNote="";render();window.scrollTo({top:0})}
   else if(a==="viewquote"){S.quoteView=t.dataset.id;render();$("#qv-close")?.focus()}
@@ -1759,7 +1775,7 @@ document.addEventListener("click",e=>{const t=e.target.closest('[data-act="vbox"
 /* ---------- Ashleigh: a log of every email the portal sends ---------- */
 const EMAIL_KINDS={approved:"You're approved",admin_signup:"New sign-up (to you)",ready_review:"Ready to review (to you)",bid_request:"Bid request",bid_in:"New bid",bid_reminder:"Bid reminder",
   admin_bid_reminder:"Bid reminder (to you)",agent_intro:"Introduction",partner_intro:"Closing partner intro",job_done:"Job done",message_digest:"New messages",setup_reminder:"Finish setting up",
-  team_invite:"Team invite",booked:"Quote accepted",price_change:"Price change",price_change_request:"Price update request",assigned:"Tagged on a job",insurance_expiring:"Insurance expiring",license_expiring:"License expiring",license_expired:"License expired",license_missing:"License date needed",insurance_expired:"Insurance expired",insurance_upload:"Insurance uploaded",insurance_fix:"Insurance needs a fix",
+  team_invite:"Team invite",booked:"Quote accepted",price_change:"Price change",price_change_request:"Price update request",assigned:"Tagged on a job",insurance_expiring:"Insurance expiring",license_expiring:"License expiring",license_expired:"License expired",license_missing:"License date needed",client_pick:"Client pick",insurance_expired:"Insurance expired",insurance_upload:"Insurance uploaded",insurance_fix:"Insurance needs a fix",
   insurance_ok:"Insurance approved",vendor_list_date_changed:"List date changed",vendor_project_canceled:"Project canceled",stepped_back:"Vendor stepped back",lost_reason:"Not picked",
   vendor_promo_on:"Special offer on",vendor_promo_renew:"Special offer renewal",card_request_agent:"Home team card",card_request_admin:"Home team card (to you)"};
 const emailKindLabel=k=>{k=String(k||"");const base=k.split(":")[0];return EMAIL_KINDS[base]||(base.startsWith("expiring")?"Insurance expiring":base.startsWith("admin_")?base.slice(6).replace(/_/g," ").replace(/^./,c=>c.toUpperCase())+" (to you)":base.replace(/_/g," ").replace(/^./,c=>c.toUpperCase()))};

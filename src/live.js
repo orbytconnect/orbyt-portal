@@ -1852,7 +1852,7 @@ function refsBlock(v){
     ${r.answered_at?`<div class="small"><span class="pill ${r.again==="no"?"late":"set"}">${esc(again[r.again]||"")}</span> "${esc(r.worked||"")}"${r.notes?` · Also: "${esc(r.notes)}"`:""}</div>`:""}</div>
     <span class="small">${r.answered_at?"Answered "+esc(fmtStamp(r.answered_at)):r.reminded_at?"Reminded "+esc(fmtStamp(r.reminded_at)):r.sent_at?"Asked "+esc(fmtStamp(r.sent_at)):"Not emailed yet"}</span></li>`;
   const unsent=rows.some(r=>!r.sent_at&&!r.answered_at)||(!rows.length&&/@/.test(txt))||refRows(txt).some(x=>x.email&&!rows.some(r=>r.email.toLowerCase()===x.email.toLowerCase()));
-  const noEmail=refRows(txt).filter(x=>x.name&&!x.email);
+  const fw=x=>String(x||"").trim().split(/\s+/)[0].toLowerCase(),noEmail=refRows(txt).filter(x=>x.name&&!x.email&&!rows.some(r=>fw(r.name)===fw(x.name)));
   return `<div class="small" style="margin-top:6px"><span class="strong">Agent references</span>${rows.length?` · ${rows.filter(r=>r.answered_at).length} of ${rows.length} answered`:""}</div>
     ${rows.length?`<ul class="teamlist">${rows.map(line).join("")}</ul>`:""}
     ${noEmail.length?`<div class="small">No email for ${esc(noEmail.map(x=>x.name+(x.phone?" ("+x.phone+")":"")).join(", "))}, so call or text them.</div>`:""}

@@ -418,7 +418,7 @@ function quoteViewer(){
 const clientUrl=t=>portalHome()+"?quotes="+t;
 function clientLinkBlock(p){
   const l=(D.client_links||[]).find(x=>x.project_id===p.id&&!x.revoked_at);
-  if(!l)return `<div class="callout"><p style="margin:0"><span class="strong">Private link.</span> Give your client a page with these quotes that updates as new ones come in. No login needed, and you can turn it off anytime.</p>
+  if(!l)return `<div class="callout"><p style="margin:0">Create a private link to send ${esc(cfn(p)||"your client")}. It updates as new quotes come in, and you can turn it off anytime.</p>
     <div class="actions"><button class="btn ghost sm" data-act="makelink" data-id="${esc(p.id)}">Create a private link</button></div></div>`;
   const url=clientUrl(l.token);
   return `<div class="callout"><p style="margin:0"><span class="strong">Private link for your client</span></p><p class="small" id="cl-url" style="margin:0;overflow-wrap:anywhere">${esc(url)}</p>

@@ -11,7 +11,7 @@ const portalHome=()=>location.origin+"/";
 const D={};                       // raw rows, by table
 const TABLES=["profiles","vendors","vendor_admin","vendor_private","vendor_notes","projects","project_private","project_admin",
   "project_members","default_shares","bids","invoices","reviews","favorites","task_checks","client_links","my_tasks","time_logs",
-  "spend","contacts","market_requests","settings","vendor_agreements","terms_acceptances","review_requests","home_cards","intros","listing_payments","vendor_billing","message_threads","messages","message_reads","sms_consents","client_picks"];
+  "spend","contacts","market_requests","settings","vendor_agreements","terms_acceptances","review_requests","home_cards","intros","listing_payments","vendor_billing","message_threads","messages","message_reads","sms_consents","client_picks","vendor_references"];
 const nz=v=>v===""||v===undefined?null:v;
 const camel=s=>s.replace(/_([a-z])/g,(m,c)=>c.toUpperCase());
 const snake=s=>s.replace(/[A-Z]/g,c=>"_"+c.toLowerCase());
@@ -524,6 +524,7 @@ async function liveBoot(){
   const q=new URLSearchParams(location.search);
   if(q.get("quotes")){S.authReady=true;await renderClientPage(q.get("quotes"));return}
   if(q.get("review")){S.authReady=true;await renderReviewPage(q.get("review"));return}
+  if(q.get("ref")){S.authReady=true;await renderRefPage(q.get("ref"));return}
   if(/^[0-9a-f]{64}$/.test(q.get("team")||"")){S.teamToken=q.get("team");try{history.replaceState(null,"",location.pathname)}catch(_){}}
   // a home team card's request page: /r/<agent name> (or ?card=<agent name>)
   const rm=location.pathname.toLowerCase().match(/^\/r\/([a-z0-9-]{1,40})\/?$/),card=(rm&&rm[1])||String(q.get("card")||"").toLowerCase();
@@ -1131,6 +1132,34 @@ const revWho=r=>r&&r.source==="past_client"?[r.agent||"Agent",r.brokerage].filte
 
 /* ---------- the review page behind a private link (no login) ---------- */
 const reviewCard=(eyebrow,title,body)=>`<section class="auth one"><div class="authcard"><div class="eyebrow">${eyebrow}</div><h1>${title}</h1>${body}</div></section>`;
+// a private reference for a vendor's application (no login)
+async function renderRefPage(token){
+  $("#who").innerHTML="";
+  const{data,error}=await sb.rpc("vendor_reference_get",{p_token:token});
+  if(error||!data){$("#app").innerHTML=reviewCard("Reference","This reference link isn't active",`<p>If you were asked for a reference, reply to the email and I'll send a new link.</p><p class="small">Ashleigh at Orbyt</p>`);return}
+  if(data.done){$("#app").innerHTML=reviewCard("Reference","Thanks, your reference is in",refThanks());return}
+  const vn=esc(data.vendor),who=data.contact&&String(data.contact).trim().toLowerCase()!==String(data.vendor).trim().toLowerCase()?esc(data.contact)+" at "+vn:vn;
+  $("#app").innerHTML=reviewCard("Reference",`A quick reference for ${vn}`,`
+    <p class="small" style="margin:0">${who} listed you as a reference for joining Orbyt. Three quick questions, about a minute. Your answers stay private and are only used to review their application.</p>
+    <form class="authform" data-form="refsubmit" data-token="${esc(token)}" novalidate>
+      <label class="field"><span>How have you worked with them, and on what kind of jobs?</span><textarea id="rf-worked" name="worked" rows="4" maxlength="2000" placeholder="They staged two of my listings this year..."></textarea></label>
+      <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="legend">Would you hire them again?</legend><div class="checks">
+        ${[["yes","Yes"],["probably","Probably"],["no","No"]].map(([v,l])=>`<label><input type="radio" id="rf-again-${v}" name="again" value="${v}"> ${l}</label>`).join("")}</div></fieldset>
+      <label class="field"><span>Anything else we should know, good or bad? (optional)</span><textarea id="rf-notes" name="notes" rows="3" maxlength="2000"></textarea></label>
+      <label class="field"><span>Your name</span><input type="text" id="rf-name" name="name" value="${esc(data.name||"")}" autocomplete="name"></label>
+      <p class="small warntext rferr" role="alert" style="margin:0" hidden></p>
+      <button class="btn" type="submit">Send my reference</button></form>`);
+}
+const refThanks=()=>`<p>Thank you for helping. It makes a real difference for a small business.</p>
+  <div class="callout"><p style="margin:0"><span class="strong">A little about Orbyt:</span> agents request quotes from vetted local vendors for whatever a listing or a buyer's new home needs, all in one place. It's free for agents.</p>
+  <div class="actions"><a class="btn" href="${esc(portalHome()+"join/agent")}">Join Orbyt free</a></div></div><p class="small">Ashleigh at Orbyt</p>`;
+document.addEventListener("submit",async e=>{const f=e.target.closest('form[data-form="refsubmit"]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
+  const fd=new FormData(f),g=k=>String(fd.get(k)||"").trim(),er=f.querySelector(".rferr"),show=m=>{er.textContent=m;er.hidden=!m};
+  if(!g("worked"))return show("Tell us a little about how you've worked with them.");if(!g("again"))return show("Choose whether you'd hire them again.");
+  const btn=f.querySelector('button[type="submit"]');btn.disabled=true;
+  const{error}=await sb.rpc("vendor_reference_submit",{p_token:f.dataset.token,p_worked:g("worked"),p_again:g("again"),p_notes:g("notes")||null,p_name:g("name")||null});
+  if(error){btn.disabled=false;return show(error.message||"That didn't go through. Try again.")}
+  $("#app").innerHTML=reviewCard("Reference","Thanks, your reference is in",refThanks());window.scrollTo({top:0})},true);
 async function renderReviewPage(token){
   $("#who").innerHTML="";
   const{data,error}=await sb.rpc("review_request_get",{p_token:token});
@@ -1405,12 +1434,24 @@ document.addEventListener("click",e=>{const t=e.target.closest('[data-act="promo
   guard(async()=>{fail((await sb.rpc("promo_set_end",{p_end:d})).error,"offer");await S.db.reload()},`Your offer now ends ${fmtDate(d)}.`)},true);
 
 /* ---------- vendor sign-up, step 2: finish your profile (shown while waiting for approval) ---------- */
+// agent references: up to 3 rows of name, email and phone, saved as one line each ("Name · email · phone")
+const refRows=t=>String(t||"").split(/\n|;/).map(x=>x.trim()).filter(Boolean).map(l=>{const em=(l.match(/[^\s,·<>()]+@[^\s,·<>()]+\.[a-z]{2,}/i)||[""])[0],ph=(l.match(/\+?[\d(][\d\s().-]{6,}\d/)||[""])[0].trim();
+  return{name:l.replace(em,"").replace(ph,"").replace(/[·,|<>()-]+/g," ").replace(/\s+/g," ").trim(),email:em,phone:ph}});
+const refCount=t=>refRows(t).filter(r=>r.name&&/@/.test(r.email)).length;
+function refFields(pre,text,label,hint){const rows=refRows(text);while(rows.length<3)rows.push({name:"",email:"",phone:""});
+  return `<div class="field refrows" data-pre="${pre}"><span>${label}</span><small class="small">${hint}</small>
+    ${rows.map((r,i)=>`<div class="grid refrow"><input type="text" id="${pre}-ref-n${i}" aria-label="Agent ${i+1} name" placeholder="Agent name" value="${esc(r.name)}">
+      <input type="email" id="${pre}-ref-e${i}" aria-label="Agent ${i+1} email" placeholder="Email" value="${esc(r.email)}"><input type="tel" id="${pre}-ref-p${i}" aria-label="Agent ${i+1} phone (optional)" placeholder="Phone (optional)" value="${esc(r.phone)}"></div>`).join("")}
+    <input type="hidden" name="references" value="${esc(text||"")}"></div>`}
+// keep the hidden "references" value in step with the rows
+document.addEventListener("input",e=>{const w=e.target.closest(".refrows");if(!w)return;
+  w.querySelector('input[name="references"]').value=[...w.querySelectorAll(".refrow")].map(r=>[...r.querySelectorAll("input")].map(i=>i.value.trim()).filter(Boolean).join(" · ")).filter(Boolean).join("\n")});
 const SETUP_FIELDS=[["years","years in business"],["team","team size"],["leadTime","typical lead time"],["references","agent references"]];
 // card: include "card on file" for closing partners (Ashleigh's view; the partner's own screen handles the card step itself)
 function setupMissing(v,card){if(!v)return[];
   if((typeof isPartner==="function"&&isPartner(v))||v.kind==="closing")return[Array.isArray(v.serviceDetails)&&!v.serviceDetails.length?"specific services":"",String(v.license||"").trim().length<3?"license number":"",!v.years?"years in business":"",
     card&&typeof billingOn==="function"&&billingOn()&&typeof hasCard==="function"&&!hasCard(billingOf(v.id))?"card on file":""].filter(Boolean);
-  const out=SETUP_FIELDS.filter(([k])=>k==="references"?String(v.references||"").trim().length<10:!v[k]).map(([,l])=>l);
+  const out=SETUP_FIELDS.filter(([k])=>k==="references"?refCount(v.references)<2&&String(v.references||"").trim().length<10:!v[k]).map(([,l])=>l);
   if(Array.isArray(v.serviceDetails)&&!v.serviceDetails.length)out.push("specific services");
   // Vendor Terms Schedule 3: the higher-risk group needs its certificate (naming Orbyt) before the first introduction; everyone else within 30 days of approval
   if(v.services&&typeof insGroup==="function"&&insGroup(vsv(v))==="high"&&!((v.insurance||{}).path))out.push("certificate of insurance");
@@ -1427,7 +1468,7 @@ function finishSetupView(){const v=S.setupV,miss=setupMissing(v);if(v.kind==="cl
     <p class="small" style="margin:0">Your account is created. Add these details so I can review ${esc(v.name||"your business")} and start introducing you to agents. Still needed: ${esc(miss.join(", "))}.</p>
     <form class="authform" data-form="finishsetup" novalidate>
       <div class="grid">${sel("years","Years in business",YEARS,v.years)}${sel("team","Team size",TEAM,v.team)}${sel("lead","Typical lead time",LEAD,v.leadTime)}</div>
-      <label class="field"><span>Agent references (2 to 3 names and numbers)</span><textarea id="fs-refs" name="references" placeholder="Names and phone numbers or emails">${esc(v.references)}</textarea></label>
+      ${refFields("fs",v.references,"Agent references (2 to 3)","I'll email each one a short, private reference request.")}
       <p class="small" style="margin:0">Agents you've done work for. I'll reach out to them before your first introduction.</p>
       <div class="grid"><label class="field"><span>Website (optional)</span><input type="text" id="fs-web" name="web" value="${esc(v.web)}" placeholder="yourbusiness.com"></label>
         <label class="field"><span>Instagram (optional)</span><input type="text" id="fs-ig" name="instagram" value="${esc(v.instagram)}" placeholder="@yourbusiness"></label>
@@ -1439,7 +1480,7 @@ document.addEventListener("submit",async e=>{const f=e.target.closest('form[data
   const fd=new FormData(f),g=k=>String(fd.get(k)||"").trim(),err=f.querySelector(".autherr"),btn=f.querySelector('button[type="submit"]');
   const show=(m,sel)=>{err.textContent=m;err.hidden=!m;const el=sel&&f.querySelector(sel);if(el){el.scrollIntoView({block:"center"});try{el.focus({preventScroll:true})}catch(_){}}};
   const hit=[[!g("years"),"Choose your years in business.","#fs-years"],[!g("team"),"Choose your team size.","#fs-team"],[!g("lead"),"Choose your typical lead time.","#fs-lead"],
-    [g("references").length<10,"Add 2 to 3 agent references, with names and phone numbers or emails.","#fs-refs"],
+    [refCount(g("references"))<2,"Add at least 2 agent references, each with a name and email.","#fs-ref-n0"],
     [fd.has("license")&&!!g("license")&&!okDay(g("licexp")),"Add your license expiration date.","#fs-licexp"]].find(c=>c[0]);
   if(hit)return show(hit[1],hit[2]);
   btn.disabled=true;show("");
@@ -1479,7 +1520,7 @@ function finishPartnerView(v,miss){
       <div class="grid"><label class="field"><span>Years in business</span><select id="fp-years" name="years"><option value="">Choose one</option>${YEARS.map(x=>`<option ${x===v.years?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
         <label class="field"><span>Website (optional)</span><input type="text" id="fp-web" name="web" value="${esc(v.web)}" placeholder="yourbusiness.com"></label></div>
       <label class="checkrow top"><input type="checkbox" id="fp-eo" name="eo" ${v.eoInsurance?"checked":""}> <span>We carry errors and omissions (E&amp;O) insurance <span class="small">(optional, shown on your listing as reported by you)</span></span></label>
-      <label class="field"><span>Agents you've worked with (optional)</span><textarea id="fp-refs" name="references" placeholder="Names and phone numbers or emails. I can invite them to review you.">${esc(v.references)}</textarea></label>
+      ${refFields("fp",v.references,"Agents you've worked with (optional)","I can invite them to review you.")}
       <p class="autherr" role="alert" hidden></p>
       <div class="actions"><button class="btn" type="submit">${S.billMine&&S.billMine.enabled&&!S.billMine.has_card?"Save and add my card":"Finish my listing"}</button><button class="btn ghost" type="button" data-act="signout">Sign out</button></div>
     </form></div></section>`}
@@ -1523,7 +1564,7 @@ function approvalSec(v){if(!v||v.approved!==false||kind()!=="vendor")return"";
         <div class="grid"><label class="field"><span>Years in business</span><select id="fp-years" name="years"><option value="">Choose one</option>${YEARS.map(x=>`<option ${x===v.years?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
           <label class="field"><span>Website (optional)</span><input type="text" id="fp-web" name="web" value="${esc(v.web)}" placeholder="yourbusiness.com"></label></div>
         <label class="checkrow top"><input type="checkbox" id="fp-eo" name="eo" ${v.eoInsurance?"checked":""}> <span>We carry errors and omissions (E&amp;O) insurance <span class="small">(optional, shown on your listing as reported by you)</span></span></label>
-      <label class="field"><span>Agents you've worked with (optional)</span><textarea id="fp-refs" name="references" placeholder="Names and phone numbers or emails. I can invite them to review you.">${esc(v.references)}</textarea></label>
+      ${refFields("fp",v.references,"Agents you've worked with (optional)","I can invite them to review you.")}
         <p class="autherr small warntext" role="alert" hidden></p><div class="actions"><button class="btn sm" type="submit">Save</button></div></form>`,!done));
     if(billingOn()){const card=hasCard(billingOf(v.id));
       rows.push(fold("apcard","Card for your listing",pill(card,card?"Saved":"Needed"),`Nothing is charged during your ${LISTING_FREE_DAYS}-day launch offer`,billingBlock(v),!card))}
@@ -1531,7 +1572,7 @@ function approvalSec(v){if(!v||v.approved!==false||kind()!=="vendor")return"";
     rows.push(fold("apdet","Business details and references",pill(det&&refs,det&&refs?"Added":"Needed"),"Years in business, team size, lead time and 2 to 3 agent references",
       `<form class="form inner" data-form="finishsetup" novalidate>
         <div class="grid">${sel("years","Years in business",YEARS,v.years)}${sel("team","Team size",TEAM,v.team)}${sel("lead","Typical lead time",LEAD,v.leadTime)}</div>
-        <label class="field"><span>Agent references (2 to 3 names and numbers)</span><textarea id="fs-refs" name="references" placeholder="Names and phone numbers or emails">${esc(v.references)}</textarea></label>
+        ${refFields("fs",v.references,"Agent references (2 to 3)","I'll email each one a short, private reference request.")}
         <p class="small" style="margin:0">Agents you've done work for. I'll reach out to them before your first introduction.</p>
         ${licFields("fs",v.license,v.licenseExpires,"License number","CSLB, Pest Control Board or other license",true)}
         <p class="autherr small warntext" role="alert" hidden></p><div class="actions"><button class="btn sm" type="submit">Save</button></div></form>`,!(det&&refs)));
@@ -1775,7 +1816,7 @@ document.addEventListener("click",e=>{const t=e.target.closest('[data-act="vbox"
 /* ---------- Ashleigh: a log of every email the portal sends ---------- */
 const EMAIL_KINDS={approved:"You're approved",admin_signup:"New sign-up (to you)",ready_review:"Ready to review (to you)",bid_request:"Bid request",bid_in:"New bid",bid_reminder:"Bid reminder",
   admin_bid_reminder:"Bid reminder (to you)",agent_intro:"Introduction",partner_intro:"Closing partner intro",job_done:"Job done",message_digest:"New messages",setup_reminder:"Finish setting up",
-  team_invite:"Team invite",booked:"Quote accepted",price_change:"Price change",price_change_request:"Price update request",assigned:"Tagged on a job",insurance_expiring:"Insurance expiring",license_expiring:"License expiring",license_expired:"License expired",license_missing:"License date needed",client_pick:"Client pick",insurance_expired:"Insurance expired",insurance_upload:"Insurance uploaded",insurance_fix:"Insurance needs a fix",
+  team_invite:"Team invite",booked:"Quote accepted",price_change:"Price change",price_change_request:"Price update request",assigned:"Tagged on a job",insurance_expiring:"Insurance expiring",license_expiring:"License expiring",license_expired:"License expired",license_missing:"License date needed",client_pick:"Client pick",vendor_reference:"Reference request",vendor_reference_in:"Reference received",insurance_expired:"Insurance expired",insurance_upload:"Insurance uploaded",insurance_fix:"Insurance needs a fix",
   insurance_ok:"Insurance approved",vendor_list_date_changed:"List date changed",vendor_project_canceled:"Project canceled",stepped_back:"Vendor stepped back",lost_reason:"Not picked",
   vendor_promo_on:"Special offer on",vendor_promo_renew:"Special offer renewal",card_request_agent:"Home team card",card_request_admin:"Home team card (to you)"};
 const emailKindLabel=k=>{k=String(k||"");const base=k.split(":")[0];return EMAIL_KINDS[base]||(base.startsWith("expiring")?"Insurance expiring":base.startsWith("admin_")?base.slice(6).replace(/_/g," ").replace(/^./,c=>c.toUpperCase())+" (to you)":base.replace(/_/g," ").replace(/^./,c=>c.toUpperCase()))};
@@ -1802,3 +1843,20 @@ function emailLogView(){if(!S.emailLog){loadEmailLog();return`<p class="small">L
 document.addEventListener("input",e=>{const t=e.target;if(!t.dataset||!t.dataset.elog)return;S.emailF={...(S.emailF||{q:"",k:"",st:""}),[t.dataset.elog]:t.value};
   if(t.dataset.elog==="q"){clearTimeout(S.elogT);S.elogT=setTimeout(()=>{const pos=t.selectionStart;render();const n=document.querySelector('[data-elog="q"]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},250)}else render()});
 document.addEventListener("click",e=>{const t=e.target.closest('[data-act="elogmore"]');if(!t)return;e.preventDefault();loadEmailLog((S.emailLogN||300)+500)});
+
+// admin: where each agent reference stands, with a button to email any that haven't been asked yet
+function refsBlock(v){
+  const rows=(D.vendor_references||[]).filter(r=>r.vendor_id===v.id),txt=String(v.references||"");
+  const again={yes:"Would hire again",probably:"Probably would hire again",no:"Would not hire again"};
+  const line=r=>`<li><div><span class="strong">${esc(r.name||r.email)}</span> <span class="small">${esc(r.email)}</span>
+    ${r.answered_at?`<div class="small"><span class="pill ${r.again==="no"?"late":"set"}">${esc(again[r.again]||"")}</span> "${esc(r.worked||"")}"${r.notes?` · Also: "${esc(r.notes)}"`:""}</div>`:""}</div>
+    <span class="small">${r.answered_at?"Answered "+esc(fmtStamp(r.answered_at)):r.reminded_at?"Reminded "+esc(fmtStamp(r.reminded_at)):r.sent_at?"Asked "+esc(fmtStamp(r.sent_at)):"Not emailed yet"}</span></li>`;
+  const unsent=rows.some(r=>!r.sent_at&&!r.answered_at)||(!rows.length&&/@/.test(txt))||refRows(txt).some(x=>x.email&&!rows.some(r=>r.email.toLowerCase()===x.email.toLowerCase()));
+  const noEmail=refRows(txt).filter(x=>x.name&&!x.email);
+  return `<div class="small" style="margin-top:6px"><span class="strong">Agent references</span>${rows.length?` · ${rows.filter(r=>r.answered_at).length} of ${rows.length} answered`:""}</div>
+    ${rows.length?`<ul class="teamlist">${rows.map(line).join("")}</ul>`:""}
+    ${noEmail.length?`<div class="small">No email for ${esc(noEmail.map(x=>x.name+(x.phone?" ("+x.phone+")":"")).join(", "))}, so call or text them.</div>`:""}
+    ${!rows.length&&!txt.trim()?`<div class="small">None added yet.</div>`:""}
+    ${unsent&&S.canWrite?`<div class="actions"><button class="btn ghost sm" data-act="emailrefs" data-id="${esc(v.id)}">Email references</button></div>`:""}`}
+document.addEventListener("click",e=>{const t=e.target.closest('[data-act="emailrefs"]');if(!t)return;e.stopImmediatePropagation();
+  guard(async()=>{const{data,error}=await sb.rpc("vendor_references_send",{p_vendor:t.dataset.id});fail(error,"references");await S.db.reload();return data},"Reference requests sent")},true);

@@ -395,7 +395,7 @@ table.mini{min-width:0}
 .unhead{display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap}.unhead h2{margin-top:4px}
 .unrows{display:grid;gap:0;border-top:1px solid var(--line)}
 .unrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.unrow.picked{box-shadow:inset 3px 0 0 var(--teal)}.cpnote .field{max-width:520px}.unrow.cs{grid-template-columns:minmax(0,1fr) auto auto}.unamt{text-align:right;font-weight:500}
+.refrow{grid-template-columns:1.2fr 1.4fr 1fr;margin-top:6px}@media (max-width:560px){.refrow{grid-template-columns:1fr}}.unrow.picked{box-shadow:inset 3px 0 0 var(--teal)}.cpnote .field{max-width:520px}.unrow.cs{grid-template-columns:minmax(0,1fr) auto auto}.unamt{text-align:right;font-weight:500}
 @media (max-width:560px){.unrow{grid-template-columns:minmax(0,1fr) auto}.unrow>div:nth-child(3){grid-column:1}.unrow>div:nth-child(4){grid-column:2;justify-self:end}.unrow.cs>div:nth-child(3){grid-column:1 / -1}}
 .vcard.wide{width:min(720px,calc(100% - 32px))}
 .vstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 18px}
@@ -1042,7 +1042,7 @@ function profileBlock(v){
     ${photos.length?`<div class="thumbs">${photos.map(id=>`<a href="${esc(blobHref(id))}" target="_blank" rel="noopener"><img src="${esc(blobHref(id))}" alt="Recent work by ${esc(v.name)}"></a>`).join("")}</div>`:""}</div>`;
   if(o){h+=`<div class="callout" style="margin:0"><div class="eyebrow">Vetting · only you see this</div>
     <div class="small"><span class="strong">Insurance:</span> ${coi?`<a href="${esc(coi)}" target="_blank" rel="noopener">Certificate of insurance</a>`:"No certificate on file"} · ${v.licensed?"Licensed":"License not checked"} · ${v.insured?"Insured":"Insurance not checked"}</div>
-    ${v.references?`<div class="small"><span class="strong">Agent references:</span> ${esc(v.references)}</div>`:""}
+    ${typeof refsBlock==="function"?refsBlock(v):v.references?`<div class="small"><span class="strong">Agent references:</span> ${esc(v.references)}</div>`:""}
     ${v.areaNote?`<div class="small"><span class="strong">Service area as written:</span> ${esc(v.areaNote)}</div>`:""}
     ${v.signupNotes?`<div class="small"><span class="strong">From their sign-up:</span> ${esc(v.signupNotes)}</div>`:""}
     ${/^Closing work: some/i.test(v.signupNotes||"")?`<div class="small"><span class="pill late">Some closing work</span> Only introduce them for their non-closing services. No fee on closing work.</div>`:""}

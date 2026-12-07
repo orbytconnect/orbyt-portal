@@ -1403,7 +1403,7 @@ function requestDetail(b){
   const agentBox=`<div class="reqsec"><h3>Agent</h3><div class="strong" style="margin:8px 0">${esc(p.agent)}</div>${b.status==="selected"||typeof msgBtn!=="function"||!msgOn()?`<div class="clines">${cl("Phone",p.agentPhone)}${cl("Email",p.agentEmail)}</div>
         ${!p.agentPhone&&!p.agentEmail?`<p class="small" style="margin:0">This agent's contact info isn't on file yet. Ashleigh can connect you.</p>`:""}`
         :`<p class="small" style="margin:0 0 8px">Questions about the job? Message ${esc(firstName(p.agent))} in the chat. Contact details show once you're booked.</p>`}
-        ${(p.members||[]).length?`<div class="small" style="margin-top:8px"><span class="strong">Shared with:</span> ${(p.members||[]).map(m=>esc(m.name)+" ("+esc(m.role)+(m.email&&(b.status==="selected"||!msgOn())?", "+esc(m.email):"")+")").join("; ")}</div>`:""}</div>`;
+        ${(p.members||[]).length?`<div class="small" style="margin-top:8px"><span class="strong">Agent's team:</span> ${(p.members||[]).map(m=>esc(m.name)+" ("+esc(m.role)+(m.email&&(b.status==="selected"||!msgOn())?", "+esc(m.email):"")+")").join("; ")}</div>`:""}</div>`;
   h+=`<div class="jobgrid"><div class="jobmain">${p.notes||(p.addedServices||{})[b.category]?.note?`<div class="reqsec"><h3>Notes from the agent</h3>${p.notes?`<p class="note" style="margin-top:8px">${esc(p.notes)}</p>`:""}${(p.addedServices||{})[b.category]?.note?`<p class="note" style="margin-top:8px"><span class="strong">About ${esc(b.category.toLowerCase())}:</span> ${esc(p.addedServices[b.category].note)}</p>`:""}</div>`:""}
       <div class="reqsec"><h3>Your bid</h3>${bid}</div>${chat?agentBox:""}</div>
     <aside class="jobside">${chat||agentBox}</aside></div>
@@ -2450,7 +2450,7 @@ function projectDetail(p,mode){
   // agents: the job board and services on the left, chats on the right, the rest folded at the bottom
   const lat=mode==="agent";let side="",more="";
   if(mode==="agent"&&typeof hcProjectBtn==="function")side+=hcProjectBtn(p);
-  if(mode!=="vendor"){const tp=teamPanel(p,isOrbyt);if(lat){const n=(p.members||[]).length;more+=`<details class="morefold" ${S.openForm==="team:"+p.id?"open":""}><summary>Shared with <span class="small">· ${n>1?n+" people":"Just you"}</span></summary>${tp}</details>`}else h+=tp}
+  if(mode!=="vendor"){const tp=teamPanel(p,isOrbyt);if(lat){const n=(p.members||[]).length;const cl=(typeof D!=="undefined"&&D.client_links||[]).some(x=>x.project_id===p.id&&!x.revoked_at);more+=`<details class="morefold" ${S.openForm==="team:"+p.id?"open":""}><summary>Sharing <span class="small">· ${n?n+(n>1?" teammates":" teammate"):"No teammates"}, ${cl?"client link on":"no client link"}</span></summary>${tp}</details>`}else h+=tp}
   if(typeof closingPanel==="function"){const cp=closingPanel(p,mode);if(lat&&cp){const n=(p.closing||[]).length;more+=`<details class="morefold" ${n?"open":""} data-fold="closing-${esc(p.id)}"><summary>Closing partners <span class="small">· ${n?esc((p.closing||[]).join(", ")):"Lender, title, escrow and more"}</span></summary>${cp}</details>`}else h+=cp}
   if(lat&&typeof jobBoard==="function")h+=jobBoard(p);
   const mainAt=h.length;
@@ -3146,8 +3146,8 @@ const TEAMROLES=["Co-listing agent","Team member","Assistant or coordinator","Ot
 function teamPanel(p,isOrbyt){
   const me=kind()==="agent"?roleVal():null,owner=isOrbyt||me===p.agent,ms=p.members||[],open=S.openForm==="team:"+p.id;
   const status=m=>m.userId?"Has access":"Invite sent";
-  return `<section class="teampanel"><div class="sechead"><div><h3>Shared with</h3><span class="small">Everyone here can see this project, its quotes and tasks, and act on them. Only the listing agent gets emails unless you turn them on for someone.</span></div>
-    ${owner&&!open?`<button class="btn ghost sm" data-act="form" data-key="team:${esc(p.id)}">Share this project</button>`:""}</div>
+  return `<section class="teampanel"><div class="sechead"><div><h3>Your team</h3><span class="small">For people on your side, like a co-listing agent or an assistant. They log in to Orbyt and can see and manage everything on this project, including quotes, tasks and notes. Only the listing agent gets emails unless you turn them on for someone.</span></div>
+    ${owner&&!open?`<button class="btn ghost sm" data-act="form" data-key="team:${esc(p.id)}">Add a teammate</button>`:""}</div>
     <ul class="teamlist"><li><div><span class="strong">${esc(p.agent)}</span> <span class="pill set">Listing agent</span>${me===p.agent?' <span class="small">(you)</span>':""}</div><span class="small">${esc(p.agentEmail||agentProfile(p.agent).email||"")}</span></li>
     ${ms.map((m,i)=>`<li><div><span class="strong">${esc(m.name)}</span> <span class="pill">${esc(m.role)}</span>${me&&m.name===me?' <span class="small">(you)</span>':""}</div>
       <span class="small">${esc(m.email)} · ${status(m)}${m.fromDefault?" · shared automatically":""} · ${owner?`<label class="inlinecheck"><input type="checkbox" id="tmn-${esc(p.id)}-${i}" data-tmnotify="${i}" data-p="${esc(p.id)}" ${m.notify?"checked":""}> Gets emails</label> · <button class="linkbtn" data-act="teamremove" data-id="${esc(p.id)}" data-i="${i}">Remove</button>`:(m.notify?"Gets emails":"No emails")}</span></li>`).join("")}</ul>
@@ -3156,8 +3156,10 @@ function teamPanel(p,isOrbyt){
       <label class="field"><span>Email</span><input type="email" id="tm-email-${esc(p.id)}" name="email" required placeholder="alex@brokerage.com"></label>
       <label class="field"><span>Role on this project</span><select id="tm-role-${esc(p.id)}" name="role">${TEAMROLES.map(r=>`<option>${r}</option>`).join("")}</select></label></div>
       <label class="checkrow"><input type="checkbox" id="tm-notify-${esc(p.id)}" name="notify"> Also send them Orbyt emails for this project</label>
-      <p class="small" style="margin:0">They'll get an email invite either way. If they're new to Orbyt, they sign up and land right on this project, with no separate approval.</p>
-      <div class="actions"><button class="btn sm" type="submit">Share</button><button class="btn ghost sm" type="button" data-act="cancel">Cancel</button></div></form>`:""}</section>`;
+      <p class="small" style="margin:0">They'll get an email invite either way. If they're new to Orbyt, they sign up and land right on this project, with no separate approval. Sharing with your client? Use the client link below instead.</p>
+      <div class="actions"><button class="btn sm" type="submit">Add teammate</button><button class="btn ghost sm" type="button" data-act="cancel">Cancel</button></div></form>`:""}</section>
+    ${owner&&typeof clientLinkBlock==="function"?`<section class="teampanel"><div class="sechead"><div><h3>Your client</h3><span class="small">${esc(cfn(p)||"Your client")} gets a view-only page of the quotes, with no login. They don't see your notes or anyone's fees, and they can't accept quotes or change anything.</span></div>
+      <button class="btn ghost sm" data-act="clientshare" data-id="${esc(p.id)}">Preview what they see</button></div>${clientLinkBlock(p)}</section>`:""}`;
 }
 document.addEventListener("click",e=>{const t=e.target.closest("[data-act]");if(!t)return;const a=t.dataset.act;
   if(a==="npeditcontact"){S.npEditContact=true;render()}
@@ -3677,7 +3679,7 @@ function quoteViewer(){
 const clientUrl=t=>portalHome()+"?quotes="+t;
 function clientLinkBlock(p){
   const l=(D.client_links||[]).find(x=>x.project_id===p.id&&!x.revoked_at);
-  if(!l)return `<div class="callout"><p style="margin:0"><span class="strong">Private link.</span> Give your client a page with these quotes that updates as new ones come in. No login needed, and you can turn it off anytime.</p>
+  if(!l)return `<div class="callout"><p style="margin:0">Create a private link to send ${esc(cfn(p)||"your client")}. It updates as new quotes come in, and you can turn it off anytime.</p>
     <div class="actions"><button class="btn ghost sm" data-act="makelink" data-id="${esc(p.id)}">Create a private link</button></div></div>`;
   const url=clientUrl(l.token);
   return `<div class="callout"><p style="margin:0"><span class="strong">Private link for your client</span></p><p class="small" id="cl-url" style="margin:0;overflow-wrap:anywhere">${esc(url)}</p>

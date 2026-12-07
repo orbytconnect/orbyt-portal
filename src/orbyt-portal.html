@@ -1027,6 +1027,7 @@ function formBlock(v){
     ["Portfolio URL",port?link(port,v.portfolioUrl):""],["Instagram",typeof igUrl==="function"&&igUrl(v.instagram)?link(igUrl(v.instagram),"@"+String(v.instagram).replace(/^@/,"")):""],["Portfolio PDF",v.portfolioPdf?link(blobHref(v.portfolioPdf),v.portfolioPdfName||"Open PDF"):""],["Business overview PDF",typeof ovLink==="function"?ovLink(v,v.overviewPdfName||"Open PDF"):""],["Referred by",typeof referredByName==="function"?esc(referredByName(v.userId)):""],["Interested in promoting special offers?",esc(v.promoInterest||"")],["How they heard about Orbyt",esc(v.heard||"")],["Anything I should know?",esc(v.signupNotes||"")]];
   return `<div><span class="eyebrow">Their sign-up form</span>
     <dl class="formlist">${F.map(([k,x])=>`<div><dt>${k}</dt><dd>${x||'<span class="small">Not given</span>'}</dd></div>`).join("")}</dl>
+    ${typeof refsBlock==="function"&&!(typeof isPartner==="function"&&isPartner(v))?`<div class="callout" style="margin:10px 0 0">${refsBlock(v)}</div>`:""}
     <p class="small" style="margin:8px 0 0">${v.source?esc(v.source)+" · ":""}${v.createdAt?"Joined "+fmtStamp(v.createdAt)+" · ":""}${v.licensed?"License checked":"License not checked"} · ${v.insured?"Insurance checked":"Insurance not checked"}</p>
     ${v.approved===false&&S.canWrite?setupPanel(v):""}
     ${v.approved===false&&S.canWrite?`<div class="actions" style="margin-top:8px">${approveBtn(v)}</div>`:""}${typeof deleteVendorBlock==="function"?deleteVendorBlock(v):""}</div>`;

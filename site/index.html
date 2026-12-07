@@ -3151,11 +3151,21 @@ function agentContactFields(agent){
     <div class="field wide"><span>Your contact info</span><div class="savedcontact">${esc([a.phone,a.email,a.brokerage].filter(Boolean).join(" · ")||"Not on file yet")}<button class="linkbtn" type="button" data-act="npeditcontact">Use different info for this project</button></div></div>`;
 }
 const TEAMROLES=["Co-listing agent","Team member","Assistant or coordinator","Other"];
+// admin view of the client side: whether the agent has shared a link, and the client's picks. No link controls.
+function adminClientPanel(p){
+  const cn=esc(cfn(p)||"The client"),af=esc(firstName(p.agent)||"The agent");
+  const l=(typeof D!=="undefined"&&D.client_links||[]).find(x=>x.project_id===p.id&&!x.revoked_at);
+  const picks=(typeof D!=="undefined"&&D.client_picks||[]).filter(x=>x.project_id===p.id);
+  const pickLine=k=>{const b=k.bid_id?S.bids.find(x=>x.id===k.bid_id):null;return `<li><span>${esc(k.category)}: ${k.status==="pick"&&b?esc(bidName(b)):"Not sure yet"}${k.note?` <span class="small">"${esc(k.note)}"</span>`:""}</span><span class="small">${esc(fmtStamp(k.updated_at))}</span></li>`};
+  return `<section class="teampanel"><div class="sechead"><div><h3>Client: ${esc(client(p)||"not added")}</h3><span class="small">${l?`${af} shared a private quotes page with ${cn} ${esc(ago(l.created_at))}.`:`${af} hasn't shared a private quotes page with ${cn} yet.`}</span></div>
+    <button class="btn ghost sm" data-act="clientshare" data-id="${esc(p.id)}">Preview ${cn==="The client"?"the client's":cn+"'s"} view</button></div>
+    ${picks.length?`<ul class="teamlist">${picks.map(pickLine).join("")}</ul>`:l?`<p class="small" style="margin:0">No picks from ${cn} yet.</p>`:""}</section>`}
 function teamPanel(p,isOrbyt){
   const me=kind()==="agent"?roleVal():null,owner=isOrbyt||me===p.agent,ms=p.members||[],open=S.openForm==="team:"+p.id;
   const status=m=>m.userId?"Has access":"Invite sent";
-  return `<section class="teampanel"><div class="sechead"><div><h3>Your team</h3><span class="small">For people on your side, like a co-listing agent or an assistant. They log in to Orbyt and can see and manage everything on this project, including quotes, tasks and notes. Only the listing agent gets emails unless you turn them on for someone.</span></div>
-    ${owner&&!open?`<button class="btn ghost sm" data-act="form" data-key="team:${esc(p.id)}">Add a teammate</button>`:""}</div>
+  const af=esc(firstName(p.agent)||"The agent");
+  return `<section class="teampanel"><div class="sechead"><div><h3>${isOrbyt?`${af}'s team`:"Your team"}</h3><span class="small">${isOrbyt?`People on ${af}'s side, like a co-listing agent or an assistant. They log in and can see and manage this project. Only the listing agent gets emails unless email is turned on for someone.`:`For people on your side, like a co-listing agent or an assistant. They log in to Orbyt and can see and manage everything on this project, including quotes, tasks and notes. Only the listing agent gets emails unless you turn them on for someone.`}</span></div>
+    ${owner&&!open?`<button class="btn ghost sm" data-act="form" data-key="team:${esc(p.id)}">${isOrbyt?`Add to ${af}'s team`:"Add a teammate"}</button>`:""}</div>
     <ul class="teamlist"><li><div><span class="strong">${esc(p.agent)}</span> <span class="pill set">Listing agent</span>${me===p.agent?' <span class="small">(you)</span>':""}</div><span class="small">${esc(p.agentEmail||agentProfile(p.agent).email||"")}</span></li>
     ${ms.map((m,i)=>`<li><div><span class="strong">${esc(m.name)}</span> <span class="pill">${esc(m.role)}</span>${me&&m.name===me?' <span class="small">(you)</span>':""}</div>
       <span class="small">${esc(m.email)} · ${status(m)}${m.fromDefault?" · shared automatically":""} · ${owner?`<label class="inlinecheck"><input type="checkbox" id="tmn-${esc(p.id)}-${i}" data-tmnotify="${i}" data-p="${esc(p.id)}" ${m.notify?"checked":""}> Gets emails</label> · <button class="linkbtn" data-act="teamremove" data-id="${esc(p.id)}" data-i="${i}">Remove</button>`:(m.notify?"Gets emails":"No emails")}</span></li>`).join("")}</ul>
@@ -3164,9 +3174,9 @@ function teamPanel(p,isOrbyt){
       <label class="field"><span>Email</span><input type="email" id="tm-email-${esc(p.id)}" name="email" required placeholder="alex@brokerage.com"></label>
       <label class="field"><span>Role on this project</span><select id="tm-role-${esc(p.id)}" name="role">${TEAMROLES.map(r=>`<option>${r}</option>`).join("")}</select></label></div>
       <label class="checkrow"><input type="checkbox" id="tm-notify-${esc(p.id)}" name="notify"> Also send them Orbyt emails for this project</label>
-      <p class="small" style="margin:0">They'll get an email invite either way. If they're new to Orbyt, they sign up and land right on this project, with no separate approval. Sharing with your client? Use the client link below instead.</p>
+      <p class="small" style="margin:0">They'll get an email invite either way. If they're new to Orbyt, they sign up and land right on this project, with no separate approval.${isOrbyt?"":" Sharing with your client? Use the client link below instead."}</p>
       <div class="actions"><button class="btn sm" type="submit">Add teammate</button><button class="btn ghost sm" type="button" data-act="cancel">Cancel</button></div></form>`:""}</section>
-    ${owner&&typeof clientLinkBlock==="function"?`<section class="teampanel"><div class="sechead"><div><h3>Your client</h3><span class="small">${esc(cfn(p)||"Your client")} gets a view-only page of the quotes, with no login. They don't see your notes or anyone's fees, and they can't accept quotes or change anything.</span></div>
+    ${isOrbyt?adminClientPanel(p):owner&&typeof clientLinkBlock==="function"?`<section class="teampanel"><div class="sechead"><div><h3>Your client</h3><span class="small">${esc(cfn(p)||"Your client")} gets a view-only page of the quotes, with no login. They don't see your notes or anyone's fees, and they can't accept quotes or change anything.</span></div>
       <button class="btn ghost sm" data-act="clientshare" data-id="${esc(p.id)}">Preview what they see</button></div>${clientLinkBlock(p)}</section>`:""}`;
 }
 document.addEventListener("click",e=>{const t=e.target.closest("[data-act]");if(!t)return;const a=t.dataset.act;

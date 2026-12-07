@@ -4799,7 +4799,7 @@ function finishPartnerView(v,miss){
       <div class="grid"><label class="field"><span>Years in business</span><select id="fp-years" name="years"><option value="">Choose one</option>${YEARS.map(x=>`<option ${x===v.years?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
         <label class="field"><span>Website (optional)</span><input type="text" id="fp-web" name="web" value="${esc(v.web)}" placeholder="yourbusiness.com"></label></div>
       <label class="checkrow top"><input type="checkbox" id="fp-eo" name="eo" ${v.eoInsurance?"checked":""}> <span>We carry errors and omissions (E&amp;O) insurance <span class="small">(optional, shown on your listing as reported by you)</span></span></label>
-      ${refFields("fp",v.references,"Agents you've worked with (optional)","I can invite them to review you.")}
+
       <p class="autherr" role="alert" hidden></p>
       <div class="actions"><button class="btn" type="submit">${S.billMine&&S.billMine.enabled&&!S.billMine.has_card?"Save and add my card":"Finish my listing"}</button><button class="btn ghost" type="button" data-act="signout">Sign out</button></div>
     </form></div></section>`}
@@ -4843,7 +4843,7 @@ function approvalSec(v){if(!v||v.approved!==false||kind()!=="vendor")return"";
         <div class="grid"><label class="field"><span>Years in business</span><select id="fp-years" name="years"><option value="">Choose one</option>${YEARS.map(x=>`<option ${x===v.years?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
           <label class="field"><span>Website (optional)</span><input type="text" id="fp-web" name="web" value="${esc(v.web)}" placeholder="yourbusiness.com"></label></div>
         <label class="checkrow top"><input type="checkbox" id="fp-eo" name="eo" ${v.eoInsurance?"checked":""}> <span>We carry errors and omissions (E&amp;O) insurance <span class="small">(optional, shown on your listing as reported by you)</span></span></label>
-      ${refFields("fp",v.references,"Agents you've worked with (optional)","I can invite them to review you.")}
+
         <p class="autherr small warntext" role="alert" hidden></p><div class="actions"><button class="btn sm" type="submit">Save</button></div></form>`,!done));
     if(billingOn()){const card=hasCard(billingOf(v.id));
       rows.push(fold("apcard","Card for your listing",pill(card,card?"Saved":"Needed"),`Nothing is charged during your ${LISTING_FREE_DAYS}-day launch offer`,billingBlock(v),!card))}

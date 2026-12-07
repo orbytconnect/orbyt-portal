@@ -395,7 +395,7 @@ table.mini{min-width:0}
 .unhead{display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap}.unhead h2{margin-top:4px}
 .unrows{display:grid;gap:0;border-top:1px solid var(--line)}
 .unrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.unrow.cs{grid-template-columns:minmax(0,1fr) auto auto}.unamt{text-align:right;font-weight:500}
+.unrow.picked{box-shadow:inset 3px 0 0 var(--teal)}.cpnote .field{max-width:520px}.unrow.cs{grid-template-columns:minmax(0,1fr) auto auto}.unamt{text-align:right;font-weight:500}
 @media (max-width:560px){.unrow{grid-template-columns:minmax(0,1fr) auto}.unrow>div:nth-child(3){grid-column:1}.unrow>div:nth-child(4){grid-column:2;justify-self:end}.unrow.cs>div:nth-child(3){grid-column:1 / -1}}
 .vcard.wide{width:min(720px,calc(100% - 32px))}
 .vstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 18px}
@@ -795,9 +795,17 @@ function matchesFor(p,cat,exclude=[],n=3){
 }
 
 /* ---------- tasks ---------- */
+// the client's pick from their private quotes page
+const clientPickFor=(p,c)=>(typeof D!=="undefined"&&D.client_picks||[]).find(x=>x.project_id===p.id&&x.category===c)||null;
+function clientPickTag(p,b){const k=clientPickFor(p,b.category);if(!k||ONTEAM.includes(b.status))return"";const who=esc(cfn(p)||"Client");
+  if(k.status==="pick"&&k.bid_id===b.id)return ` <span class="pill set">${who}'s pick</span>${k.note?`<div class="small">"${esc(k.note)}"</div>`:""}`;return""}
 function agentTasks(agent){
   const ps=S.projects.filter(p=>isOnProject(p,agent));const T=[];
   for(const p of ps){
+    for(const k of (typeof D!=="undefined"&&D.client_picks||[]).filter(x=>x.project_id===p.id)){if(teamBid(p.id,k.category))continue;const b=k.bid_id?S.bids.find(x=>x.id===k.bid_id):null,who=cfn(p)||"Your client";
+      T.push({id:"cpick-"+p.id+"-"+k.category+"-"+k.updated_at,cls:k.status==="pick"?"k-bid":"k-warn",urgent:true,label:k.status==="pick"?"Client pick":"Client question",
+        title:k.status==="pick"&&b?`${who} picked ${bidName(b)} for ${k.category.toLowerCase()} at ${p.address}`:`${who} isn't sure yet about ${k.category.toLowerCase()} at ${p.address}`,
+        meta:k.note?`"${k.note}"`:k.status==="pick"?"Accept the quote when you're ready to book it.":"You may want to check in with them.",when:k.updated_at,act:{a:"open",id:p.id,label:"Open project"},auto:false})}
     for(const c of p.categories||[]){
       const intros=bidsFor(p.id,c).filter(b=>b.introducedAt);if(!intros.length)continue;
       const latest=intros.map(b=>b.introducedAt).sort().pop();const batch=intros.filter(b=>Date.parse(latest)-Date.parse(b.introducedAt)<6e4);
@@ -2370,7 +2378,7 @@ function projectDetail(p,mode){
     const shown=bids;
     if(shown.length){
       h+=`<div class="tablewrap"><table><thead><tr><th>Vendor</th><th>Bid</th><th>Timeline</th><th>Notes</th><th>PDF</th><th></th></tr></thead><tbody>${shown.map(b=>{const v=vendorById(b.vendorId);
-        return `<tr class="${ONTEAM.includes(b.status)?"sel":b.status==="passed"||b.status==="declined"?"passedrow":""}"><td><span class="strong">${vLink(b)}</span><div class="small">${v?ratingHtml(v.id):"Not on the roster"}</div>${promoTag(b.vendorId,b.category)}${typeof lostTag==="function"?lostTag(b):""}${!isOrbyt&&typeof msgBtn==="function"&&b.vendorId&&msgOn()?`<div>${projMsgBtn(p.id,b.vendorId)}</div>`:""}
+        return `<tr class="${ONTEAM.includes(b.status)?"sel":b.status==="passed"||b.status==="declined"?"passedrow":""}"><td><span class="strong">${vLink(b)}</span>${typeof clientPickTag==="function"?clientPickTag(p,b):""}<div class="small">${v?ratingHtml(v.id):"Not on the roster"}</div>${promoTag(b.vendorId,b.category)}${typeof lostTag==="function"?lostTag(b):""}${!isOrbyt&&typeof msgBtn==="function"&&b.vendorId&&msgOn()?`<div>${projMsgBtn(p.id,b.vendorId)}</div>`:""}
           ${b.introNote?`<div class="intronote">${b.introducedBy==="auto"?"":isOrbyt?"Your note: ":"From Ashleigh: "}“${esc(b.introNote)}”</div>`:""}
           ${b.availChecked&&b.status==="requested"?`<div class="small">${isOrbyt?"Availability checked":"Ashleigh confirmed they're available"}</div>`:""}</td>
         <td class="money">${b.status==="requested"?'<span class="small">Waiting</span>':money(b.amount)}</td>

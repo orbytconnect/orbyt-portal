@@ -950,7 +950,7 @@ function vendorTasks(vid){
       meta:b.changeNote||"",when:b.changesAt,act:{...open,label:"Update bid"},auto:b.status!=="changes",autoLabel:"Updated bid sent"});
     if(typeof priceAsked==="function"&&priceAsked(b))T.push({id:"price-"+b.id+"-"+b.changesAt,cls:"k-warn",urgent:true,label:"Update your price",title:`${p.agent} says the price for ${p.address} changed`,
       meta:`${b.category}${b.changeNote?" · "+b.changeNote:""} · update your quote within 1 business day`,when:b.changesAt,act:{a:"vopen",id:b.id,label:"Update quote"},auto:false});
-    if(b.status==="selected"&&b.done&&b.finalAmount==null)T.push({id:"final-"+b.id,cls:"k-warn",urgent:true,label:"Final amount",title:`Send your final invoice amount for ${p.address}`,
+    if(b.status==="selected"&&b.done&&b.finalAmount==null&&!awardBilled(b))T.push({id:"final-"+b.id,cls:"k-warn",urgent:true,label:"Final amount",title:`Send your final invoice amount for ${p.address}`,
       meta:`${b.category} for ${p.agent} · job marked done ${ago(b.doneAt)}`,when:b.doneAt||"",act:{a:"vopen",id:b.id,label:"Send amount"},auto:false});
     if(b.chosenAt&&["chosen","selected","declined"].includes(b.status))T.push({id:"chosen-"+b.id,cls:"k-bid",urgent:b.status==="chosen",label:"You're on the team",title:`Confirm the ${b.category.toLowerCase()} job at ${p.address}`,
       meta:`Chosen by ${p.agent} · ${money(b.amount)}`,when:b.chosenAt,act:{...open,label:"Confirm job"},auto:b.status!=="chosen",autoLabel:b.status==="declined"?"Declined":"Confirmed"});
@@ -1391,6 +1391,7 @@ function requestDetail(b){
           <div class="actions"><button class="btn" type="submit">Confirm job</button><button class="btn ghost" type="button" data-act="form" data-key="decline:${esc(b.id)}">Can't take it</button></div></form>`):""}</div>`;
   else if(b.status==="selected")bid+=sum+`<div class="callout good"><h3>${onNewTerms(b,b.chosenAt||b.confirmedAt)?"Quote accepted":"Booked"}</h3><p>${onNewTerms(b,b.chosenAt||b.confirmedAt)?`${esc(firstName(p.agent))} accepted your quote ${b.chosenAt?ago(b.chosenAt):""}. Set up your agreement and any deposit or payment with the client directly`:`You confirmed ${b.confirmedAt?ago(b.confirmedAt):""}`}${b.startDate?", starting "+fmtDate(b.startDate):""}. Reach out to ${esc(p.agent.split(" ")[0])} if you haven't yet.</p>${payLine}
     ${b.done&&b.finalAmount!=null?`<p class="small" style="margin:0">Job marked complete ${ago(b.doneAt)}. Final amount ${money(b.finalAmount)}, ${b.finalConfirmedAt?"confirmed by "+esc(firstName(p.agent)):b.finalDispute?esc(firstName(p.agent))+" asked about it. Ashleigh will follow up.":"waiting on "+esc(firstName(p.agent))+" to confirm"}.${reviewed(b)?" The agent left a review.":""}</p>`
+      :awardBilled(b)?(b.done?`<p class="small" style="margin:0">Job marked complete ${ago(b.doneAt)}.</p>`:S.canWrite?`<form class="form" data-form="vendordone" data-id="${esc(b.id)}" style="margin-top:4px"><div class="actions"><button class="btn sm" type="submit">Mark job complete</button><span class="small">Orbyt will ask ${esc(firstName(p.agent))} how it went.</span></div></form>`:"")
       :S.canWrite?`<form class="form" data-form="vendordone" data-id="${esc(b.id)}" style="margin-top:4px"><h3>${b.done?"Report your final invoice amount":"Mark the job complete"}</h3><div class="grid">
         <label class="field"><span>Final invoice amount ($)</span><input type="number" id="vd-a-${esc(b.id)}" name="amount" min="0" step="1" required value="${esc(b.amount??"")}"></label>
         <label class="field"><span>What changed from your bid? (optional)</span><input type="text" id="vd-n-${esc(b.id)}" name="note" placeholder="Added the garage door, +$150"></label></div>
@@ -2280,6 +2281,7 @@ function myTasksView(){
 }
 
 function nextSteps(b,p,isOrbyt){
+  if(onNewTerms(b,awardAt(b)))return acceptedSteps(b,p,isOrbyt);
   if(isOrbyt)return pickedStatus(b,p);
   const st=b.steps||{},vn=esc(bidName(b)),ok=b.status==="selected",dis=!ok||!S.canWrite?"disabled":"";
   const item=(k,label,checked)=>`<label class="step ${checked?"isdone":""}"><input type="checkbox" id="st-${esc(b.id)}-${k}" data-act="step" data-id="${esc(b.id)}" data-k="${k}" ${checked?"checked":""} ${dis}><span>${label}</span></label>`;
@@ -2290,6 +2292,26 @@ function nextSteps(b,p,isOrbyt){
       ${item("done","Work is finished",b.done)}</div>
     ${finalBlock(b,p,isOrbyt)}
     <p class="small" style="margin:10px 0 0">Adding a vendor to the team doesn't sign anything or pay them. Orbyt makes the introduction, and the client handles the agreement and payment directly with ${vn}.</p></div>`;
+}
+// jobs under the Dec 1 terms: accepting the quote books the job and starts the fee, so nothing for the agent to check off
+function acceptedSteps(b,p,isOrbyt){
+  const vn=esc(bidName(b)),ag=esc(firstName(p.agent)),inv=b.invoice||{},at=awardAt(b),acc=b.status==="selected"||!!at;
+  const when=x=>x?` <span class="small">${esc(fmtStamp(x))}</span>`:"";
+  const due=at?fmtDate(isoDay(new Date(new Date(at).getTime()+15*864e5))):"";
+  const row=(done,label,meta="")=>`<li class="${done?"isdone":"todo"}"><span class="tick" aria-hidden="true">${done?"✓":""}</span><span>${label}${meta}</span></li>`;
+  const quoted=b.prevAmount!=null&&b.priceChangedAt?b.prevAmount:b.amount;
+  const items=[
+    row(!!b.introducedAt,b.introducedBy==="auto"?"Matched automatically":"Introduced",when(b.introducedAt)),
+    row(!!b.submittedAt,`Quote sent${quoted!=null?": "+money(quoted):""}`,when(b.submittedAt)),
+    row(acc,acc?`${isOrbyt?ag:"You"} accepted the quote`:"Quote accepted",when(at)),
+    ...(b.priceChangedAt?[row(true,`Quote updated to ${money(b.amount)}${b.priceChangeNote?` <span class="small">"${esc(b.priceChangeNote)}"</span>`:""}`,when(b.priceChangedAt))]:[]),
+    ...(isOrbyt?[row(!!inv.status,"Orbyt fee invoiced",inv.at?when(inv.at):due?` <span class="small">(due ${esc(due)})</span>`:""),
+      row(inv.status==="paid","Orbyt fee paid",inv.status==="paid"?when(inv.paidAt):"")]:[]),
+    row(!!b.done,"Work finished",b.done?when(b.doneAt):` <span class="small">(optional)</span>`)];
+  const doneBox=!isOrbyt&&S.canWrite&&!b.done?`<label class="step"><input type="checkbox" id="st-${esc(b.id)}-done" data-act="step" data-id="${esc(b.id)}" data-k="done"> <span>Mark the work finished, and we'll ask how ${vn} did</span></label>`:"";
+  return `<div class="callout good" style="margin-top:12px"><div class="eyebrow">Where things stand with ${vn}</div>
+    <ol class="statuslist">${items.join("")}</ol>${doneBox}
+    <p class="small" style="margin:${doneBox?"10px":"0"} 0 0">${isOrbyt?`Accepting the quote books the job. ${ag} and ${vn} take it from here.`:`${vn} will reach out to schedule. Your client pays ${vn} directly, not Orbyt.`}</p></div>`;
 }
 function pickedStatus(b,p){
   const st=b.steps||{},vn=esc(bidName(b)),ag=esc(firstName(p.agent)),inv=b.invoice||{};
@@ -2954,6 +2976,7 @@ document.addEventListener("submit",e=>{
       S.openProject=ref.id;S.openForm=null},
       auto?"Project saved. The top matches were introduced automatically.":who==="agent"?"Project saved. Ashleigh will line up your team, and you'll get a task when she does.":"Project saved. Pick who to introduce for each service.")}
   else if(k==="vendordone"){const b=S.bids.find(x=>x.id===f.dataset.id);if(!b)return;
+    if(awardBilled(b)){guard(()=>col("bids").doc(b.id).update({done:true,doneAt:b.doneAt||now(),doneBy:b.doneBy||"vendor"}),"Thanks! We'll ask the agent how it went.");return}
     guard(()=>col("bids").doc(b.id).update({done:true,doneAt:b.doneAt||now(),doneBy:b.done?(b.doneBy||"agent"):"vendor",finalAmount:Number(fd.get("amount")),finalNote:(fd.get("note")||"").trim(),finalReportedBy:"vendor",finalReportedAt:now(),finalConfirmedAt:null,finalDispute:null}),
       "Thanks! The agent will confirm the amount and be asked for a quick review.")}
   else if(k==="dispute")guard(async()=>{await col("bids").doc(f.dataset.id).update({finalDispute:{note:(fd.get("note")||"").trim(),at:now()}});S.openForm=null},"Sent to Ashleigh. She'll sort it out with the vendor.");

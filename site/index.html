@@ -4431,7 +4431,7 @@ async function renderRefPage(token){
 }
 const refThanks=()=>`<p>Thank you for helping. It makes a real difference for a small business.</p>
   <div class="callout"><p style="margin:0"><span class="strong">A little about Orbyt:</span> agents request quotes from vetted local vendors for whatever a listing or a buyer's new home needs, all in one place. It's free for agents.</p>
-  <div class="actions"><a class="btn" href="${esc(portalHome()+"join/agent")}">Join Orbyt free</a></div></div><p class="small">Ashleigh at Orbyt</p>`;
+  <div class="actions"><a class="btn" href="${esc(portalHome()+"join")}">Join Orbyt free</a></div></div><p class="small">Ashleigh at Orbyt</p>`;
 document.addEventListener("submit",async e=>{const f=e.target.closest('form[data-form="refsubmit"]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
   const fd=new FormData(f),g=k=>String(fd.get(k)||"").trim(),er=f.querySelector(".rferr"),show=m=>{er.textContent=m;er.hidden=!m};
   if(!g("worked"))return show("Tell us a little about how you've worked with them.");if(!g("again"))return show("Choose whether you'd hire them again.");

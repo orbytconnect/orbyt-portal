@@ -113,6 +113,14 @@ function partnerView(v){
      <p class="small" style="margin:10px 0 0">Your first ${LISTING_FREE_DAYS} days are free with our launch offer, then your marketing listing is $${LISTING_FEE} a month. ${billingOn()?"Cancel anytime from Manage billing.":"Cancel anytime by emailing ashleigh@orbytconnect.com."} It also includes rotating spotlights in Orbyt's emails and posts to agents, and invitations to Orbyt networking and education events.</p>${live?billingBlock(v):""}`));
   if(live)bx.push(vbox("svcs","Your services","What agents see you offer in each line of work.",(v.serviceDetails||[]).length?`<span class="pill set">${v.serviceDetails.length} picked</span>`:'<span class="pill late">Pick yours</span>',svcEditCard(v,"partner")));
   bx.push(vbox("port","Your ad","This is your advertisement on your listing. Write it the way you'd pitch an agent over coffee.",(v.adHeadline||v.adBody)?'<span class="pill set">Written</span>':'<span class="pill late">Write it</span>',adCard(v)));
+  if(live&&typeof insState==="function"){const ins=v.insurance||{},ok=v.insVerifiedPath&&v.insVerifiedPath===ins.path,exp=ok?(v.insExpires||ins.expires):ins.expires;
+    bx.push(vbox("pins","Insurance","Optional. Upload your certificate of insurance and I'll remind you before it expires.",ins.path?`<span class="pill ${exp&&exp<todayStr()?"late":ok?"set":""}">${exp&&exp<todayStr()?"Expired":ok?"Confirmed":"Ashleigh is checking it"}</span>`:"",
+      `${ins.path?`<p class="small" style="margin:0 0 8px">${esc(ins.name||"Certificate")} · ${exp?(exp<todayStr()?"expired ":"good through ")+esc(fmtDate(exp)):""} · uploaded ${esc(fmtStamp(ins.uploadedAt))}</p>`:""}
+      <form class="form inner" data-form="insupload" novalidate><div class="grid">
+      <label class="field"><span>${ins.path?"Upload a renewed certificate":"Certificate (PDF or photo)"}</span><input type="file" id="ins-file" name="file" accept="application/pdf,image/*"></label>
+      <label class="field"><span>Policy expiration date</span><input type="date" id="ins-exp" name="expires"></label></div>
+      <p class="small warntext inserr" role="alert" style="margin:0" hidden></p>
+      <div class="actions"><button class="btn" type="submit">Upload certificate</button></div></form>`))}
   if(live){const sent=typeof rrFor==="function"?rrFor(v.id):[];
     bx.push(vbox("myrev","Reviews","What agents say about you.",myReviewsPill(v),
       myReviewsCard(v)+(typeof reviewInviteCard==="function"?`<details class="fold" data-fold="rr" style="margin-top:12px" ${S.rrMore?"open":""}><summary><span class="foldtitle">Invite agents to review you</span>${sent.length?`<span class="pill">${sent.length} invited</span>`:""}</summary><div class="foldbody">${reviewInviteCard(v)}</div></details>`:"")));

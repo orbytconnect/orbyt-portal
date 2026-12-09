@@ -40,7 +40,7 @@ function appVendors(){const A=byKey(D.vendor_admin,"vendor_id"),P=byKey(D.vendor
     return{id:v.id,userId:v.user_id,name:v.name,contactName:v.contact_name||"",email:v.email||"",phone:v.phone||"",web:v.website||"",
       services:v.services||[],category:(v.services||[])[0]||"",areas:normAreas(v.areas||[]),areaNote:v.area_note||"",years:v.years_in_business||"",
       team:v.team_size||"",leadTime:v.lead_time||"",worksWithAgents:v.works_with_agents||"",portfolioUrl:v.portfolio_url||"",
-      photoIds:(v.photo_paths||[]).map(x=>"vendor-photos:"+x),instagram:v.instagram||"",eoInsurance:!!v.eo_insurance,portfolioPdf:v.portfolio_pdf?"vendor-photos:"+v.portfolio_pdf:"",portfolioPdfPath:v.portfolio_pdf||"",overviewPdf:v.overview_pdf||"",promoServices:v.promo_services||[],serviceDetails:v.service_details||[],kind:v.kind||"vendor",license:v.license_number||"",licenseExpires:v.license_expires||"",promoOffer:v.promo_offer||"",promoDetails:v.promo_details||"",promoRequestedAt:v.promo_requested_at||"",featuredUntil:a.featured_until||"",listingPaidThrough:a.listing_paid_through||"",overviewPdfName:v.overview_pdf_name||"",adHeadline:v.ad_headline||"",adBody:v.ad_body||"",adImage:v.ad_image||"",portfolioPdfName:v.portfolio_pdf_name||"",available:v.available!==false,source:v.source||"",createdAt:v.created_at,
+      photoIds:(v.photo_paths||[]).map(x=>"vendor-photos:"+x),instagram:v.instagram||"",eoInsurance:!!v.eo_insurance,portfolioPdf:v.portfolio_pdf?"vendor-photos:"+v.portfolio_pdf:"",portfolioPdfPath:v.portfolio_pdf||"",overviewPdf:v.overview_pdf||"",promoServices:v.promo_services||[],serviceDetails:v.service_details||[],kind:v.kind||"vendor",license:v.license_number||"",licenseExpires:v.license_expires||"",licenseNoExpiry:!!v.license_no_expiry,promoOffer:v.promo_offer||"",promoDetails:v.promo_details||"",promoRequestedAt:v.promo_requested_at||"",featuredUntil:a.featured_until||"",listingPaidThrough:a.listing_paid_through||"",overviewPdfName:v.overview_pdf_name||"",adHeadline:v.ad_headline||"",adBody:v.ad_body||"",adImage:v.ad_image||"",portfolioPdfName:v.portfolio_pdf_name||"",available:v.available!==false,source:v.source||"",createdAt:v.created_at,
       approved:a.vendor_id?!!a.approved:(kind()==="orbyt"?false:true),featured:!!a.featured,licensed:!!a.licensed,insured:!!a.insured,repeatJobs:a.repeat_jobs||0,approvedAt:a.approved_at,
       pricing:p.pricing||{},references:p.references_text||"",heard:p.heard_about||"",signupNotes:p.signup_notes||"",promoInterest:p.promo_interest||"",coiIds:coi,coiId:coi[0]||"",coiUrl:p.coi_url||"",insurance:p.insurance||{},insPaths:p.insurance_paths||[],
       legalName:p.legal_name||"",dba:p.dba||"",businessType:p.business_type||"",signerTitle:p.signer_title||"",marketingOptOut:!!p.marketing_opt_out,
@@ -647,17 +647,17 @@ function termsUpdateDue(){if(typeof TERMS_UPDATE!=="object"||!S.uid||S.teamMembe
 // a license on file with no expiration date (or an agent with no DRE number yet): ask for it at the top of the dashboard
 function licNotice(){if(!S.uid||S.teamMember||!S.canWrite)return"";const k=kind();let num="",label="License number",who="";
   if(k==="agent"){const me=S.me||{};if(!me.id||me.license_expires)return"";num=me.license_number||"";label="DRE license number";who="agent"}
-  else if(k==="vendor"){const v=vendorById(myVendorId());if(!v||v.approved===false||!v.license||v.licenseExpires)return"";num=v.license;
+  else if(k==="vendor"){const v=vendorById(myVendorId());if(!v||v.approved===false||!v.license||v.licenseExpires||v.licenseNoExpiry)return"";num=v.license;
     label=typeof isPartner==="function"&&isPartner(v)?"License or certification number":"License number";who="vendor"}
   else return"";
   return `<div class="banner tnotice" role="note"><form class="form inner" data-form="licdate" data-who="${who}" novalidate style="margin:0">
     <span><b>Add your license expiration date.</b> ${num?"Your license number is on file, but not when it expires.":"Add your DRE license number and when it expires."} I'll send you a reminder 30 days before it's due.</span>
-    ${licFields("ln",num,"",label,who==="agent"?"01234567":"")}
+    ${licFields("ln",num,"",label,who==="agent"?"01234567":"",false,who==="agent"?undefined:false)}
     <p class="small warntext lnerr" role="alert" style="margin:0" hidden></p><div class="actions"><button class="btn sm" type="submit">Save</button></div></form></div>`}
 document.addEventListener("submit",e=>{const f=e.target.closest('form[data-form="licdate"]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
   const fd=new FormData(f),g=k=>String(fd.get(k)||"").trim(),er=f.querySelector(".lnerr"),show=m=>{er.textContent=m;er.hidden=!m};
-  if(g("license").length<3)return show("Add your license number.");if(!okDay(g("licexp")))return show("Add the date your license expires.");
-  const up={license_number:g("license"),license_expires:g("licexp")};
+  if(g("license").length<3)return show("Add your license number.");if(!licDateOk(fd))return show("Add the date your license expires.");
+  const up={license_number:g("license"),...(f.dataset.who==="agent"?{license_expires:g("licexp")}:licDates(fd))};
   guard(async()=>{if(f.dataset.who==="agent"){fail((await sb.from("profiles").update(up).eq("id",S.uid)).error,"license");const{data}=await sb.from("profiles").select("*").eq("id",S.uid).maybeSingle();if(data)S.me=data}
     else fail((await sb.from("vendors").update(up).eq("id",myVendorId())).error,"license");
     await S.db.reload()},"Saved. Thanks!")},true);
@@ -925,8 +925,9 @@ document.addEventListener("input",e=>{if(e.target.id==="su-othersvc")signupInsNo
 function insuranceAdminLine(v){
   if(!v.userId||v.approved===false&&!(v.insurance||{}).path)return v.userId?`<p class="small" style="margin:6px 0 0"><span class="strong">Insurance group:</span> ${INS_LABEL[insGroup(vsv(v))]}${insGroup(vsv(v))!=="low"?" (Orbyt named as additional insured)":""}</p>`:"";
   const st=insState(v),[pl0,pc]=INS_PILL[st.state],pl=st.state==="checking"?"Ready to check":st.state==="fix"?"Fix requested":pl0,url=st.cur.path?signedUrl("vendor-files:"+st.cur.path):"";
-  const rule=st.g==="high"?"Orbyt named as additional insured, before introductions":st.g==="mid"?`Orbyt named as additional insured, by ${fmtDate(st.due)||"30 days after approval"}`:"Certificate only";
-  let h=`<div class="inscheck"><p class="small" style="margin:6px 0 0"><span class="strong">Insurance:</span> <span class="pill ${pc}">${pl}</span> ${INS_LABEL[st.g]}${st.trades.length?" ("+esc(andList(st.trades))+")":""} · ${esc(rule)}
+  const cp=typeof isPartner==="function"&&isPartner(v);
+  const rule=cp?"Optional for closing partners":st.g==="high"?"Orbyt named as additional insured, before introductions":st.g==="mid"?`Orbyt named as additional insured, by ${fmtDate(st.due)||"30 days after approval"}`:"Certificate only";
+  let h=`<div class="inscheck"><p class="small" style="margin:6px 0 0"><span class="strong">Insurance:</span> ${cp&&st.state==="needed"?`<span class="pill">None on file</span>`:`<span class="pill ${pc}">${pl}</span>`} ${cp?"":INS_LABEL[st.g]}${st.trades.length?" ("+esc(andList(st.trades))+")":""} · ${esc(rule)}
     ${st.exp?` · good through ${esc(fmtDate(st.exp))}`:""}${!st.introsOk?' · <span class="warntext">Introductions paused</span>':""}</p>`;
   if(st.cur.path)h+=`<p class="small" style="margin:4px 0 0">${url?`<a href="${esc(url)}" target="_blank" rel="noopener">Open certificate</a>`:"Opening certificate..."} · uploaded ${esc(fmtStamp(st.cur.uploadedAt))}</p>`;
   if(st.has&&!st.verified)h+=`<form class="insverify" data-form="insverify" data-id="${esc(v.id)}">
@@ -935,7 +936,18 @@ function insuranceAdminLine(v){
       <button class="btn sm" type="submit" name="do" value="ok">Verified</button><button class="linkbtn" type="button" data-act="insfix" data-id="${esc(v.id)}">Something's not right</button></div>
       ${S.insFix===v.id?`<label class="field"><span>What needs fixing? ${esc(v.name)} gets this in an email.</span><input type="text" name="note" id="iv-note-${esc(v.id)}" placeholder="Orbyt LLC isn't listed as an additional insured"></label>
         <div class="actions"><button class="btn ghost sm" type="submit" name="do" value="fix">Send to ${esc(firstName(v.contactName||v.name))}</button></div>`:""}</form>`;
+  // a certificate they emailed instead of uploading
+  h+=`<details class="insmore"><summary class="small">Upload a certificate they sent you</summary><form class="form inner" data-form="insadminupload" data-id="${esc(v.id)}" novalidate><div class="grid">
+      <label class="field"><span>Certificate (PDF or photo)</span><input type="file" id="ia-file-${esc(v.id)}" name="file" accept="application/pdf,image/*"></label>
+      <label class="field"><span>Policy expiration date</span><input type="date" id="ia-exp-${esc(v.id)}" name="expires"></label></div>
+      <div class="actions"><button class="btn sm" type="submit">Upload</button><span class="small">Then check it and mark it verified above.</span></div></form></details>`;
   return h+"</div>"}
+document.addEventListener("submit",e=>{const f=e.target.closest('form[data-form="insadminupload"]');if(!f||kind()!=="orbyt")return;e.preventDefault();e.stopImmediatePropagation();
+  const v=vendorById(f.dataset.id);if(!v)return;const fd=new FormData(f),file=fd.get("file"),exp=String(fd.get("expires")||"");
+  if(!(file&&file.size))return toast("Choose the certificate file.");if(file.size>15e6)return toast("That file is over 15 MB.");if(!okDay(exp))return toast("Add the policy expiration date from the certificate.");
+  guard(async()=>{const path=await putFile("vendor-files",v.id,file);
+    fail((await sb.from("vendor_private").update({insurance:{path,name:file.name,expires:exp,uploadedAt:new Date().toISOString(),uploadedBy:"orbyt"},insurance_paths:[...new Set([...(v.insPaths||[]),path])]}).eq("vendor_id",v.id)).error,"insurance");
+    await S.db.reload()},`Uploaded to ${v.name}'s account. Check it and mark it verified.`)},true);
 document.addEventListener("click",e=>{const t=e.target.closest('[data-act="insfix"]');if(!t||kind()!=="orbyt")return;S.insFix=S.insFix===t.dataset.id?null:t.dataset.id;render()});
 document.addEventListener("submit",e=>{const f=e.target.closest('form[data-form="insverify"]');if(!f||kind()!=="orbyt")return;e.preventDefault();e.stopImmediatePropagation();
   const v=vendorById(f.dataset.id);if(!v)return;const fd=new FormData(f),act=(e.submitter&&e.submitter.value)||"ok",cur=v.insurance||{};
@@ -992,13 +1004,13 @@ function personForm(kindOf,id,d,role,admin){
       ${f("name",role==="vendor"?"Your name":"Name","text",d.name)}${f("phone","Mobile phone","tel",d.phone)}
       ${role==="agent"?f("brokerage","Brokerage","text",d.brokerage):""}${role==="vendor"&&!admin?f("web","Website","text",d.web):""}
       ${admin?f("email","Login email","email",d.email):""}</div>
-    ${role==="agent"||!admin?licFields("pf-"+kindOf,d.license,d.licexp,role==="agent"?"DRE license number":"License number",role==="agent"?"01234567":"",role==="vendor"&&!d.partner):""}
+    ${role==="agent"||!admin?licFields("pf-"+kindOf,d.license,d.licexp,role==="agent"?"DRE license number":"License number",role==="agent"?"01234567":"",role==="vendor"&&!d.partner,role==="agent"?undefined:!!d.noexp):""}
     ${admin?`<p class="small" style="margin:0">Changing the login email switches their sign-in right away, with no confirmation email, so double-check the spelling. Their projects follow the new email.</p>`:""}
     <p class="small warntext pferr" role="alert" style="margin:0" hidden></p>
     <div class="actions"><button class="btn sm" type="submit">Save</button><button class="btn ghost sm" type="button" data-act="${admin?"agedit":"mydetailsclose"}" data-id="">Cancel</button></div></form>`}
 function myDetailsView(){
   const r=myRole(),me=S.me||{},v=r==="vendor"?vendorById(myVendorId()):null;
-  const d=r==="vendor"?{company:v&&v.name,name:me.full_name||(v&&v.contactName),phone:me.phone||(v&&v.phone),web:v&&v.web,license:v&&v.license,licexp:v&&v.licenseExpires,partner:typeof isPartner==="function"&&isPartner(v)}:{name:me.full_name,phone:me.phone,brokerage:me.brokerage,license:me.license_number,licexp:me.license_expires};
+  const d=r==="vendor"?{company:v&&v.name,name:me.full_name||(v&&v.contactName),phone:me.phone||(v&&v.phone),web:v&&v.web,license:v&&v.license,licexp:v&&v.licenseExpires,noexp:v&&v.licenseNoExpiry,partner:typeof isPartner==="function"&&isPartner(v)}:{name:me.full_name,phone:me.phone,brokerage:me.brokerage,license:me.license_number,licexp:me.license_expires};
   return `<div class="scrim" data-act="mydetailsclose"></div><div class="vcard" role="dialog" aria-modal="true" aria-labelledby="md-title">
     <div class="vchead"><div><div class="eyebrow">Your account</div><h2 id="md-title" style="font-weight:500;margin-top:4px">My details</h2></div><button class="xbtn" data-act="mydetailsclose" aria-label="Close">×</button></div>
     ${personForm("mydetails","",d,r,false)}
@@ -1041,11 +1053,12 @@ document.addEventListener("change",e=>{const sel=e.target.closest&&e.target.clos
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.myDetails){S.myDetails=false;render()}});
 document.addEventListener("submit",e=>{const f=e.target.closest('form[data-form="mydetails"],form[data-form="myemail"],form[data-form="agentedit"],form[data-form="chagent"]');if(!f)return;
   e.preventDefault();e.stopImmediatePropagation();const fd=new FormData(f),g=k=>String(fd.get(k)||"").trim(),k=f.dataset.form;
-  const licBad=fd.has("license")&&!!g("license")&&!okDay(g("licexp"));
+  const licBad=fd.has("license")&&!!g("license")&&!licDateOk(fd);
   if((k==="mydetails"||k==="agentedit")&&licBad)return pfErr(f,"Add the license expiration date.");
-  const lic=fd.has("license")?{license_number:g("license")||null,license_expires:g("license")&&okDay(g("licexp"))?g("licexp"):null}:{};
+  const lic=fd.has("license")?{license_number:g("license")||null,...(g("license")?licDates(fd):{license_expires:null})}:{};
+  if(k==="agentedit")delete lic.license_no_expiry;
   if(k==="mydetails"){if(!g("name"))return pfErr(f,"Add your name.");const r=myRole();
-    guard(async()=>{fail((await sb.from("profiles").update(r==="agent"?{full_name:g("name"),phone:g("phone")||null,brokerage:g("brokerage")||null,...lic}:{full_name:g("name"),phone:g("phone")||null}).eq("id",S.uid)).error,"details");
+    guard(async()=>{const{license_no_expiry:_n,...licA}=lic;fail((await sb.from("profiles").update(r==="agent"?{full_name:g("name"),phone:g("phone")||null,brokerage:g("brokerage")||null,...licA}:{full_name:g("name"),phone:g("phone")||null}).eq("id",S.uid)).error,"details");
       if(r==="vendor"){const vid=myVendorId();fail((await sb.from("vendors").update({name:g("company")||undefined,website:g("web")||null,...lic}).eq("id",vid)).error,"details")}
       const{data}=await sb.from("profiles").select("*").eq("id",S.uid).maybeSingle();if(data){S.me=data;if(r==="agent")S.role=S.session="agent:"+(data.full_name||data.email)}
       S.myDetails=false;await S.db.reload()},"Saved.");return}
@@ -1460,7 +1473,7 @@ async function loadSetupV(uid){try{
   const{data:v}=await sb.from("vendors").select("*").eq("user_id",uid).maybeSingle();
   if(!v){S.setupV=null;return}
   const{data:pv}=await sb.from("vendor_private").select("references_text").eq("vendor_id",v.id).maybeSingle();
-  S.setupV={id:v.id,name:v.name,kind:v.kind,license:v.license_number||"",licenseExpires:v.license_expires||"",eoInsurance:!!v.eo_insurance,years:v.years_in_business||"",team:v.team_size||"",leadTime:v.lead_time||"",web:v.website||"",instagram:v.instagram||"",portfolioUrl:v.portfolio_url||"",references:(pv&&pv.references_text)||""}
+  S.setupV={id:v.id,name:v.name,kind:v.kind,license:v.license_number||"",licenseExpires:v.license_expires||"",licenseNoExpiry:!!v.license_no_expiry,eoInsurance:!!v.eo_insurance,years:v.years_in_business||"",team:v.team_size||"",leadTime:v.lead_time||"",web:v.website||"",instagram:v.instagram||"",portfolioUrl:v.portfolio_url||"",references:(pv&&pv.references_text)||""}
 }catch(_){S.setupV=null}}
 function finishSetupView(){const v=S.setupV,miss=setupMissing(v);if(v.kind==="closing")return finishPartnerView(v,miss);
   const sel=(id,label,list,val)=>`<label class="field"><span>${label}</span><select id="fs-${id}" name="${id}"><option value="">Choose one</option>${list.map(x=>`<option ${x===val?"selected":""}>${esc(x)}</option>`).join("")}</select></label>`;
@@ -1481,7 +1494,7 @@ document.addEventListener("submit",async e=>{const f=e.target.closest('form[data
   const show=(m,sel)=>{err.textContent=m;err.hidden=!m;const el=sel&&f.querySelector(sel);if(el){el.scrollIntoView({block:"center"});try{el.focus({preventScroll:true})}catch(_){}}};
   const hit=[[!g("years"),"Choose your years in business.","#fs-years"],[!g("team"),"Choose your team size.","#fs-team"],[!g("lead"),"Choose your typical lead time.","#fs-lead"],
     [refCount(g("references"))<2,"Add at least 2 agent references, each with a name and email.","#fs-ref-n0"],
-    [fd.has("license")&&!!g("license")&&!okDay(g("licexp")),"Add your license expiration date.","#fs-licexp"]].find(c=>c[0]);
+    [fd.has("license")&&!!g("license")&&!licDateOk(fd),"Add your license expiration date, or check that it doesn't expire.","#fs-licexp"]].find(c=>c[0]);
   if(hit)return show(hit[1],hit[2]);
   btn.disabled=true;show("");
   try{const inDash=!!(S.session&&S.db),v=inDash?vendorById(myVendorId()):S.setupV;
@@ -1490,7 +1503,7 @@ document.addEventListener("submit",async e=>{const f=e.target.closest('form[data
     if(fd.has("license"))up.license_number=g("license")||null;
     let r=await sb.from("vendors").update(up).eq("id",v.id);
     if(r.error)throw r.error;
-    if(fd.has("licexp")){const e=await sb.from("vendors").update({license_expires:g("license")&&okDay(g("licexp"))?g("licexp"):null}).eq("id",v.id);if(e.error)console.warn("licexp",e.error)}
+    if(fd.has("license")){const e=await sb.from("vendors").update(g("license")?licDates(fd):{license_expires:null,license_no_expiry:false}).eq("id",v.id);if(e.error)console.warn("licexp",e.error)}
     r=await sb.from("vendor_private").update({references_text:g("references")}).eq("vendor_id",v.id);if(r.error)throw r.error;
     if(inDash){await S.db.reload();render();toast("Saved. Thanks!");return}
     await loadSetupV(S.uid);render();window.scrollTo(0,0)
@@ -1516,7 +1529,7 @@ function finishPartnerView(v,miss){
   return `<section class="auth one"><div class="authcard"><div class="eyebrow">Step 2 of 2</div><h1>Finish your listing${S.pendingName?", "+esc(S.pendingName):""}</h1>
     <p class="small" style="margin:0">Your account is created. Add these details so I can check your license and get ${esc(v.name||"your business")} listed in the closing partner directory. Still needed: ${esc(miss.join(", "))}.</p>
     <form class="authform" data-form="finishpartner" novalidate>
-      ${licFields("fp",v.license,v.licenseExpires,"License or certification number","NMLS, DRE, DFPI, Dept. of Insurance, Pest Control Board, BREA, notary commission or inspector certification")}
+      ${licFields("fp",v.license,v.licenseExpires,"License or certification number","NMLS, DRE, DFPI, Dept. of Insurance, Pest Control Board, BREA, notary commission or inspector certification",false,!!v.licenseNoExpiry)}
       <div class="grid"><label class="field"><span>Years in business</span><select id="fp-years" name="years"><option value="">Choose one</option>${YEARS.map(x=>`<option ${x===v.years?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
         <label class="field"><span>Website (optional)</span><input type="text" id="fp-web" name="web" value="${esc(v.web)}" placeholder="yourbusiness.com"></label></div>
       <label class="checkrow top"><input type="checkbox" id="fp-eo" name="eo" ${v.eoInsurance?"checked":""}> <span>We carry errors and omissions (E&amp;O) insurance <span class="small">(optional, shown on your listing as reported by you)</span></span></label>
@@ -1527,14 +1540,14 @@ function finishPartnerView(v,miss){
 document.addEventListener("submit",async e=>{const f=e.target.closest('form[data-form="finishpartner"]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
   const fd=new FormData(f),g=k=>String(fd.get(k)||"").trim(),err=f.querySelector(".autherr"),btn=f.querySelector('button[type="submit"]');
   const show=(m,sel)=>{err.textContent=m;err.hidden=!m;const el=sel&&f.querySelector(sel);if(el){el.scrollIntoView({block:"center"});try{el.focus({preventScroll:true})}catch(_){}}};
-  const hit=[[g("license").length<3,"Add your license, commission or certification number.","#fp-license"],[!okDay(g("licexp")),"Add your license expiration date.","#fp-licexp"],[!g("years"),"Choose your years in business.","#fp-years"]].find(c=>c[0]);
+  const hit=[[g("license").length<3,"Add your license, commission or certification number.","#fp-license"],[!licDateOk(fd),"Add your license expiration date, or check that it doesn't expire.","#fp-licexp"],[!g("years"),"Choose your years in business.","#fp-years"]].find(c=>c[0]);
   if(hit)return show(hit[1],hit[2]);
   btn.disabled=true;show("");
   try{const inDash=!!(S.session&&S.db),v=inDash?vendorById(myVendorId()):S.setupV;
     let r=await sb.from("vendors").update({license_number:g("license"),years_in_business:g("years"),website:g("web")||null}).eq("id",v.id);if(r.error)throw r.error;
     // E&O is optional and self-reported; saved on its own so a missing column (SQL update 41 not run) never blocks the rest
     {const e=await sb.from("vendors").update({eo_insurance:!!fd.get("eo")}).eq("id",v.id);if(e.error)console.warn("eo",e.error)}
-    {const e=await sb.from("vendors").update({license_expires:g("licexp")}).eq("id",v.id);if(e.error)console.warn("licexp",e.error)}
+    {const e=await sb.from("vendors").update(licDates(fd)).eq("id",v.id);if(e.error)console.warn("licexp",e.error)}
     if(g("references")){r=await sb.from("vendor_private").update({references_text:g("references")}).eq("vendor_id",v.id);if(r.error)throw r.error}
     if(inDash){await S.db.reload();render();toast("Saved. Thanks!");return}
     await loadSetupV(S.uid);render();window.scrollTo(0,0)
@@ -1560,7 +1573,7 @@ function approvalSec(v){if(!v||v.approved!==false||kind()!=="vendor")return"";
   if(cp){const done=!miss.includes("license number")&&!miss.includes("years in business");
     rows.push(fold("apdet","License and business details",pill(done,done?"Added":"Needed"),"Your license number, expiration date and years in business",
       `<form class="form inner" data-form="finishpartner" novalidate>
-        ${licFields("fp",v.license,v.licenseExpires,"License or certification number","NMLS, DRE, DFPI, Dept. of Insurance, Pest Control Board, BREA, notary commission or inspector certification")}
+        ${licFields("fp",v.license,v.licenseExpires,"License or certification number","NMLS, DRE, DFPI, Dept. of Insurance, Pest Control Board, BREA, notary commission or inspector certification",false,!!v.licenseNoExpiry)}
         <div class="grid"><label class="field"><span>Years in business</span><select id="fp-years" name="years"><option value="">Choose one</option>${YEARS.map(x=>`<option ${x===v.years?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
           <label class="field"><span>Website (optional)</span><input type="text" id="fp-web" name="web" value="${esc(v.web)}" placeholder="yourbusiness.com"></label></div>
         <label class="checkrow top"><input type="checkbox" id="fp-eo" name="eo" ${v.eoInsurance?"checked":""}> <span>We carry errors and omissions (E&amp;O) insurance <span class="small">(optional, shown on your listing as reported by you)</span></span></label>
@@ -1574,7 +1587,7 @@ function approvalSec(v){if(!v||v.approved!==false||kind()!=="vendor")return"";
         <div class="grid">${sel("years","Years in business",YEARS,v.years)}${sel("team","Team size",TEAM,v.team)}${sel("lead","Typical lead time",LEAD,v.leadTime)}</div>
         ${refFields("fs",v.references,"Agent references (2 to 3)","I'll email each one a short, private reference request.")}
         <p class="small" style="margin:0">Agents you've done work for. I'll reach out to them before your first introduction.</p>
-        ${licFields("fs",v.license,v.licenseExpires,"License number","CSLB, Pest Control Board or other license",true)}
+        ${licFields("fs",v.license,v.licenseExpires,"License number","CSLB, Pest Control Board or other license",true,!!v.licenseNoExpiry)}
         <p class="autherr small warntext" role="alert" hidden></p><div class="actions"><button class="btn sm" type="submit">Save</button></div></form>`,!(det&&refs)));
     const st=insState(v),has=!!(v.insurance||{}).path;
     const need=st.g==="high";
@@ -1676,8 +1689,14 @@ const signAsBox=(pre,name,kind)=>`<div class="field signas"><span>Who is agreein
   <label><input type="radio" id="${pre}-as-me" name="signas" value="self"> <span>Just me. I work under a larger company, for example ${kind==="vendor"?"as a designer or contractor with a larger firm":"as a loan officer or an insurance agent with a larger agency"}, and I'm joining as an individual.</span></label></div></div>`;
 const SIGNAS_ERR="Choose whether you're agreeing for your company or just for yourself.";
 // license number and expiration date, used on sign-up, Get approved and My details
-const licFields=(pre,num,exp,label,ph,opt)=>`<div class="grid"><label class="field"><span>${label}${opt?" (if your trade is licensed)":""}</span><input type="text" id="${pre}-license" name="license" value="${esc(num||"")}" placeholder="${esc(ph||"")}"></label>
-  <label class="field"><span>License expires</span><input type="date" id="${pre}-licexp" name="licexp" value="${esc(exp||"")}"><small class="small">I'll remind you 30 days before.</small></label></div>`;
+// noexp: pass true or false to offer "doesn't expire" (vendors and closing partners, like an inspector's InterNACHI membership); leave it out for agents
+const licFields=(pre,num,exp,label,ph,opt,noexp)=>`<div class="grid"><label class="field"><span>${label}${opt?" (if your trade is licensed)":""}</span><input type="text" id="${pre}-license" name="license" value="${esc(num||"")}" placeholder="${esc(ph||"")}"></label>
+  <label class="field"><span>License expires</span><input type="date" id="${pre}-licexp" name="licexp" value="${esc(noexp?"":exp||"")}" ${noexp?"disabled":""}><small class="small">I'll remind you 30 days before.</small></label></div>
+  ${noexp===undefined?"":`<label class="checkrow"><input type="checkbox" id="${pre}-licnoexp" name="licnoexp" ${noexp?"checked":""}> <span>My license or certification doesn't expire</span></label>`}`;
+// a date, or "doesn't expire" checked
+const licDateOk=fd=>!!fd.get("licnoexp")||okDay(String(fd.get("licexp")||""));
+const licDates=fd=>({license_expires:fd.get("licnoexp")?null:okDay(String(fd.get("licexp")||""))?String(fd.get("licexp")):null,license_no_expiry:!!fd.get("licnoexp")});
+document.addEventListener("change",e=>{if(e.target.name!=="licnoexp")return;const d=e.target.closest("form")&&e.target.closest("form").querySelector('input[name="licexp"]');if(d){d.disabled=e.target.checked;if(e.target.checked)d.value=""}});
 const okDay=x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x||""));
 const suAgree=kind=>`${signAsBox("su","",kind)}<label class="checkrow top"><input type="checkbox" id="su-terms" name="terms"> <span>I've read and agree to the ${termsLink(kind)}${kind==="vendor"?", including the fee structure":""}.</span></label>
   <label class="field"><span>How did you hear about Orbyt? (optional)</span><input type="text" id="su-heard" name="heard"></label>

@@ -4832,8 +4832,9 @@ function setupMissLine(v){const m=setupMissing(v,true);return m.length?`<span cl
 function setupStat(v){return(S.setupStatus||{})[v.id]||null}
 function setupPanel(v){const m=setupMissing(v,true);if(!m.length)return`<div class="setuppanel ready"><div class="small"><span class="strong">Ready for review.</span> Everything's in: references, business details and services${(v.insurance||{}).path?", and insurance":""}. Check them, then approve.${!(v.insurance||{}).path&&insGroup(vsv(v))!=="high"?` Insurance isn't needed yet: ${insGroup(vsv(v))==="mid"?"they name Orbyt as additional insured":"they upload their certificate"} within 30 days of approval.`:""}</div></div>`;const st=setupStat(v);
   const bits=[st&&st.email_confirmed===false?"Hasn't confirmed their email yet":"",st&&st.reminders?`${st.reminders} ${st.reminders===1?"reminder":"reminders"} sent, last ${ago(st.reminded_at)}`:"Reminders go out after 1, 4 and 7 days, then weekly until they finish"].filter(Boolean);
+  const sl=emailSeen(vEmail(v),["vendor_setup_reminder"]);
   return `<div class="setuppanel"><div class="small"><span class="strong">Still setting up.</span> Waiting on ${esc(m.join(", "))}. You can approve once it's all in.</div>
-    <div class="small">${esc(bits.join(" · "))}</div>
+    <div class="small">${esc(bits.join(" · "))}</div>${sl&&sl.length?`<div>Reminder emails: ${seenLine(sl)}</div>`:""}
     <div class="actions" style="margin-top:6px"><button class="btn ghost sm" type="button" data-act="setupremind" data-id="${esc(v.id)}">Send a reminder now</button></div></div>`}
 async function loadSetupStatus(){if(kind()!=="orbyt")return;try{const{data,error}=await sb.rpc("vendor_setup_status");if(error)return;
   const o={};(data||[]).forEach(r=>o[r.vendor_id]=r);S.setupStatus=o;schedule()}catch(_){}}
@@ -5205,7 +5206,7 @@ function refsBlock(v){
   const again={yes:"Would hire again",probably:"Probably would hire again",no:"Would not hire again"};
   const line=r=>`<li><div><span class="strong">${esc(r.name||r.email)}</span> <span class="small">${esc(r.email)}</span>
     ${r.answered_at?`<div class="small"><span class="pill ${r.again==="no"?"late":"set"}">${esc(again[r.again]||"")}</span> "${esc(r.worked||"")}"${r.notes?` · Also: "${esc(r.notes)}"`:""}</div>`:""}</div>
-    <span class="small">${r.answered_at?"Answered "+esc(fmtStamp(r.answered_at)):r.reminded_at?"Reminded "+esc(fmtStamp(r.reminded_at)):r.sent_at?"Asked "+esc(fmtStamp(r.sent_at)):"Not emailed yet"}</span></li>`;
+    <span class="small">${r.answered_at?"Answered "+esc(fmtStamp(r.answered_at)):r.reminded_at?"Reminded "+esc(fmtStamp(r.reminded_at)):r.sent_at?"Asked "+esc(fmtStamp(r.sent_at)):"Not emailed yet"}${!r.answered_at&&r.sent_at?"<br>"+seenLine(emailSeen(r.email,["vendor_reference"])):""}</span></li>`;
   const unsent=rows.some(r=>!r.sent_at&&!r.answered_at)||(!rows.length&&/@/.test(txt))||refRows(txt).some(x=>x.email&&!rows.some(r=>r.email.toLowerCase()===x.email.toLowerCase()));
   const fw=x=>String(x||"").trim().split(/\s+/)[0].toLowerCase(),noEmail=refRows(txt).filter(x=>x.name&&!x.email&&!rows.some(r=>fw(r.name)===fw(x.name)));
   return `<div class="small" style="margin-top:6px"><span class="strong">Agent references</span>${rows.length?` · ${rows.filter(r=>r.answered_at).length} of ${rows.length} answered`:""}</div>
@@ -5236,6 +5237,15 @@ document.addEventListener("toggle",e=>{if(e.target.dataset&&e.target.dataset.fol
 function refStatusBox(){if(S.myRefs===undefined&&sb){S.myRefs=[];sb.rpc("my_reference_status").then(({data})=>{if(Array.isArray(data)&&data.length){S.myRefs=data;render()}}).catch(()=>{})}const L=S.myRefs||[];if(!L.length)return"";
   return `<div class="callout" style="margin-top:8px"><div class="small strong">Your reference requests</div><ul class="teamlist">${L.map(r=>`<li><span>${esc(r.name||r.email)}</span><span class="small">${r.answered?"✓ Answered":r.sent_at?"Asked "+esc(ago(r.sent_at))+(r.reminded_at?", reminded":""):"Sends once you confirm your email"}</span></li>`).join("")}</ul>
     ${L.some(r=>!r.answered)?`<p class="small" style="margin:0">A quick text asking them to look for my email usually does it. It comes from Ashleigh at Orbyt.</p>`:""}</div>`}
+
+// admin: did they get it, open it, click it? From the email log (Resend reports delivered, opened and clicked)
+function emailSeen(to,kinds){if(kind()!=="orbyt")return null;if(!S.emailLog){if(!S.emailLogLoading){S.emailLogLoading=true;loadEmailLog(500)}return null}
+  const t=String(to||"").toLowerCase();return S.emailLog.filter(e=>String(e.to_email||"").toLowerCase()===t&&kinds.some(k=>String(e.kind||"").split(":")[0]===k))}
+function seenLine(list){if(!list)return"";if(!list.length)return`<span class="small">No email found in the log</span>`;
+  const e=list[0],d=iso=>new Date(iso).toLocaleString("en-US",{month:"short",day:"numeric",timeZone:"America/Los_Angeles"});
+  const st=/bounced|fail|not sent|spam/.test(e.status||"")?`<span class="warntext">${esc(e.status==="bounced"?"Bounced":e.status==="spam report"?"Marked as spam":"Didn't send")}</span>`
+    :e.clicked_at?`<span class="strong">Clicked ${esc(d(e.clicked_at))}</span>`:e.opened_at?`Opened ${esc(d(e.opened_at))}`:e.delivered_at?`Delivered, not opened yet`:`Sent`;
+  return `<span class="small">${list.length>1?list.length+" emails · ":""}Latest ${esc(d(e.sent_at))}: ${st}</span>`}
 
 
 /* ---------- home team cards: a printable card agents give buyer clients, and the request page behind its QR code ---------- */

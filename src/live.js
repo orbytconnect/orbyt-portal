@@ -1150,9 +1150,9 @@ const reviewCard=(eyebrow,title,body)=>`<section class="auth one"><div class="au
 // a private reference for a vendor's application (no login)
 async function renderRefPage(token){
   $("#who").innerHTML="";
-  const{data,error}=await sb.rpc("vendor_reference_get",{p_token:token});
+  const{data,error}=await sb.rpc("vendor_reference_get",{p_token:token});S.refData=data||{};
   if(error||!data){$("#app").innerHTML=reviewCard("Reference","This reference link isn't active",`<p>If you were asked for a reference, reply to the email and I'll send a new link.</p><p class="small">Ashleigh at Orbyt</p>`);return}
-  if(data.done){$("#app").innerHTML=reviewCard("Reference","Thanks, your reference is in",refThanks());return}
+  if(data.done){$("#app").innerHTML=reviewCard("Reference","Thanks, your reference is in",refThanks(token,data));return}
   const pre=new URLSearchParams(location.search).get("again");
   const vn=esc(data.vendor),who=data.contact&&String(data.contact).trim().toLowerCase()!==String(data.vendor).trim().toLowerCase()?esc(data.contact)+" at "+vn:vn;
   $("#app").innerHTML=reviewCard("Reference",`A quick reference for ${vn}`,`
@@ -1166,7 +1166,8 @@ async function renderRefPage(token){
       <p class="small warntext rferr" role="alert" style="margin:0" hidden></p>
       <button class="btn" type="submit">Send my reference</button></form>`);
 }
-const refThanks=()=>`<p>Thank you for helping. It makes a real difference for a small business.</p>
+const refThanks=(token,data)=>`<p>Thank you for helping. It makes a real difference for a small business.</p>
+  ${token&&data&&!data.reviewed?refReviewForm(token,data):""}
   <div class="callout"><p style="margin:0"><span class="strong">A little about Orbyt:</span> agents request quotes from vetted local vendors for whatever a listing or a buyer's new home needs, all in one place. It's free for agents.</p>
   <div class="actions"><a class="btn" href="${esc(portalHome()+"join")}">Join Orbyt free</a></div></div><p class="small">Ashleigh at Orbyt</p>`;
 document.addEventListener("submit",async e=>{const f=e.target.closest('form[data-form="refsubmit"]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
@@ -1175,7 +1176,27 @@ document.addEventListener("submit",async e=>{const f=e.target.closest('form[data
   const btn=f.querySelector('button[type="submit"]');btn.disabled=true;
   const{error}=await sb.rpc("vendor_reference_submit",{p_token:f.dataset.token,p_worked:g("worked"),p_again:g("again"),p_notes:g("notes")||null,p_name:g("name")||null});
   if(error){btn.disabled=false;return show(error.message||"That didn't go through. Try again.")}
-  $("#app").innerHTML=reviewCard("Reference","Thanks, your reference is in",refThanks());window.scrollTo({top:0})},true);
+  S.refData.done=true;$("#app").innerHTML=reviewCard("Reference","Thanks, your reference is in",refThanks(f.dataset.token,S.refData));window.scrollTo({top:0})},true);
+// optional public review after a reference: separate from the private answers, and checked before it's posted
+function refReviewForm(token,data){const vn=esc(data.vendor);
+  const stars=[5,4,3,2,1].map(n=>`<input type="radio" id="rr-star-${n}" name="rating" value="${n}"><label for="rr-star-${n}" title="${n} ${n===1?"star":"stars"}"><span aria-hidden="true">★</span><span class="sr">${n} ${n===1?"star":"stars"}</span></label>`).join("");
+  return `<div class="callout"><p style="margin:0"><span class="strong">Want to leave a public review for ${vn} too?</span> It shows on their Orbyt profile and helps other agents find them. Your private answers stay private. This is separate and optional.</p>
+    <form class="authform" data-form="refreview" data-token="${esc(token)}" novalidate style="margin-top:10px">
+      <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="legend">Your rating</legend><div class="starpick">${stars}</div></fieldset>
+      <label class="field"><span>Public review</span><textarea id="rr-comment" name="comment" rows="4" maxlength="2000" placeholder="What did they do for you, and how did it go?"></textarea></label>
+      <div class="grid"><label class="field"><span>Your name</span><input type="text" id="rr-name" name="name" value="${esc(data.name||"")}" autocomplete="name"></label>
+        <label class="field"><span>Your brokerage</span><input type="text" id="rr-brokerage" name="brokerage" autocomplete="organization"></label></div>
+      <label class="field"><span>About when was the work? (optional)</span><input type="text" id="rr-when" name="when" maxlength="40" placeholder="Spring 2026"></label>
+      <p class="small" style="margin:0">I check every review before it's posted. Your name, brokerage and review show on their profile, never your email.</p>
+      <p class="small warntext rrerr" role="alert" style="margin:0" hidden></p>
+      <button class="btn" type="submit">Post my review</button></form></div>`}
+document.addEventListener("submit",async e=>{const f=e.target.closest('form[data-form="refreview"]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
+  const fd=new FormData(f),g=k=>String(fd.get(k)||"").trim(),er=f.querySelector(".rrerr"),show=m=>{er.textContent=m;er.hidden=!m};
+  if(!g("rating"))return show("Pick a star rating.");if(!g("comment"))return show("Add a few words about the work.");if(!g("name"))return show("Add your name.");if(!g("brokerage"))return show("Add your brokerage.");
+  const btn=f.querySelector('button[type="submit"]');btn.disabled=true;
+  const{error}=await sb.rpc("vendor_reference_review",{p_token:f.dataset.token,p_rating:Number(g("rating")),p_comment:g("comment"),p_name:g("name"),p_brokerage:g("brokerage"),p_when:g("when")||null});
+  if(error){btn.disabled=false;return show(error.message||"That didn't go through. Try again.")}
+  f.closest(".callout").innerHTML=`<p style="margin:0"><span class="strong">Thank you!</span> I'll post your review on their profile after a quick check.</p>`},true);
 async function renderReviewPage(token){
   $("#who").innerHTML="";
   const{data,error}=await sb.rpc("review_request_get",{p_token:token});

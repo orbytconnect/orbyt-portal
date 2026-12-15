@@ -5172,7 +5172,7 @@ document.addEventListener("click",e=>{const t=e.target.closest('[data-act="vbox"
 /* ---------- Ashleigh: a log of every email the portal sends ---------- */
 const EMAIL_KINDS={approved:"You're approved",admin_signup:"New sign-up (to you)",ready_review:"Ready to review (to you)",bid_request:"Bid request",bid_in:"New bid",bid_reminder:"Bid reminder",
   admin_bid_reminder:"Bid reminder (to you)",agent_intro:"Introduction",partner_intro:"Closing partner intro",job_done:"Job done",message_digest:"New messages",setup_reminder:"Finish setting up",
-  team_invite:"Team invite",booked:"Quote accepted",price_change:"Price change",price_change_request:"Price update request",assigned:"Tagged on a job",insurance_expiring:"Insurance expiring",license_expiring:"License expiring",license_expired:"License expired",license_missing:"License date needed",client_pick:"Client pick",vendor_reference:"Reference request",vendor_reference_in:"Reference received",insurance_expired:"Insurance expired",insurance_upload:"Insurance uploaded",insurance_fix:"Insurance needs a fix",
+  team_invite:"Team invite",booked:"Quote accepted",price_change:"Price change",price_change_request:"Price update request",assigned:"Tagged on a job",insurance_expiring:"Insurance expiring",license_expiring:"License expiring",license_expired:"License expired",license_missing:"License date needed",client_pick:"Client pick",vendor_reference:"Reference request",vendor_reference_in:"Reference received",vendor_refs_nudge:"Nudge your references",insurance_expired:"Insurance expired",insurance_upload:"Insurance uploaded",insurance_fix:"Insurance needs a fix",
   insurance_ok:"Insurance approved",vendor_list_date_changed:"List date changed",vendor_project_canceled:"Project canceled",stepped_back:"Vendor stepped back",lost_reason:"Not picked",
   vendor_promo_on:"Special offer on",vendor_promo_renew:"Special offer renewal",card_request_agent:"Home team card",card_request_admin:"Home team card (to you)"};
 const emailKindLabel=k=>{k=String(k||"");const base=k.split(":")[0];return EMAIL_KINDS[base]||(base.startsWith("expiring")?"Insurance expiring":base.startsWith("admin_")?base.slice(6).replace(/_/g," ").replace(/^./,c=>c.toUpperCase())+" (to you)":base.replace(/_/g," ").replace(/^./,c=>c.toUpperCase()))};
@@ -5213,7 +5213,9 @@ function refsBlock(v){
     ${rows.length?`<ul class="teamlist">${rows.map(line).join("")}</ul>`:""}
     ${noEmail.length?`<div class="small">No email for ${esc(noEmail.map(x=>x.name+(x.phone?" ("+x.phone+")":"")).join(", "))}, so call or text them.</div>`:""}
     ${!rows.length&&!txt.trim()?`<div class="small">None added yet.</div>`:""}
-    ${unsent&&S.canWrite?`<div class="actions"><button class="btn ghost sm" data-act="emailrefs" data-id="${esc(v.id)}">Email references</button></div>`:""}`}
+    ${S.canWrite&&(unsent||rows.some(r=>r.sent_at&&!r.answered_at))?`<div class="actions">${unsent?`<button class="btn ghost sm" data-act="emailrefs" data-id="${esc(v.id)}">Email references</button>`:""}${rows.some(r=>r.sent_at&&!r.answered_at)&&v.approved===false?`<button class="btn ghost sm" data-act="nudgerefs" data-id="${esc(v.id)}">Ask ${esc(firstName(v.contactName||v.name))} to nudge them</button>`:""}</div>`:""}`}
+document.addEventListener("click",e=>{const t=e.target.closest('[data-act="nudgerefs"]');if(!t)return;e.stopImmediatePropagation();
+  guard(async()=>{const{error}=await sb.rpc("vendor_refs_nudge",{p_vendor:t.dataset.id});fail(error,"nudge")},"Sent. They'll get a message they can text their references.")},true);
 document.addEventListener("click",e=>{const t=e.target.closest('[data-act="emailrefs"]');if(!t)return;e.stopImmediatePropagation();
   guard(async()=>{const{data,error}=await sb.rpc("vendor_references_send",{p_vendor:t.dataset.id});fail(error,"references");await S.db.reload();return data},"Reference requests sent")},true);
 

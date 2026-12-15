@@ -4448,9 +4448,9 @@ async function renderRefPage(token){
   $("#app").innerHTML=reviewCard("Reference",`A quick reference for ${vn}`,`
     <p class="small" style="margin:0">${who} listed you as a reference for joining Orbyt. Three quick questions, about a minute. Your answers stay private and are only used to review their application.</p>
     <form class="authform" data-form="refsubmit" data-token="${esc(token)}" novalidate>
-      <label class="field"><span>How have you worked with them, and on what kind of jobs? (optional)</span><textarea id="rf-worked" name="worked" rows="4" maxlength="2000" placeholder="They staged two of my listings this year..."></textarea></label>
       <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="legend">Would you hire them again?</legend><div class="checks">
         ${[["yes","Yes"],["probably","Probably"],["no","No"]].map(([v,l])=>`<label><input type="radio" id="rf-again-${v}" name="again" value="${v}" ${pre===v?"checked":""}> ${l}</label>`).join("")}</div></fieldset>
+      <label class="field"><span>How have you worked with them, and on what kind of jobs? (optional)</span><textarea id="rf-worked" name="worked" rows="4" maxlength="2000" placeholder="They staged two of my listings this year..."></textarea></label>
       <label class="field"><span>Anything else we should know, good or bad? (optional)</span><textarea id="rf-notes" name="notes" rows="3" maxlength="2000"></textarea></label>
       <label class="field"><span>Your name</span><input type="text" id="rf-name" name="name" value="${esc(data.name||"")}" autocomplete="name"></label>
       <p class="small warntext rferr" role="alert" style="margin:0" hidden></p>

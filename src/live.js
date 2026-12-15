@@ -68,7 +68,7 @@ function appBids(){const INV=byKey(D.invoices,"bid_id");
     return o})}
 function appReviews(){return(D.reviews||[]).map(r=>({id:r.id,bidId:r.bid_id,vendorId:r.vendor_id,projectId:r.project_id,agent:r.agent_name||"",agentId:r.agent_id,
   rating:r.rating,comment:r.comment||"",approved:!!r.approved,createdAt:r.created_at,source:r.source||"booked",brokerage:r.reviewer_brokerage||"",
-  reviewerEmail:r.reviewer_email||"",workWhen:r.work_when||"",scores:r.scores||null,again:r.book_again==null?null:!!r.book_again}))}
+  reviewerEmail:r.reviewer_email||"",workWhen:r.work_when||"",scores:r.scores||null,again:r.book_again==null?null:!!r.book_again,tags:r.tags||[]}))}
 const settingVal=k=>((D.settings||[]).find(x=>x.key===k)||{}).value;
 function myAgentName(){return S.me?(S.me.full_name||S.me.email):""}
 function appCollection(n){
@@ -208,7 +208,7 @@ async function write(c,id,op,d){
   }
   if(c==="reviews"){
     if(op==="add"){const r=await sb.from("reviews").insert({bid_id:d.bidId,vendor_id:d.vendorId,project_id:d.projectId,agent_id:kind()==="agent"?S.uid:null,
-      agent_name:d.agent||myAgentName(),rating:d.rating,comment:d.comment||null,scores:d.scores||null,book_again:d.again==null?null:!!d.again,approved:kind()==="orbyt"?!!d.approved:false}).select("id").single();fail(r.error,"review");return r.data.id}
+      agent_name:d.agent||myAgentName(),rating:d.rating,comment:d.comment||null,scores:d.scores||null,...(d.tags&&d.tags.length?{tags:d.tags}:{}),book_again:d.again==null?null:!!d.again,approved:kind()==="orbyt"?!!d.approved:false}).select("id").single();fail(r.error,"review");return r.data.id}
     if(op==="delete"){fail((await sb.from("reviews").delete().eq("id",id)).error,"review");return}
     fail((await sb.from("reviews").update({approved:!!d.approved}).eq("id",id)).error,"review");return id;
   }
@@ -1183,7 +1183,8 @@ function refReviewForm(token,data){const vn=esc(data.vendor);
   return `<div class="callout"><p style="margin:0"><span class="strong">Want to leave a public review for ${vn} too?</span> It shows on their Orbyt profile and helps other agents find them. Your private answers stay private. This is separate and optional.</p>
     <form class="authform" data-form="refreview" data-token="${esc(token)}" novalidate style="margin-top:10px">
       <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="legend">Your rating</legend><div class="starpick">${stars}</div></fieldset>
-      <label class="field"><span>Public review</span><textarea id="rr-comment" name="comment" rows="4" maxlength="2000" placeholder="What did they do for you, and how did it go?"></textarea></label>
+      ${reviewTagsBlock("rr",0)}
+      <label class="field"><span>Add a few words for other agents (optional if you picked above)</span><textarea id="rr-comment" name="comment" rows="4" maxlength="2000" placeholder="What did they do for you, and how did it go?"></textarea></label>
       <div class="grid"><label class="field"><span>Your name</span><input type="text" id="rr-name" name="name" value="${esc(data.name||"")}" autocomplete="name"></label>
         <label class="field"><span>Your brokerage</span><input type="text" id="rr-brokerage" name="brokerage" autocomplete="organization"></label></div>
       <label class="field"><span>About when was the work? (optional)</span><input type="text" id="rr-when" name="when" maxlength="40" placeholder="Spring 2026"></label>
@@ -1192,9 +1193,9 @@ function refReviewForm(token,data){const vn=esc(data.vendor);
       <button class="btn" type="submit">Post my review</button></form></div>`}
 document.addEventListener("submit",async e=>{const f=e.target.closest('form[data-form="refreview"]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
   const fd=new FormData(f),g=k=>String(fd.get(k)||"").trim(),er=f.querySelector(".rrerr"),show=m=>{er.textContent=m;er.hidden=!m};
-  if(!g("rating"))return show("Pick a star rating.");if(!g("comment"))return show("Add a few words about the work.");if(!g("name"))return show("Add your name.");if(!g("brokerage"))return show("Add your brokerage.");
+  if(!g("rating"))return show("Pick a star rating.");if(!g("comment")&&!revTags(fd).length)return show("Pick what stood out, or add a few words about the work.");if(!g("name"))return show("Add your name.");if(!g("brokerage"))return show("Add your brokerage.");
   const btn=f.querySelector('button[type="submit"]');btn.disabled=true;
-  const{error}=await sb.rpc("vendor_reference_review",{p_token:f.dataset.token,p_rating:Number(g("rating")),p_comment:g("comment"),p_name:g("name"),p_brokerage:g("brokerage"),p_when:g("when")||null});
+  const{error}=await sb.rpc("vendor_reference_review",{p_token:f.dataset.token,p_rating:Number(g("rating")),p_comment:g("comment"),p_name:g("name"),p_brokerage:g("brokerage"),p_when:g("when")||null,p_tags:revTags(fd)});
   if(error){btn.disabled=false;return show(error.message||"That didn't go through. Try again.")}
   f.closest(".callout").innerHTML=`<p style="margin:0"><span class="strong">Thank you!</span> I'll post your review on their profile after a quick check.</p>`},true);
 async function renderReviewPage(token){
@@ -1208,8 +1209,9 @@ async function renderReviewPage(token){
     <p class="small" style="margin:0">${esc(data.vendor)} asked for your review. It helps other San Diego agents find good people. No account needed.</p>
     <form class="authform" data-form="reviewsubmit" data-token="${esc(token)}" novalidate>
       <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="legend">Your rating</legend><div class="starpick">${stars}</div></fieldset>
+      ${reviewTagsBlock("rvp",0)}
       ${aspectFields("rvp")}
-      <label class="field"><span>About the work</span><textarea id="rv-comment" name="comment" rows="5" maxlength="2000" placeholder="What did they do, and how did it go? Quality, communication, timing, anything another agent should know."></textarea></label>
+      <label class="field"><span>Add a few words for other agents (optional if you picked above)</span><textarea id="rv-comment" name="comment" rows="5" maxlength="2000" placeholder="What did they do, and how did it go? Quality, communication, timing, anything another agent should know."></textarea></label>
       <div class="grid"><label class="field"><span>Your name</span><input type="text" id="rv-name" name="name" value="${esc(data.agent_name||"")}" autocomplete="name"></label>
         <label class="field"><span>Your brokerage</span><input type="text" id="rv-brokerage" name="brokerage" autocomplete="organization"></label></div>
       <label class="field"><span>About when was the job? (optional)</span><input type="text" id="rv-when" name="when" maxlength="40" placeholder="Spring 2026"></label>
@@ -1220,10 +1222,10 @@ async function renderReviewPage(token){
 document.addEventListener("submit",async e=>{const f=e.target.closest('form[data-form="reviewsubmit"]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
   const fd=new FormData(f),g=k=>String(fd.get(k)||"").trim(),er=f.querySelector(".rverr"),show=m=>{if(er){er.textContent=m;er.hidden=!m;if(m)er.scrollIntoView({block:"nearest"})}};
   const rating=Number(fd.get("rating")||0),sc=aspectScores(fd);
-  const bad=!rating?"Pick a star rating.":!sc.ok?"Rate each of the four areas, and say whether you'd hire them again.":!g("comment")?"Add a few words about the work.":!g("name")?"Add your name.":!g("brokerage")?"Add your brokerage.":"";
+  const bad=!rating?"Pick a star rating.":!sc.ok?"Rate each of the four areas, and say whether you'd hire them again.":!g("comment")&&!revTags(fd).length?"Pick what stood out, or add a few words about the work.":!g("name")?"Add your name.":!g("brokerage")?"Add your brokerage.":"";
   if(bad)return show(bad);show("");
   const btn=f.querySelector('button[type="submit"]');if(btn)btn.disabled=true;
-  const{error}=await sb.rpc("review_request_submit",{p_token:f.dataset.token,p_rating:rating,p_comment:g("comment"),p_name:g("name"),p_brokerage:g("brokerage"),p_when:g("when")||null,p_scores:sc.scores,p_again:sc.again});
+  const{error}=await sb.rpc("review_request_submit",{p_token:f.dataset.token,p_rating:rating,p_comment:g("comment"),p_name:g("name"),p_brokerage:g("brokerage"),p_when:g("when")||null,p_scores:sc.scores,p_again:sc.again,p_tags:revTags(fd)});
   if(btn)btn.disabled=false;
   if(error){console.error(error);return show(/already been sent|isn't active|Pick|Add /.test(error.message||"")?String(error.message).replace(/^.*?ERROR:\s*/,""):"That didn't send. Check your connection and try again.")}
   $("#app").innerHTML=reviewCard("Review","Thank you!",`<p>Your review is in. I'll check it and add it to the profile, usually within a day.</p><p class="small">Ashleigh at Orbyt</p>`);window.scrollTo({top:0})},true);
@@ -1647,19 +1649,38 @@ function vendorFeesCard(v){if(typeof invRow!=="function")return null;
   return{pill:owed.length?`<span class="pill ${owed.some(r=>r.overdue)?"late":"comparing"}">${money2(sum(owed))} owed</span>`:"",body}}
 
 /* ---------- structured reviews: four areas and "would you hire them again?" ---------- */
+// tap-to-pick review tags (keep in sync with review_tags_clean in SQL update 53)
+const REVIEW_TAGS={good:["On time","Great communication","Quality work","Fair price","Easy to schedule","Clean and respectful","Listing-ready results","Client loved it","Went above and beyond"],
+  bad:["Late or missed time","Hard to reach","Quality issues","Over budget","Left a mess"]};
+const STAR_WORD=["","Poor","Fair","Good","Very good","Excellent"];
+const revQ=n=>n>=4?"Great! What stood out?":n===3?"What went well, and what could be better?":n?"Sorry to hear that. What went wrong?":"";
+function reviewTagsBlock(pre,rating){const vis=tone=>!rating||(tone==="good"?rating>=3:rating<=3),chip=(t,tone)=>`<label class="chip" data-tone="${tone}" ${vis(tone)?"":"hidden"}><input type="checkbox" id="${pre}-tag-${t.replace(/\W+/g,"-").toLowerCase()}" name="tag" value="${esc(t)}"><span>${esc(t)}</span></label>`;
+  return `<div class="revtags" ${rating?"":"hidden"} data-r="${rating||0}"><p class="revq strong" style="margin:0 0 8px">${esc(revQ(rating))}</p>
+    <div class="chips">${REVIEW_TAGS.good.map(t=>chip(t,"good")).join("")}${REVIEW_TAGS.bad.map(t=>chip(t,"bad")).join("")}</div></div>`}
+function syncRevTags(form){const sel=form.querySelector('input[name="rating"]:checked'),n=sel?Number(sel.value):0,box=form.querySelector(".revtags");if(!box)return;
+  box.hidden=!n;box.querySelector(".revq").textContent=revQ(n);
+  box.querySelectorAll(".chip").forEach(c=>{const show=c.dataset.tone==="good"?n>=3:n<=3;c.hidden=!show;if(!show)c.querySelector("input").checked=false});
+  const w=form.querySelector(".starword");if(w)w.textContent=STAR_WORD[n]||""}
+document.addEventListener("change",e=>{const t=e.target;if(!t.form)return;
+  if(t.name==="rating")syncRevTags(t.form);
+  if(/^s_/.test(t.name)){const w=t.closest(".aspect")&&t.closest(".aspect").querySelector(".aspword");if(w)w.textContent=STAR_WORD[Number(t.value)]||""}});
+const revTags=fd=>fd.getAll("tag").map(String).filter(t=>REVIEW_TAGS.good.includes(t)||REVIEW_TAGS.bad.includes(t));
+function revTagLine(r){const t=(r.tags||[]);return t.length?`<div class="chips sm">${t.map(x=>`<span class="chip on ${REVIEW_TAGS.bad.includes(x)?"bad":""}"><span>${esc(x)}</span></span>`).join("")}</div>`:""}
+function tagSummary(vid){const c={};for(const r of S.reviews.filter(r=>r.vendorId===vid&&r.approved))for(const t of r.tags||[])if(REVIEW_TAGS.good.includes(t))c[t]=(c[t]||0)+1;
+  const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,6);return top.length?`<div class="chips sm" style="margin:6px 0 10px">${top.map(([t,n])=>`<span class="chip on"><span>${esc(t)} (${n})</span></span>`).join("")}</div>`:""}
 const ASPECTS=[["quality","Quality of work"],["timeliness","On time"],["communication","Communication"],["value","Value for the price"]];
 const ASPECT_MIN=3;  // averages show once this many reviews have them
 function aspectFields(pre){
-  const row=([k,l])=>`<div class="aspect"><span class="aspl">${esc(l)}</span><div class="stars sm">${[5,4,3,2,1].map(n=>`<input type="radio" id="${pre}-${k}-${n}" name="s_${k}" value="${n}"><label for="${pre}-${k}-${n}" title="${n} ${n===1?"star":"stars"}">★</label>`).join("")}</div></div>`;
+  const row=([k,l])=>`<div class="aspect"><span class="aspl">${esc(l)}<span class="aspword small"></span></span><div class="stars sm">${[5,4,3,2,1].map(n=>`<input type="radio" id="${pre}-${k}-${n}" name="s_${k}" value="${n}"><label for="${pre}-${k}-${n}" title="${n} ${n===1?"star":"stars"}">★</label>`).join("")}</div></div>`;
   return `<fieldset class="aspects"><legend class="legend">Rate each area</legend>${ASPECTS.map(row).join("")}
     <div class="aspect"><span class="aspl">Would you hire them again?</span><div class="yesno"><label><input type="radio" name="again" value="1"> Yes</label><label><input type="radio" name="again" value="0"> No</label></div></div></fieldset>`}
 function aspectScores(fd){const scores={};for(const[k]of ASPECTS){const n=Number(fd.get("s_"+k)||0);if(n)scores[k]=n}
   const a=fd.get("again"),again=a==="1"?true:a==="0"?false:null;
   return{scores:Object.keys(scores).length?scores:null,again,ok:Object.keys(scores).length===ASPECTS.length&&again!==null}}
-function revAspectLine(r){if(!r.scores&&r.again==null)return"";
+function revAspectLine(r){const tl=revTagLine(r);if(!r.scores&&r.again==null)return tl;
   const bits=ASPECTS.filter(([k])=>r.scores&&r.scores[k]).map(([k,l])=>`${l} ${r.scores[k]}/5`);
-  return `<div class="small revasp">${esc(bits.join(" · "))}${r.again!=null?`${bits.length?" · ":""}<span class="strong">${r.again?"Would hire again":"Wouldn't hire again"}</span>`:""}</div>`}
-function aspectSummary(vid){const rs=S.reviews.filter(r=>r.vendorId===vid&&r.approved&&r.scores);if(rs.length<ASPECT_MIN)return"";
+  return `<div class="small revasp">${esc(bits.join(" · "))}${r.again!=null?`${bits.length?" · ":""}<span class="strong">${r.again?"Would hire again":"Wouldn't hire again"}</span>`:""}</div>${tl}`}
+function aspectSummary(vid){const tg=tagSummary(vid),rs=S.reviews.filter(r=>r.vendorId===vid&&r.approved&&r.scores);if(rs.length<ASPECT_MIN)return tg;
   const avg=k=>{const l=rs.filter(r=>r.scores[k]);return l.length?l.reduce((t,r)=>t+r.scores[k],0)/l.length:null};
   const ag=S.reviews.filter(r=>r.vendorId===vid&&r.approved&&r.again!=null),pct=ag.length?Math.round(ag.filter(r=>r.again).length/ag.length*100):null;
   return `<div class="aspsum">${ASPECTS.map(([k,l])=>{const a=avg(k);return a==null?"":`<div class="asprow"><span class="small">${esc(l)}</span><span class="aspbar"><span style="width:${Math.round(a/5*100)}%"></span></span><b class="num">${a.toFixed(1)}</b></div>`}).join("")}

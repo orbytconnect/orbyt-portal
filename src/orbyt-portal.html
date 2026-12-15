@@ -550,6 +550,11 @@ td.money{font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap}
 input[type=file]{font-size:14px;max-width:100%}
 fieldset{border:0;padding:0;margin:0;min-width:0}
 .stars{display:inline-flex;flex-direction:row-reverse;gap:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{position:relative;display:inline-flex}.chip[hidden]{display:none}.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:inline-block;padding:7px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;cursor:pointer;background:var(--card,#fff);color:var(--ink)}
+.chip input:checked+span,.chip.on span{background:var(--ink);color:#fff;border-color:var(--ink)}.chip.on.bad span{background:#8A4B2A;border-color:#8A4B2A}
+.chip input:focus-visible+span{outline:2px solid var(--teal);outline-offset:2px}.chips.sm .chip span{padding:4px 10px;font-size:12.5px;cursor:default}
+.aspword{display:block;color:var(--muted)}.revtags{margin:4px 0 2px}.chips label.chip{border:0!important;padding:0!important;background:none!important;box-shadow:none!important;min-height:0!important}
 .stars input{position:absolute;opacity:0;width:1px;height:1px}
 .stars label{font-size:28px;line-height:1;cursor:pointer;color:var(--line)}
 .stars input:checked~label,.stars label:hover,.stars label:hover~label{color:var(--star)}
@@ -2613,8 +2618,9 @@ function reviewForm(b,pre){
   const id=esc(b.id),u=id+"-"+(++RF_N);
   return `<form class="form" data-form="review" data-id="${id}" style="margin-top:4px">
     <fieldset><legend class="legend">Rating for ${esc(bidName(b))}</legend><div class="stars">${[5,4,3,2,1].map(n=>`<input type="radio" id="rv-${u}-${n}" name="rating" value="${n}" required ${pre===n?"checked":""}><label for="rv-${u}-${n}" title="${n} star${n>1?"s":""}">★</label>`).join("")}</div></fieldset>
+    ${typeof reviewTagsBlock==="function"?reviewTagsBlock("rv-"+u,pre||0):""}
     ${typeof aspectFields==="function"?aspectFields("rv-"+u):""}
-    <label class="field"><span>What should other agents know?</span><textarea id="rv-c-${u}" name="comment" placeholder="On time, easy to work with, the seller loved the result"></textarea></label>
+    <label class="field"><span>Add a few words for other agents (optional)</span><textarea id="rv-c-${u}" name="comment" placeholder="On time, easy to work with, the seller loved the result"></textarea></label>
     <div class="actions"><button class="btn" type="submit">Send review</button><button class="btn ghost" type="button" data-act="cancel">Cancel</button></div></form>`;
 }
 function vendorForm(){
@@ -2942,7 +2948,7 @@ document.addEventListener("submit",e=>{
   else if(k==="review"){const b=S.bids.find(x=>x.id===f.dataset.id);const p=b&&projById(b.projectId);if(!b)return;
     const sc=typeof aspectScores==="function"?aspectScores(fd):{ok:true};
     if(!sc.ok){toast("Rate each of the four areas, and say whether you'd hire them again.");return}
-    guard(async()=>{await col("reviews").add({vendorId:b.vendorId,projectId:b.projectId,bidId:b.id,agent:p?p.agent:"",rating:Number(fd.get("rating")),comment:(fd.get("comment")||"").trim(),scores:sc.scores,again:sc.again,approved:false,createdAt:now()});S.openForm=null},
+    guard(async()=>{await col("reviews").add({vendorId:b.vendorId,projectId:b.projectId,bidId:b.id,agent:p?p.agent:"",rating:Number(fd.get("rating")),comment:(fd.get("comment")||"").trim(),scores:sc.scores,again:sc.again,tags:typeof revTags==="function"?revTags(fd):[],approved:false,createdAt:now()});S.openForm=null},
       "Thanks! Your review shows on their profile once Ashleigh approves it.");S.preRating=0}
 });
 

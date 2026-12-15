@@ -4470,7 +4470,7 @@ document.addEventListener("submit",async e=>{const f=e.target.closest('form[data
 // optional public review after a reference: separate from the private answers, and checked before it's posted
 function refReviewForm(token,data){const vn=esc(data.vendor);
   const stars=[5,4,3,2,1].map(n=>`<input type="radio" id="rr-star-${n}" name="rating" value="${n}"><label for="rr-star-${n}" title="${n} ${n===1?"star":"stars"}"><span aria-hidden="true">★</span><span class="sr">${n} ${n===1?"star":"stars"}</span></label>`).join("");
-  return `<div class="callout"><p style="margin:0"><span class="strong">Want to leave a public review for ${vn} too?</span> It shows on their Orbyt profile and helps other agents find them. Your private answers stay private. This is separate and optional.</p>
+  return `<div class="callout"><p style="margin:0"><span class="strong">Want to leave a public review for ${vn} too?</span> It shows on their Orbyt profile. Your private answers stay private. This is separate and optional.</p>
     <form class="authform" data-form="refreview" data-token="${esc(token)}" novalidate style="margin-top:10px">
       <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="legend">Your rating</legend><div class="starpick">${stars}</div></fieldset>
       ${reviewTagsBlock("rr",0)}

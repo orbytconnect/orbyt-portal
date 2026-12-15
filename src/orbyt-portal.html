@@ -1912,8 +1912,12 @@ function orbytAlerts(){
   for(const v of S.vendors.filter(v=>v.approved===false&&setupMissing(v).length&&v.createdAt&&Date.now()-new Date(v.createdAt)<30*864e5)){const cp=typeof isPartner==="function"&&isPartner(v);
     A.push({id:"vnew-"+v.id,cls:"k-ink",label:cp?"New closing partner":"New sign-up",title:`${v.name} signed up (${vsv(v).join(", ")}). Still setting up`,
       meta:["Waiting on "+setupMissing(v).join(", "),v.areas?.join(", "),ago(v.createdAt)].filter(Boolean).join(" · "),when:v.createdAt,act:{a:"vcard",id:v.id,label:"View"},auto:false})}
-  for(const v of S.vendors.filter(v=>v.approved===false&&!setupMissing(v).length)){const cp=typeof isPartner==="function"&&isPartner(v);A.push({id:"vready-"+v.id,cls:"k-ink",urgent:true,label:"Ready to approve",title:`${v.name} finished setting up (${vsv(v).join(", ")})${cp?", closing partner":""}`,
-    meta:[v.areaNote||v.areas?.join(", "),v.source,v.createdAt?ago(v.createdAt):""].filter(Boolean).join(" · "),when:v.createdAt||"",act:{a:"vcard",id:v.id,label:"Review"},auto:false})}
+  for(const v of S.vendors.filter(v=>typeof readyToApprove==="function"?readyToApprove(v):v.approved===false&&!setupMissing(v).length)){const cp=typeof isPartner==="function"&&isPartner(v);A.push({id:"vready-"+v.id,cls:"k-ink",urgent:true,label:"Ready to approve",title:`${v.name} is ready to approve (${vsv(v).join(", ")})${cp?", closing partner":""}`,
+    meta:[cp?"":refSummary(v),v.areaNote||v.areas?.join(", "),v.createdAt?"signed up "+ago(v.createdAt):""].filter(Boolean).join(" · "),when:v.createdAt||"",act:{a:"vcard",id:v.id,label:"Review"},auto:false})}
+  // each reference as it comes in
+  for(const x of (typeof D!=="undefined"&&D.vendor_references||[]).filter(x=>x.answered_at)){const v=vendorById(x.vendor_id);if(!v||v.approved!==false)continue;
+    A.push({id:"refin-"+x.id,cls:x.again==="no"?"k-warn":"k-ink",urgent:x.again==="no",label:x.again==="no"?"Reference concern":"Reference in",
+      title:`${x.name||x.email} ${x.again==="yes"?"would hire":x.again==="probably"?"would probably hire":"wouldn't hire"} ${v.name} again`,meta:x.worked?`"${x.worked}"`:"No comments",when:x.answered_at,act:{a:"vcard",id:v.id,label:"Open"},auto:false})}
   if(typeof listingAlerts==="function")A.push(...listingAlerts());
   if(typeof msgAlerts==="function")A.push(...msgAlerts());
   if(typeof insuranceAlerts==="function")A.push(...insuranceAlerts());if(typeof licenseAlerts==="function")A.push(...licenseAlerts());
@@ -1923,7 +1927,7 @@ function orbytAlerts(){
 const ALERT_GROUPS=[["match","Matching and not booked","New requests, added services, passes and list dates coming up"],["stall","Vendors stalled","Bids or next steps that are taking too long"],["agent","Waiting on agents","Agents who haven't picked or replied"],
   ["msg","Messages","Conversations with you"],["people","Sign-ups and vendors","New sign-ups, insurance and special offers"],["money","Invoicing and fees","Ready to invoice, overdue and fee questions"],["rev","Reviews","New reviews and agents to ask"],["other","Everything else",""]];
 function alertGroup(t){if(t.grp)return t.grp;const k=String(t.id).split("-")[0];
-  return{new:"match",svc:"match",opt:"match",decl:"match",msg:"msg",agentsu:"people",vrev:"people",vnew:"people",vready:"people",ins:"people",insexp:"people",licexp:"people",licsoon:"people",promo:"people",inv:"money",overdue:"money",disp:"money",listdue:"money",newrev:"rev",nudge:"rev"}[k]||"other"}
+  return{new:"match",svc:"match",opt:"match",decl:"match",msg:"msg",agentsu:"people",vrev:"people",vnew:"people",vready:"people",refin:"people",ins:"people",insexp:"people",licexp:"people",licsoon:"people",promo:"people",inv:"money",overdue:"money",disp:"money",listdue:"money",newrev:"rev",nudge:"rev"}[k]||"other"}
 function alertsView(){
   const{open,done}=splitTasks(orbytAlerts());
   const groups=ALERT_GROUPS.map(([k,title,hint])=>{const l=open.filter(t=>alertGroup(t)===k);if(!l.length)return"";const urg=l.filter(t=>t.urgent).length;
@@ -2460,7 +2464,7 @@ function rosterView(){
   const all=S.vendors.filter(v=>!(typeof isPartner==="function"&&isPartner(v))).sort((a,b)=>vsv(a)[0].localeCompare(vsv(b)[0])||a.name.localeCompare(b.name));
   let h=S.canWrite?(S.openForm==="vendor"?vendorForm():S.openForm==="vimport"?vendorImportPanel():`<div class="actions" style="margin-bottom:16px"><button class="btn" data-act="form" data-key="vendor">Add a vendor</button><button class="btn ghost" data-act="form" data-key="vimport">Import vendor sign-ups</button>${S.downloads?`<button class="btn ghost" data-act="form" data-key="wixexport">Export for Wix</button>`:""}</div>`):"";
   if(S.openForm==="wixexport")h+=wixExportPanel();
-  h+=reviewQueue();
+  h+=reviewQueue();if(typeof waitingOnPanel==="function"&&S.canWrite)h+=waitingOnPanel();
   if(!all.length)return h+`<div class="emptystate"><h2>No vendors yet</h2><p>Add the painters, landscapers, photographers and cleaners you trust. Everyone here should be licensed and insured, and checked before they join.</p></div>`;
   const f=S.rf,q=f.q.trim().toLowerCase();
   const vs=all.filter(v=>(!q||v.name.toLowerCase().includes(q)||(vPhone(v)+" "+vEmail(v)+" "+vsv(v).join(" ")+" "+(v.serviceDetails||[]).join(" ")).toLowerCase().includes(q))&&(!f.cat||vsv(v).includes(f.cat))&&(!f.area||(v.areas||[]).includes(f.area))

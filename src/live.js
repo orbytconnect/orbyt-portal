@@ -1609,8 +1609,8 @@ function approvalSec(v){if(!v||v.approved!==false||kind()!=="vendor")return"";
         <p class="autherr small warntext" role="alert" hidden></p><div class="actions"><button class="btn sm" type="submit">Save</button></div></form>`,!done));
     if(billingOn()){const card=hasCard(billingOf(v.id));
       rows.push(fold("apcard","Card for your listing",pill(card,card?"Saved":"Needed"),`Nothing is charged during your ${LISTING_FREE_DAYS}-day launch offer`,billingBlock(v),!card))}
-  }else{const det=["years in business","team size","typical lead time"].every(x=>!miss.includes(x)),refs=!miss.includes("agent references");
-    rows.push(fold("apdet","Business details and references",pill(det&&refs,det&&refs?"Added":"Needed"),"Years in business, team size, lead time and 2 to 3 agent references",
+  }else{const det=["years in business","team size","typical lead time"].every(x=>!miss.includes(x)),refs=!miss.includes("an agent reference with their email");
+    rows.push(fold("apdet","Business details and references",pill(det&&refs,det&&refs?"Added":"Needed"),"Years in business, team size, lead time and your agent references",
       `<form class="form inner" data-form="finishsetup" novalidate>
         <div class="grid">${sel("years","Years in business",YEARS,v.years)}${sel("team","Team size",TEAM,v.team)}${sel("lead","Typical lead time",LEAD,v.leadTime)}</div>
         ${refFields("fs",v.references,"Agent references","At least 1 is required and 2 is ideal. I'll email each one a short, private reference request, so give them a heads-up to watch for it.")}${refStatusBox()}

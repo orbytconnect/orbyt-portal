@@ -3632,7 +3632,7 @@ function signupView(m){
       ${suSec(2,"Your login",`<div class="grid"><label class="field"><span>Create a password</span><input type="password" id="su-pass" name="password" autocomplete="new-password" required></label>
         <label class="field"><span>Type it again</span><input type="password" id="su-pass2" name="password2" autocomplete="new-password" required></label></div>${pwRules()}${showPw("su-show")}`)}
       ${suSec(3,"Agree and join",`<label class="checkrow top"><input type="checkbox" id="su-terms" name="terms"> <span>I agree to the ${termsLink(m)}.</span></label>${smsBox("su-sms")}`)}`
-      :`<div class="stepnote"><span class="strong">Step 1 of 2: create your account.</span> About 2 minutes. Then you'll go straight to your dashboard, where Get approved asks for your exact services, a few business details and 2 to 3 agent references. Every field is required unless it says optional.</div>
+      :`<div class="stepnote"><span class="strong">Step 1 of 2: create your account.</span> About 3 minutes. Then you'll go straight to your dashboard, where Get approved asks for your exact services and a few business details. Every field is required unless it says optional.</div>
       ${suSec(1,"About you",suPerson())}
       ${suSec(2,"Your company",suBiz())}
       ${suSec(3,"Your services",`<small class="small">Pick each kind of work you do. You'll choose your exact services on your dashboard next.</small>${svcPicker("vendor","su-svc",[],[],null,true)}

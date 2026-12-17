@@ -1926,7 +1926,7 @@ document.addEventListener("click",e=>{const t=e.target.closest('[data-act="vbox"
   const id=t.dataset.id;S.vbox=S.vbox===id?"":id;render();if(S.vbox)setTimeout(()=>{const el=document.querySelector(`.vbox[data-box="${id}"]`);if(el)el.scrollIntoView({block:"nearest",behavior:"smooth"})},30)},true);
 
 /* ---------- Ashleigh: a log of every email the portal sends ---------- */
-const EMAIL_KINDS={approved:"You're approved",admin_signup:"New sign-up (to you)",ready_review:"Ready to review (to you)",bid_request:"Bid request",bid_in:"New bid",bid_reminder:"Bid reminder",
+const EMAIL_KINDS={welcome:"Welcome email",approved:"You're approved",admin_signup:"New sign-up (to you)",ready_review:"Ready to review (to you)",bid_request:"Bid request",bid_in:"New bid",bid_reminder:"Bid reminder",
   admin_bid_reminder:"Bid reminder (to you)",agent_intro:"Introduction",partner_intro:"Closing partner intro",job_done:"Job done",message_digest:"New messages",setup_reminder:"Finish setting up",
   team_invite:"Team invite",booked:"Quote accepted",price_change:"Price change",price_change_request:"Price update request",assigned:"Tagged on a job",insurance_expiring:"Insurance expiring",license_expiring:"License expiring",license_expired:"License expired",license_missing:"License date needed",client_pick:"Client pick",vendor_reference:"Reference request",vendor_reference_in:"Reference received",vendor_refs_nudge:"Nudge your references",insurance_expired:"Insurance expired",insurance_upload:"Insurance uploaded",insurance_fix:"Insurance needs a fix",
   insurance_ok:"Insurance approved",vendor_list_date_changed:"List date changed",vendor_project_canceled:"Project canceled",stepped_back:"Vendor stepped back",lost_reason:"Not picked",

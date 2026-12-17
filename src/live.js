@@ -931,7 +931,7 @@ document.addEventListener("input",e=>{if(e.target.id==="su-othersvc")signupInsNo
 /* Ashleigh's side: the check on the vendor card, and items on her dashboard */
 function coiLine(v,ck,st){const id=esc(v.id),again=`<button class="linkbtn" type="button" data-act="coicheck" data-id="${id}">Check again</button>`;
   if(!ck){const t=Date.parse(st.cur.uploadedAt||0),w=(S.coiWait||{})[v.id]||0,recent=Date.now()-Math.max(t,w)<10*60e3;
-    return`<p class="small coiline" style="margin:6px 0 0">${recent?`Auto-check running. Results show here in about a minute. <button class="linkbtn" type="button" data-act="coirefresh">Refresh</button>`
+    return`<p class="small coiline" style="margin:6px 0 0">${recent?`Auto-check running. Results show here in about a minute. <button class="linkbtn" type="button" data-act="coirefresh">Refresh</button> · <button class="linkbtn" type="button" data-act="coicheck" data-id="${id}">Check again</button>`
       :`Not auto-checked yet. <button class="linkbtn" type="button" data-act="coicheck" data-id="${id}">Check now</button>`}</p>`}
   const r=ck.result||{},f=r.found||{},iss=r.issues||[],notes=r.notes||[];
   const pill=r.status==="ok"?`<span class="pill set">Auto-check: looks good</span>`:r.status==="issues"?`<span class="pill late">Auto-check: ${iss.length} to fix</span>`:`<span class="pill">Auto-check couldn't read it</span>`;

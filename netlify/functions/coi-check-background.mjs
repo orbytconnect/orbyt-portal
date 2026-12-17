@@ -93,16 +93,18 @@ async function askClaude(file, mediaType, t) {
 export default async (req) => {
   if (req.method !== "POST") return;
   const { vendorId, url } = await req.json().catch(() => ({}));
-  if (typeof vendorId !== "string" || typeof url !== "string") return;
+  if (typeof vendorId !== "string" || typeof url !== "string") { console.log("coi-check: missing vendorId or url"); return; }
+  console.log("coi-check: start", vendorId);
   const secret = env("ORBYT_BILLING_SECRET");
   if (!env("ANTHROPIC_API_KEY") || !secret) { console.log("coi-check: ANTHROPIC_API_KEY or ORBYT_BILLING_SECRET isn't set"); return; }
   let t;
   try { t = await rpc("coi_ai_target", { p_secret: secret, p_vendor: vendorId }); } catch (e) { console.log("coi-check target", e.message); return; }
-  if (!t || !t.path) return;
+  if (!t || !t.path) { console.log("coi-check: no certificate on file for this vendor", JSON.stringify(t)); return; }
   // Only fetch a signed link to this vendor's current certificate in Orbyt's own storage
   const prefix = `${SB_URL}/storage/v1/object/sign/vendor-files/`;
   if (!url.startsWith(prefix) || decodeURIComponent(url.slice(prefix.length).split("?")[0]) !== t.path) { console.log("coi-check: link isn't for the current certificate"); return; }
-  const save = (result) => rpc("coi_ai_save", { p_secret: secret, p_vendor: vendorId, p_path: t.path, p_result: result }).catch((e) => console.log("coi-check save", e.message));
+  const save = (result) => rpc("coi_ai_save", { p_secret: secret, p_vendor: vendorId, p_path: t.path, p_result: result })
+    .then((x) => console.log("coi-check: saved", result.status, x)).catch((e) => console.log("coi-check save failed", e.message));
   try {
     const r = await fetch(url);
     if (!r.ok) throw new Error("couldn't open the file");
@@ -113,6 +115,7 @@ export default async (req) => {
       if (/\.pdf$/i.test(t.path)) type = "application/pdf";
       else { await save({ status: "unreadable", issues: ["This file type can't be checked automatically. Open it and check it by hand."] }); return; }
     }
+    console.log("coi-check: file", type, buf.byteLength, "bytes");
     const { found, model } = await askClaude(buf, type, t);
     await save({ ...judge(found, t), found, model });
   } catch (e) {

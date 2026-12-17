@@ -1879,6 +1879,8 @@ function ownerExtras(a,b){
         <label class="field"><span>Date</span><input type="date" id="sp-date" name="date" required value="${isoDay(new Date())}"></label><label class="field"><span>Amount ($)</span><input type="number" id="sp-a" name="amount" min="0" step="1" required></label>
         <label class="field"><span>To win</span><select id="sp-side" name="side"><option value="agents">Agents</option><option value="vendors">Vendors</option><option value="both">Both</option></select></label></div>
         <label class="field"><span>Where</span><input type="text" id="sp-n" name="channel" placeholder="Instagram ads, broker open house, coffee with agents"></label><div><button class="btn sm" type="submit">Log spend</button></div></form>
+      <div class="form"><h3>Members</h3><p class="small" style="margin:0">Download everyone with an Orbyt account (vendors, closing partners and agents) with first names, emails and status, for newsletters and outreach.</p>
+        <div><button class="btn ghost sm" type="button" data-act="memberscsv">Download members (CSV)</button></div></div>
       <div class="form"><h3>Contact lists</h3><p class="small" style="margin:0">Upload your agent and vendor contact lists as CSVs. I match them by email and name to see who's become active, and you can download everyone who hasn't yet for outreach.</p>
         ${["agents","vendors"].map(side=>{const ac=activation(side),at=S.config[side+"ContactsAt"];return `<div class="contactrow"><div><span class="strong">${side==="agents"?"Agent":"Vendor"} contacts</span>
           <div class="small">${ac?`${ac.total.toLocaleString()} contacts · ${ac.active} active (${rpPct(ac.rate)})${ac.fromList&&at?" · uploaded "+fmtStamp(at):ac.fromList?"":" · count only, upload the list to match by email"}`:"No list yet"}</div></div>
@@ -2873,6 +2875,12 @@ document.addEventListener("click",e=>{
   else if(a==="ctdownload"){const side=t.dataset.side,ac=activation(side),hit=new Set(ac.hit),q=x=>'"'+String(x??"").replace(/"/g,'""')+'"';
     const rows=ac.rows.filter(r=>!hit.has(r));const csv=[["Name","Email","Company","Area"].map(q).join(","),...rows.map(r=>[r.n,r.e,r.c,r.a].map(q).join(","))].join("\n");
     S.downloads.save({filename:`orbyt-${side}-not-yet-active.csv`,data:csv}).then(()=>toast("Saved"),e=>{if(e&&e.code!=="declined")toast("That download didn't work here.")})}
+  else if(a==="memberscsv"){const q=x=>'"'+String(x??"").replace(/"/g,'""')+'"',first=n=>String(n||"").trim().split(/\s+/)[0]||"",day=x=>x?String(x).slice(0,10):"";
+    const VR=Object.fromEntries((D.vendors||[]).map(r=>[r.id,r]));
+    const rows=[...appVendors().filter(v=>v.email).map(v=>[typeof isPartner==="function"&&isPartner(v)?"Closing partner":"Vendor",first(v.contactName||v.name),v.contactName||"",v.name,v.email,v.phone,v.approved?"Approved":"Pending",day((VR[v.id]||{}).created_at)]),
+      ...(D.profiles||[]).filter(p=>p.role==="agent"&&p.email&&p.id!==S.uid).map(p=>["Agent",first(p.full_name),p.full_name||"",p.brokerage||"",p.email,p.phone||"",p.status==="active"?"Active":(p.status||""),day(p.created_at)])];
+    const csv=[["Type","First name","Full name","Business","Email","Phone","Status","Joined"].map(q).join(","),...rows.map(r=>r.map(q).join(","))].join("\n");
+    S.downloads.save({filename:`orbyt-members-${isoDay(new Date())}.csv`,data:csv}).then(()=>toast(`Saved ${rows.length} members`),e=>{if(e&&e.code!=="declined")toast("That download didn't work here.")})}
   else if(a==="togglealldone"){S.showAllDone=!S.showAllDone;render()}
   else if(a==="complete")guard(()=>col("projects").doc(t.dataset.id).update({completed:t.dataset.v==="1",completedAt:t.dataset.v==="1"?now():null}),t.dataset.v==="1"?"Marked completed":"Reopened");
   else if(a==="pipemode"){S.pipeMode=t.dataset.v;try{localStorage.setItem("orbyt-pipe",t.dataset.v)}catch(_){}render()}

@@ -3301,7 +3301,7 @@ const portalHome=()=>location.origin+"/";
 const D={};                       // raw rows, by table
 const TABLES=["profiles","vendors","vendor_admin","vendor_private","vendor_notes","projects","project_private","project_admin",
   "project_members","default_shares","bids","invoices","reviews","favorites","task_checks","client_links","my_tasks","time_logs",
-  "spend","contacts","market_requests","settings","vendor_agreements","terms_acceptances","review_requests","home_cards","intros","listing_payments","vendor_billing","message_threads","messages","message_reads","sms_consents","client_picks","vendor_references"];
+  "spend","contacts","market_requests","settings","vendor_agreements","terms_acceptances","review_requests","home_cards","intros","listing_payments","vendor_billing","message_threads","messages","message_reads","sms_consents","client_picks","vendor_references","coi_checks"];
 const nz=v=>v===""||v===undefined?null:v;
 const camel=s=>s.replace(/_([a-z])/g,(m,c)=>c.toUpperCase());
 const snake=s=>s.replace(/[A-Z]/g,c=>"_"+c.toLowerCase());
@@ -3417,6 +3417,11 @@ function signedUrl(id){if(!id||typeof id!=="string")return"";if(SIGNED[id])retur
     sb.storage.from(bucket).createSignedUrl(path,3600).then(({data,error})=>{if(!error&&data){SIGNED[id]=data.signedUrl;schedule()}})}
   return""}
 function blobHref(id){return signedUrl(id)||"#"}
+// automatic certificate check: a Netlify background function reads the file with Claude and saves what it found
+async function coiCheck(vid,path,watch){try{const{data,error}=await sb.storage.from("vendor-files").createSignedUrl(path,900);if(error||!data||!data.signedUrl)return;
+  fetch("/.netlify/functions/coi-check-background",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({vendorId:vid,url:data.signedUrl})}).catch(()=>{});
+  if(watch){S.coiWait={...(S.coiWait||{}),[vid]:Date.now()};[45e3,90e3].forEach(ms=>setTimeout(()=>S.db.reload(),ms))}}catch(_){}}
+const coiFor=v=>{const r=(D.coi_checks||[]).find(x=>x.vendor_id===v.id);return r&&r.path===(v.insurance||{}).path?r:null};
 
 /* ---------- saves: screen fields to table columns ---------- */
 const pick=(d,map)=>{const o={};for(const[k,col]of Object.entries(map))if(k in d)o[col]=typeof d[k]==="string"&&col.match(/_(date|at)$|^target_date$|^due$/)?nz(d[k]):d[k];return o};
@@ -4192,7 +4197,7 @@ document.addEventListener("submit",e=>{const f=e.target.closest('form[data-form=
   if(err){if(el){el.textContent=err;el.hidden=false}return}
   guard(async()=>{const path=await putFile("vendor-files",v.id,file);
     fail((await sb.from("vendor_private").update({insurance:{path,name:file.name,expires:exp,uploadedAt:new Date().toISOString()},insurance_paths:[...new Set([...(v.insPaths||[]),path])]}).eq("vendor_id",v.id)).error,"insurance");
-    await S.db.reload()},"Uploaded. Ashleigh will check it, usually within a day.")},true);
+    coiCheck(v.id,path);await S.db.reload()},"Uploaded. Ashleigh will check it, usually within a day.")},true);
 // sign-up: say what insurance their services need, as they pick them
 function signupInsNote(){const f=document.querySelector('form[data-proto="signup"][data-kind="vendor"]'),el=$("#su-insnote");if(!f||!el)return;
   const fd=new FormData(f),svcs=[...fd.getAll("svc"),...String(fd.get("othersvc")||"").split(",").map(x=>x.trim()).filter(Boolean).map(canon)],g=insGroup(svcs);
@@ -4214,6 +4219,23 @@ document.addEventListener("click",e=>{const b=e.target.closest('[data-act="cwswi
 document.addEventListener("input",e=>{if(e.target.id==="su-othersvc")signupInsNote()});
 
 /* Ashleigh's side: the check on the vendor card, and items on her dashboard */
+function coiLine(v,ck,st){const id=esc(v.id),again=`<button class="linkbtn" type="button" data-act="coicheck" data-id="${id}">Check again</button>`;
+  if(!ck){const t=Date.parse(st.cur.uploadedAt||0),w=(S.coiWait||{})[v.id]||0,recent=Date.now()-Math.max(t,w)<10*60e3;
+    return`<p class="small coiline" style="margin:6px 0 0">${recent?`Auto-check running. Results show here in about a minute. <button class="linkbtn" type="button" data-act="coirefresh">Refresh</button>`
+      :`Not auto-checked yet. <button class="linkbtn" type="button" data-act="coicheck" data-id="${id}">Check now</button>`}</p>`}
+  const r=ck.result||{},f=r.found||{},iss=r.issues||[],notes=r.notes||[];
+  const pill=r.status==="ok"?`<span class="pill set">Auto-check: looks good</span>`:r.status==="issues"?`<span class="pill late">Auto-check: ${iss.length} to fix</span>`:`<span class="pill">Auto-check couldn't read it</span>`;
+  const m=n=>n?"$"+Number(n).toLocaleString("en-US"):"?";
+  const facts=r.status==="ok"||r.status==="issues"?[f.named_insured?"Named insured: "+f.named_insured:"",f.gl_each_occurrence||f.gl_aggregate?`General liability ${m(f.gl_each_occurrence)} / ${m(f.gl_aggregate)}`:"",
+    f.gl_expires?"good through "+fmtDate(f.gl_expires):"",st.needAI?(f.additional_insured_orbyt?"Orbyt listed as additional insured":"")+(f.additional_insured_orbyt&&f.endorsement_attached?", endorsement attached":""):""].filter(Boolean).join(" · "):"";
+  return`<div class="coiline" style="margin:6px 0 0"><p class="small" style="margin:0">${pill} ${facts?esc(facts):""} · checked ${esc(fmtStamp(ck.checked_at))} · ${again}</p>
+    ${iss.length?`<ul class="small" style="margin:4px 0 0 18px;padding:0">${iss.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+    ${notes.length?`<p class="small" style="margin:4px 0 0;color:var(--muted)">${notes.map(esc).join(" ")}</p>`:""}
+    ${r.status==="issues"?`<p class="small" style="margin:4px 0 0">"Something's not right" below starts with these filled in, so you can send them as is or edit them.</p>`:""}</div>`}
+document.addEventListener("click",e=>{const t=e.target.closest('[data-act="coicheck"],[data-act="coirefresh"]');if(!t||kind()!=="orbyt")return;
+  if(t.dataset.act==="coirefresh"){S.db.reload();return}
+  const v=vendorById(t.dataset.id),p=v&&(v.insurance||{}).path;if(!p)return;
+  D.coi_checks=(D.coi_checks||[]).filter(x=>x.vendor_id!==v.id);coiCheck(v.id,p,true);render();toast("Checking it now. Results show on the card in about a minute.")});
 function insuranceAdminLine(v){
   if(!v.userId||v.approved===false&&!(v.insurance||{}).path)return v.userId?`<p class="small" style="margin:6px 0 0"><span class="strong">Insurance group:</span> ${INS_LABEL[insGroup(vsv(v))]}${insGroup(vsv(v))!=="low"?" (Orbyt named as additional insured)":""}</p>`:"";
   const st=insState(v),[pl0,pc]=INS_PILL[st.state],pl=st.state==="checking"?"Ready to check":st.state==="fix"?"Fix requested":pl0,url=st.cur.path?signedUrl("vendor-files:"+st.cur.path):"";
@@ -4222,11 +4244,13 @@ function insuranceAdminLine(v){
   let h=`<div class="inscheck"><p class="small" style="margin:6px 0 0"><span class="strong">Insurance:</span> ${cp&&st.state==="needed"?`<span class="pill">None on file</span>`:`<span class="pill ${pc}">${pl}</span>`} ${cp?"":INS_LABEL[st.g]}${st.trades.length?" ("+esc(andList(st.trades))+")":""} · ${esc(rule)}
     ${st.exp?` · good through ${esc(fmtDate(st.exp))}`:""}${!st.introsOk?' · <span class="warntext">Introductions paused</span>':""}</p>`;
   if(st.cur.path)h+=`<p class="small" style="margin:4px 0 0">${url?`<a href="${esc(url)}" target="_blank" rel="noopener">Open certificate</a>`:"Opening certificate..."} · uploaded ${esc(fmtStamp(st.cur.uploadedAt))}</p>`;
+  const ck=st.has&&!st.verified?coiFor(v):null,ckr=ck?ck.result||{}:{},ckf=ckr.found||{};
+  if(st.has&&!st.verified)h+=coiLine(v,ck,st);
   if(st.has&&!st.verified)h+=`<form class="insverify" data-form="insverify" data-id="${esc(v.id)}">
       <p class="small" style="margin:6px 0 0">${st.needAI?"Check that Orbyt LLC is listed as an additional insured (with the endorsement page), and the dates.":"Check the dates and that it's general liability coverage."}</p>
-      <div class="actions"><label class="field" style="max-width:190px"><span>Good through</span><input type="date" name="expires" id="iv-exp-${esc(v.id)}" value="${esc(st.cur.expires||"")}"></label>
+      <div class="actions"><label class="field" style="max-width:190px"><span>Good through</span><input type="date" name="expires" id="iv-exp-${esc(v.id)}" value="${esc(ckf.gl_expires||st.cur.expires||"")}"></label>
       <button class="btn sm" type="submit" name="do" value="ok">Verified</button><button class="linkbtn" type="button" data-act="insfix" data-id="${esc(v.id)}">Something's not right</button></div>
-      ${S.insFix===v.id?`<label class="field"><span>What needs fixing? ${esc(v.name)} gets this in an email.</span><input type="text" name="note" id="iv-note-${esc(v.id)}" placeholder="Orbyt LLC isn't listed as an additional insured"></label>
+      ${S.insFix===v.id?`<label class="field"><span>What needs fixing? ${esc(v.name)} gets this in an email.</span><input type="text" name="note" id="iv-note-${esc(v.id)}" placeholder="Orbyt LLC isn't listed as an additional insured" value="${esc((ckr.issues||[]).join(" "))}"></label>
         <div class="actions"><button class="btn ghost sm" type="submit" name="do" value="fix">Send to ${esc(firstName(v.contactName||v.name))}</button></div>`:""}</form>`;
   // a certificate they emailed instead of uploading
   h+=`<details class="insmore"><summary class="small">Upload a certificate they sent you</summary><form class="form inner" data-form="insadminupload" data-id="${esc(v.id)}" novalidate><div class="grid">
@@ -4239,7 +4263,7 @@ document.addEventListener("submit",e=>{const f=e.target.closest('form[data-form=
   if(!(file&&file.size))return toast("Choose the certificate file.");if(file.size>15e6)return toast("That file is over 15 MB.");if(!okDay(exp))return toast("Add the policy expiration date from the certificate.");
   guard(async()=>{const path=await putFile("vendor-files",v.id,file);
     fail((await sb.from("vendor_private").update({insurance:{path,name:file.name,expires:exp,uploadedAt:new Date().toISOString(),uploadedBy:"orbyt"},insurance_paths:[...new Set([...(v.insPaths||[]),path])]}).eq("vendor_id",v.id)).error,"insurance");
-    await S.db.reload()},`Uploaded to ${v.name}'s account. Check it and mark it verified.`)},true);
+    coiCheck(v.id,path,true);await S.db.reload()},`Uploaded to ${v.name}'s account. Check it and mark it verified.`)},true);
 document.addEventListener("click",e=>{const t=e.target.closest('[data-act="insfix"]');if(!t||kind()!=="orbyt")return;S.insFix=S.insFix===t.dataset.id?null:t.dataset.id;render()});
 document.addEventListener("submit",e=>{const f=e.target.closest('form[data-form="insverify"]');if(!f||kind()!=="orbyt")return;e.preventDefault();e.stopImmediatePropagation();
   const v=vendorById(f.dataset.id);if(!v)return;const fd=new FormData(f),act=(e.submitter&&e.submitter.value)||"ok",cur=v.insurance||{};

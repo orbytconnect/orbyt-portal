@@ -931,17 +931,28 @@ document.addEventListener("input",e=>{if(e.target.id==="su-othersvc")signupInsNo
 /* Ashleigh's side: the check on the vendor card, and items on her dashboard */
 function coiLine(v,ck,st){const id=esc(v.id),again=`<button class="linkbtn" type="button" data-act="coicheck" data-id="${id}">Check again</button>`;
   if(!ck){const t=Date.parse(st.cur.uploadedAt||0),w=(S.coiWait||{})[v.id]||0,recent=Date.now()-Math.max(t,w)<10*60e3;
-    return`<p class="small coiline" style="margin:6px 0 0">${recent?`Auto-check running. Results show here in about a minute. <button class="linkbtn" type="button" data-act="coirefresh">Refresh</button> · <button class="linkbtn" type="button" data-act="coicheck" data-id="${id}">Check again</button>`
+    return`<p class="small coiline" style="margin:6px 0 0">${recent?`Auto-check running. Results show here in about a minute. <button class="linkbtn" type="button" data-act="coirefresh">Refresh</button> · ${again}`
       :`Not auto-checked yet. <button class="linkbtn" type="button" data-act="coicheck" data-id="${id}">Check now</button>`}</p>`}
-  const r=ck.result||{},f=r.found||{},iss=r.issues||[],notes=r.notes||[];
-  const pill=r.status==="ok"?`<span class="pill set">Auto-check: looks good</span>`:r.status==="issues"?`<span class="pill late">Auto-check: ${iss.length} to fix</span>`:`<span class="pill">Auto-check couldn't read it</span>`;
-  const m=n=>n?"$"+Number(n).toLocaleString("en-US"):"?";
-  const facts=r.status==="ok"||r.status==="issues"?[f.named_insured?"Named insured: "+f.named_insured:"",f.gl_each_occurrence||f.gl_aggregate?`General liability ${m(f.gl_each_occurrence)} / ${m(f.gl_aggregate)}`:"",
-    f.gl_expires?"good through "+fmtDate(f.gl_expires):"",st.needAI?(f.additional_insured_orbyt?"Orbyt listed as additional insured":"")+(f.additional_insured_orbyt&&f.endorsement_attached?", endorsement attached":""):""].filter(Boolean).join(" · "):"";
-  return`<div class="coiline" style="margin:6px 0 0"><p class="small" style="margin:0">${pill} ${facts?esc(facts):""} · checked ${esc(fmtStamp(ck.checked_at))} · ${again}</p>
-    ${iss.length?`<ul class="small" style="margin:4px 0 0 18px;padding:0">${iss.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
-    ${notes.length?`<p class="small" style="margin:4px 0 0;color:var(--muted)">${notes.map(esc).join(" ")}</p>`:""}
-    ${r.status==="issues"?`<p class="small" style="margin:4px 0 0">"Something's not right" below starts with these filled in, so you can send them as is or edit them.</p>`:""}</div>`}
+  const r=ck.result||{},f=r.found||{},notes=r.notes||[],who=firstName(v.contactName||v.name);
+  if(r.status!=="ok"&&r.status!=="issues")return`<div class="coiline" style="margin:6px 0 0"><p class="small" style="margin:0"><span class="pill">Auto-check couldn't read it</span> ${esc((r.issues||[]).concat(notes).join(" "))} · ${again}</p></div>`;
+  const ORBYT=["Orbyt LLC isn't listed as an additional insured.","The additional insured endorsement page isn't attached.","Orbyt LLC isn't the certificate holder."];
+  const problems=(r.issues||[]).filter(x=>!ORBYT.includes(x));
+  const m=n=>"$"+Number(n).toLocaleString("en-US"),today=todayStr();
+  const good=[f.named_insured&&f.named_insured_matches!==false?`Named insured matches: ${f.named_insured}`:"",
+    Number(f.gl_each_occurrence)>=1e6&&Number(f.gl_aggregate)>=2e6?`General liability ${m(f.gl_each_occurrence)} / ${m(f.gl_aggregate)} meets Orbyt's minimum`:"",
+    f.gl_expires&&f.gl_expires>=today?`Policy is current through ${fmtDate(f.gl_expires)}`:"",
+    st.needAI&&f.additional_insured_orbyt?"Orbyt LLC is listed as an additional insured"+(f.endorsement_attached?", with the endorsement page":""):""].filter(Boolean);
+  const need=st.needAI?[!f.additional_insured_orbyt?"Add Orbyt LLC as an additional insured":"",!f.endorsement_attached?"Include the additional insured endorsement page":"",!f.certificate_holder_orbyt?"List Orbyt LLC as the certificate holder":""].filter(Boolean):[];
+  const pill=problems.length?`<span class="pill late">Auto-check: ${problems.length} to fix</span>`:need.length?`<span class="pill">Coverage looks good · Orbyt not added yet</span>`:`<span class="pill set">Auto-check: looks good</span>`;
+  const these=need.length>1?"these":"this",when=st.g==="high"?(need.length>1?"These are":"This is")+" needed before their first introduction.":st.due?`${esc(who)} has until ${esc(fmtDate(st.due))} to add ${these}, and introductions continue until then.`:`${esc(who)} has 30 days after approval to add ${these}.`;
+  const li=a=>`<ul class="small" style="margin:2px 0 0 18px;padding:0">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  return`<div class="coiline" style="margin:8px 0 0"><p class="small" style="margin:0">${pill} · checked ${esc(fmtStamp(ck.checked_at))} · ${again}</p>
+    ${problems.length?`<p class="small" style="margin:6px 0 0"><span class="strong">Needs a fix:</span></p>${li(problems)}`:""}
+    ${good.length?`<p class="small" style="margin:6px 0 0"><span class="strong">What's good:</span></p>${li(good)}`:""}
+    ${need.length?`<p class="small" style="margin:6px 0 0"><span class="strong">Still needed for Orbyt:</span></p>${li(need)}
+      <p class="small" style="margin:4px 0 0">${problems.length?"":"That's normal for a certificate someone pulls for themselves. "}${when}</p>`:""}
+    ${problems.length||need.length?`<p class="small" style="margin:4px 0 0">To ask for it, click "Something's not right" below. The note is filled in for you.</p>`:""}
+    ${notes.length?`<details class="small" style="margin:4px 0 0"><summary>Details</summary><p class="small" style="margin:4px 0 0;color:var(--muted)">${notes.map(esc).join(" ")}</p></details>`:""}</div>`}
 document.addEventListener("click",e=>{const t=e.target.closest('[data-act="coicheck"],[data-act="coirefresh"]');if(!t||kind()!=="orbyt")return;
   if(t.dataset.act==="coirefresh"){S.db.reload();return}
   const v=vendorById(t.dataset.id),p=v&&(v.insurance||{}).path;if(!p)return;
@@ -957,7 +968,7 @@ function insuranceAdminLine(v){
   const ck=st.has&&!st.verified?coiFor(v):null,ckr=ck?ck.result||{}:{},ckf=ckr.found||{};
   if(st.has&&!st.verified)h+=coiLine(v,ck,st);
   if(st.has&&!st.verified)h+=`<form class="insverify" data-form="insverify" data-id="${esc(v.id)}">
-      <p class="small" style="margin:6px 0 0">${st.needAI?"Check that Orbyt LLC is listed as an additional insured (with the endorsement page), and the dates.":"Check the dates and that it's general liability coverage."}</p>
+      ${ck?"":`<p class="small" style="margin:6px 0 0">${st.needAI?"Check that Orbyt LLC is listed as an additional insured (with the endorsement page), and the dates.":"Check the dates and that it's general liability coverage."}</p>`}
       <div class="actions"><label class="field" style="max-width:190px"><span>Good through</span><input type="date" name="expires" id="iv-exp-${esc(v.id)}" value="${esc(ckf.gl_expires||st.cur.expires||"")}"></label>
       <button class="btn sm" type="submit" name="do" value="ok">Verified</button><button class="linkbtn" type="button" data-act="insfix" data-id="${esc(v.id)}">Something's not right</button></div>
       ${S.insFix===v.id?`<label class="field"><span>What needs fixing? ${esc(v.name)} gets this in an email.</span><input type="text" name="note" id="iv-note-${esc(v.id)}" placeholder="Orbyt LLC isn't listed as an additional insured" value="${esc((ckr.issues||[]).join(" "))}"></label>

@@ -3296,6 +3296,10 @@ document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!e.target.classList
 document.addEventListener("keydown",e=>{if(e.key!=="Enter"||!e.target.classList||!e.target.classList.contains("taxsearch"))return;e.preventDefault();const pk=e.target.closest(".taxpick");
   const vis=[...pk.querySelectorAll(".taxcat:not([hidden])")];if(pk.classList.contains("searching")&&vis.length===1){const b=vis[0].querySelector('input[name="svc"]');if(!b.checked){b.checked=true;b.dispatchEvent(new Event("change",{bubbles:true}))}}});
 
+/* Closing partner launch offer: 90 days free for anyone who signs up by Dec 31, 2026 (Pacific). After that, $20 a month from the day they agree. */
+function pacificDay(d){return(d?new Date(d):new Date()).toLocaleDateString("en-CA",{timeZone:"America/Los_Angeles"})}
+function offerOpen(){return pacificDay()<="2026-12-31"}
+function launchOffer(v){return(v&&v.createdAt?pacificDay(v.createdAt):pacificDay())<="2026-12-31"}
 /* =====================================================================
    Orbyt portal: live data layer (Supabase)
    The screens talk to S.db the same way they did in the prototype.
@@ -3592,7 +3596,7 @@ function authView(){
   if(m==="pending"&&S.billMine&&S.billMine.kind==="closing"){const bm=S.billMine,first=bm.start?fmtDate(bm.start):"";
     return card("Almost there",`Thanks${S.pendingName?", "+esc(S.pendingName):""}`,`<p>I'll check your license and let you know when your listing is live, usually within a day.</p>
       ${bm.enabled?(bm.has_card?`<div class="callout" style="margin:12px 0"><p style="margin:0"><span class="strong">Your card is saved.</span> Your launch offer is free, and your first $20 charge is on ${esc(first)}. Cancel anytime before then and you won't be charged.</p></div>`
-        :`<div class="callout" style="margin:12px 0"><p style="margin:0 0 8px"><span class="strong">Last step: add your card.</span> Your launch offer gives you 90 days free. Your card isn't charged until ${esc(first)}, then it's $20 a month for your marketing listing. Cancel anytime before then and you won't be charged.</p>
+        :`<div class="callout" style="margin:12px 0"><p style="margin:0 0 8px"><span class="strong">Last step: add your card.</span> ${bm.start&&bm.start>pacificDay()?`Your launch offer gives you 90 days free. Your card isn't charged until ${esc(first)}, then it's $20 a month for your marketing listing.`:"Your marketing listing is $20 a month, charged when you add your card."} Cancel anytime before then and you won't be charged.</p>
           <button class="btn" data-act="paycard" data-kind="listing">Add my card</button></div>`):""}
       <p class="small">Ashleigh at Orbyt</p><div class="actions"><button class="btn ghost" data-act="signout">Sign out</button></div>`)}
   if(m==="pending"&&S.setupV&&setupMissing(S.setupV).length)return finishSetupView();
@@ -4007,7 +4011,7 @@ const SHORT={
     "You cover claims about your work, Orbyt's liability is limited, and most disputes go to individual arbitration in San Diego."],
   partner:["Orbyt sells you marketing: a listing in its closing partner directory for agents, rotating spotlights in Orbyt's emails and posts, and invitations to networking and education events.",
     "It's an open directory. Any licensed provider can list, agents see partners in a rotating order, and Orbyt doesn't refer, recommend or introduce anyone. No paid referrals.",
-    "Your first 90 days are free, then it's $20 a month, billed monthly. The fee is flat and never depends on contacts or closings.",
+    (offerOpen()?"Sign up by December 31 and your first 90 days are free. After that it's $20 a month, billed monthly.":"It's $20 a month, billed monthly.")+" The fee is flat and never depends on contacts or closings.",
     "Keep your licenses current, follow the rules for your industry, and contact a client only with the agent's or the client's permission.",
     "Orbyt's liability is limited, and disputes go to individual arbitration in San Diego."],
   agent:["Orbyt doesn't charge agents for introductions. Vendors pay Orbyt a fee on work that comes from them.",
@@ -4059,7 +4063,7 @@ function termsGate(){
       <ul class="tnlist">${termsUpdatePoints(r).map(x=>`<li>${x}</li>`).join("")}</ul></div></section>${termsForm(r)}`}
   if(r==="partner"){const v=vendorById(myVendorId()),first=String(v.contactName||"").split(" ")[0]||v.name;
     return `<section class="hello"><div><div class="eyebrow">Welcome to the Orbyt network</div><h1>Your listing is live, ${esc(first)}</h1>
-      <p>Here's how your closing partner listing works${done?".":", and the updated agreement to accept. Your first 90 days are free from the day you accept it."}</p></div></section>
+      <p>Here's how your closing partner listing works${done?".":", and the updated agreement to accept. "+(launchOffer(v)?" Your first 90 days are free from the day you accept it.":"")}</p></div></section>
       ${shortVersion("partner")}${done?`<div class="actions" style="margin-bottom:28px"><button class="btn" data-act="feesok">Sounds good, take me to my dashboard</button>
         <span class="small">You agreed to the ${termsLink("partner")} when you signed up.</span></div>`:termsForm("partner")}`}
   if(r==="vendor"){const v=vendorById(myVendorId()),first=String(v.contactName||"").split(" ")[0]||v.name;
@@ -5536,9 +5540,9 @@ function listingAccept(v){if(!v.userId)return"";const a=(D.terms_acceptances||[]
 function listingStatus(v){const acc=listingAccept(v),today=dayKey(),b=billingOf(v.id);
   if(b.billing_status==="canceled")return{key:"canceled",label:"Canceled"+(b.billing_cancel_at?` ${fmtDate(b.billing_cancel_at)}`:""),b};
   if(!acc)return{key:"agree",label:"Hasn't agreed to the marketing agreement yet",b};
-  const free=addDaysIso(acc+"T12:00:00",LISTING_FREE_DAYS),paid=v.listingPaidThrough||"",card=hasCard(b);
+  const offer=launchOffer(v),free=offer?addDaysIso(acc+"T12:00:00",LISTING_FREE_DAYS):acc,paid=v.listingPaidThrough||"",card=hasCard(b);
   if(b.billing_status==="past_due")return{key:"due",label:"Card declined",free,paid,b};
-  if(today<=free)return{key:"free",label:`Free until ${fmtDate(free)}${card?" · card on file":""}`,free,paid,b};
+  if(offer&&today<=free)return{key:"free",label:`Free until ${fmtDate(free)}${card?" · card on file":""}`,free,paid,b};
   if(paid&&paid>=today)return{key:"paid",label:`Paid through ${fmtDate(paid)}`,free,paid,b};
   if(card&&b.billing_status==="active")return{key:"paid",label:paid?`Active · paid through ${fmtDate(paid)}`:"Active",free,paid,b};
   return{key:"due",label:`$${LISTING_FEE} due${paid?`, paid through ${fmtDate(paid)}`:` since ${fmtDate(free)}`}`,free,paid,b}}
@@ -5566,7 +5570,7 @@ function billingBlock(v){if(!billingOn())return"";const b=billingOf(v.id),st=lis
   return `<div class="actions" style="margin:10px 0 0;align-items:center"><span class="small"><span class="strong">Card on file.</span> ${when}</span><button class="btn ghost sm" data-act="billingportal">Manage billing</button></div>`}
 
 /* sign-up: portal.orbytconnect.com/join/partner */
-const CARD_NOTE=" After you confirm your email, you'll add a card to finish. It isn't charged until your 90 days are up.";
+const CARD_NOTE=" After you confirm your email, you'll add a card to finish."+(offerOpen()?" It isn't charged until your 90 days are up.":"");
 function partnerSignupView(){
   if(S.billPublic===undefined){S.billPublic=false;sb.rpc("billing_enabled").then(({data})=>{if(data){S.billPublic=true;const el=document.getElementById("su-cardnote");if(el)el.textContent=CARD_NOTE}},()=>{})}
   const ck=(name,list,hint)=>`<div class="checks">${list.map((x,i)=>`<label><input type="checkbox" id="su-${name}-${i}" name="${name}" value="${esc(x)}">${esc(x)}${hint&&hint[x]?`<span class="small"> · ${esc(hint[x])}</span>`:""}</label>`).join("")}</div>`;
@@ -5580,7 +5584,7 @@ function partnerSignupView(){
       ${suSec(3,"Your services",`<small class="small">Pick your line of work. You'll choose your exact services on your dashboard next.</small>${svcPicker("partner","su-svc",[],[],CLOSING_HINT,true)}`)}
       ${suSec(4,"Service area",ck("area",AREAS)+suOtherArea())}
       <div class="knowbox"><div class="eyebrow">Good to know before you join</div>
-        <div class="knowrow"><span class="knowico" aria-hidden="true">$</span><div><span class="strong">Your marketing listing.</span> Free for your first 90 days, then $20 a month, billed monthly. It covers your directory listing, rotating spotlights in Orbyt's emails and posts to agents, and invitations to Orbyt networking and education events. The fee is flat and never depends on contacts, loans, policies or closings. Cancel anytime.<span id="su-cardnote">${S.billPublic?CARD_NOTE:""}</span>
+        <div class="knowrow"><span class="knowico" aria-hidden="true">$</span><div><span class="strong">Your marketing listing.</span> ${offerOpen()?"Sign up by December 31 and your first 90 days are free. After that, $20 a month, billed monthly.":"$20 a month, billed monthly."} It covers your directory listing, rotating spotlights in Orbyt's emails and posts to agents, and invitations to Orbyt networking and education events. The fee is flat and never depends on contacts, loans, policies or closings. Cancel anytime.<span id="su-cardnote">${S.billPublic?CARD_NOTE:""}</span>
           ${keyHighlights("partner")}</div></div></div>
       ${suSec(5,"Your login",`<div class="grid"><label class="field"><span>Create a password</span><input type="password" id="su-pass" name="password" autocomplete="new-password" required></label>
         <label class="field"><span>Type it again</span><input type="password" id="su-pass2" name="password2" autocomplete="new-password" required></label></div>${pwRules()}${showPw("su-show")}`)}
@@ -5968,7 +5972,7 @@ function helpView(){const r=setupRole(),sec=(t,b)=>`<div class="helpsec"><h3>${t
       sec("2. Make it stand out",p("Write your ad under Your ad: a headline, a short pitch, and your logo or a flyer. Then invite agents you've worked with to review you. All of it shows on your listing.")),
       sec("3. Spotlights and events",p("Your listing includes rotating spotlights in Orbyt's emails and posts to agents, and invitations to Orbyt networking and education events.")),
       sec("4. Showing or hidden",p("Use the Show my listing switch at the top of your dashboard to hide your listing for a while.")),
-      sec("5. Your fee",p(`Your first 90 days are free with our launch offer, then it's $20 a month for your marketing listing. ${typeof billingOn==="function"&&billingOn()?"Your card is charged automatically. Use Manage billing on your dashboard to update your card, see receipts, or cancel.":`Cancel anytime by emailing ${HELP_EMAIL}.`} Your agreement has the details.`))],
+      sec("5. Your fee",p(`${launchOffer(typeof vendorById==="function"&&typeof myVendorId==="function"?vendorById(myVendorId()):null)?"Your first 90 days are free with our launch offer, then it's $20 a month for your marketing listing.":"Your marketing listing is $20 a month."} ${typeof billingOn==="function"&&billingOn()?"Your card is charged automatically. Use Manage billing on your dashboard to update your card, see receipts, or cancel.":`Cancel anytime by emailing ${HELP_EMAIL}.`} Your agreement has the details.`))],
     orbyt:[
       sec("1. Your dashboard",p("Everything waiting on you lands here: sign-ups to review, projects to match, quotes and picks to follow up on, and fees due. Use Nudge to send a ready-made reminder, or check an item off when it's handled.")),
       sec("2. Match projects",p("Open a project in Projects or Pipeline. For each service, pick the vendors to introduce. They get the bid request, and the agent sees each quote as it comes in. Open a vendor's name to see their PDF, portfolio and reviews while you match.")),
@@ -6070,7 +6074,7 @@ const FAQ={
     ["Do I have to take every request?","No. Tap Can't take it and I'll line up someone else."],
     ["Why do you need agent references?","Agents put their name behind every vendor they bring to a client, so every vendor joins with references from agents they've worked with."],
     ["What's a special offer?","A deal for Orbyt clients that shows on your listing. It's $20 for up to 30 days, and you pick the end date."]],
-  partner:[["What does a listing cost?","Your first 90 days are free with the launch offer. After that it's $20 a month for your marketing listing. Use Manage billing on your dashboard to update your card or cancel."],
+  partner:[["What does a listing cost?",(offerOpen()?"Closing partners who sign up by December 31 get their first 90 days free. After that it's":"It's")+" $20 a month for your marketing listing. Use Manage billing on your dashboard to update your card or cancel."],
     ["Will Orbyt refer clients to me?","No. Federal rules (RESPA) don't allow paying for referrals of closing business, so your fee pays for a marketing listing in an open directory. Agents and their clients choose who to contact."],
     ["Who sees my listing?","Agents in the Orbyt network, in the closing partner directory and on their buyer projects."],
     ["How do I make my listing stand out?","Write your ad (a headline, a short pitch, your logo and a flyer), and invite agents you've worked with to review you."]]};

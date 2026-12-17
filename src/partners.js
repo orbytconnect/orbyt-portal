@@ -27,9 +27,9 @@ function listingAccept(v){if(!v.userId)return"";const a=(D.terms_acceptances||[]
 function listingStatus(v){const acc=listingAccept(v),today=dayKey(),b=billingOf(v.id);
   if(b.billing_status==="canceled")return{key:"canceled",label:"Canceled"+(b.billing_cancel_at?` ${fmtDate(b.billing_cancel_at)}`:""),b};
   if(!acc)return{key:"agree",label:"Hasn't agreed to the marketing agreement yet",b};
-  const free=addDaysIso(acc+"T12:00:00",LISTING_FREE_DAYS),paid=v.listingPaidThrough||"",card=hasCard(b);
+  const offer=launchOffer(v),free=offer?addDaysIso(acc+"T12:00:00",LISTING_FREE_DAYS):acc,paid=v.listingPaidThrough||"",card=hasCard(b);
   if(b.billing_status==="past_due")return{key:"due",label:"Card declined",free,paid,b};
-  if(today<=free)return{key:"free",label:`Free until ${fmtDate(free)}${card?" · card on file":""}`,free,paid,b};
+  if(offer&&today<=free)return{key:"free",label:`Free until ${fmtDate(free)}${card?" · card on file":""}`,free,paid,b};
   if(paid&&paid>=today)return{key:"paid",label:`Paid through ${fmtDate(paid)}`,free,paid,b};
   if(card&&b.billing_status==="active")return{key:"paid",label:paid?`Active · paid through ${fmtDate(paid)}`:"Active",free,paid,b};
   return{key:"due",label:`$${LISTING_FEE} due${paid?`, paid through ${fmtDate(paid)}`:` since ${fmtDate(free)}`}`,free,paid,b}}
@@ -57,7 +57,7 @@ function billingBlock(v){if(!billingOn())return"";const b=billingOf(v.id),st=lis
   return `<div class="actions" style="margin:10px 0 0;align-items:center"><span class="small"><span class="strong">Card on file.</span> ${when}</span><button class="btn ghost sm" data-act="billingportal">Manage billing</button></div>`}
 
 /* sign-up: portal.orbytconnect.com/join/partner */
-const CARD_NOTE=" After you confirm your email, you'll add a card to finish. It isn't charged until your 90 days are up.";
+const CARD_NOTE=" After you confirm your email, you'll add a card to finish."+(offerOpen()?" It isn't charged until your 90 days are up.":"");
 function partnerSignupView(){
   if(S.billPublic===undefined){S.billPublic=false;sb.rpc("billing_enabled").then(({data})=>{if(data){S.billPublic=true;const el=document.getElementById("su-cardnote");if(el)el.textContent=CARD_NOTE}},()=>{})}
   const ck=(name,list,hint)=>`<div class="checks">${list.map((x,i)=>`<label><input type="checkbox" id="su-${name}-${i}" name="${name}" value="${esc(x)}">${esc(x)}${hint&&hint[x]?`<span class="small"> · ${esc(hint[x])}</span>`:""}</label>`).join("")}</div>`;
@@ -71,7 +71,7 @@ function partnerSignupView(){
       ${suSec(3,"Your services",`<small class="small">Pick your line of work. You'll choose your exact services on your dashboard next.</small>${svcPicker("partner","su-svc",[],[],CLOSING_HINT,true)}`)}
       ${suSec(4,"Service area",ck("area",AREAS)+suOtherArea())}
       <div class="knowbox"><div class="eyebrow">Good to know before you join</div>
-        <div class="knowrow"><span class="knowico" aria-hidden="true">$</span><div><span class="strong">Your marketing listing.</span> Free for your first 90 days, then $20 a month, billed monthly. It covers your directory listing, rotating spotlights in Orbyt's emails and posts to agents, and invitations to Orbyt networking and education events. The fee is flat and never depends on contacts, loans, policies or closings. Cancel anytime.<span id="su-cardnote">${S.billPublic?CARD_NOTE:""}</span>
+        <div class="knowrow"><span class="knowico" aria-hidden="true">$</span><div><span class="strong">Your marketing listing.</span> ${offerOpen()?"Sign up by December 31 and your first 90 days are free. After that, $20 a month, billed monthly.":"$20 a month, billed monthly."} It covers your directory listing, rotating spotlights in Orbyt's emails and posts to agents, and invitations to Orbyt networking and education events. The fee is flat and never depends on contacts, loans, policies or closings. Cancel anytime.<span id="su-cardnote">${S.billPublic?CARD_NOTE:""}</span>
           ${keyHighlights("partner")}</div></div></div>
       ${suSec(5,"Your login",`<div class="grid"><label class="field"><span>Create a password</span><input type="password" id="su-pass" name="password" autocomplete="new-password" required></label>
         <label class="field"><span>Type it again</span><input type="password" id="su-pass2" name="password2" autocomplete="new-password" required></label></div>${pwRules()}${showPw("su-show")}`)}

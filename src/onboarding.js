@@ -144,7 +144,7 @@ function helpView(){const r=setupRole(),sec=(t,b)=>`<div class="helpsec"><h3>${t
       sec("2. Make it stand out",p("Write your ad under Your ad: a headline, a short pitch, and your logo or a flyer. Then invite agents you've worked with to review you. All of it shows on your listing.")),
       sec("3. Spotlights and events",p("Your listing includes rotating spotlights in Orbyt's emails and posts to agents, and invitations to Orbyt networking and education events.")),
       sec("4. Showing or hidden",p("Use the Show my listing switch at the top of your dashboard to hide your listing for a while.")),
-      sec("5. Your fee",p(`Your first 90 days are free with our launch offer, then it's $20 a month for your marketing listing. ${typeof billingOn==="function"&&billingOn()?"Your card is charged automatically. Use Manage billing on your dashboard to update your card, see receipts, or cancel.":`Cancel anytime by emailing ${HELP_EMAIL}.`} Your agreement has the details.`))],
+      sec("5. Your fee",p(`${launchOffer(typeof vendorById==="function"&&typeof myVendorId==="function"?vendorById(myVendorId()):null)?"Your first 90 days are free with our launch offer, then it's $20 a month for your marketing listing.":"Your marketing listing is $20 a month."} ${typeof billingOn==="function"&&billingOn()?"Your card is charged automatically. Use Manage billing on your dashboard to update your card, see receipts, or cancel.":`Cancel anytime by emailing ${HELP_EMAIL}.`} Your agreement has the details.`))],
     orbyt:[
       sec("1. Your dashboard",p("Everything waiting on you lands here: sign-ups to review, projects to match, quotes and picks to follow up on, and fees due. Use Nudge to send a ready-made reminder, or check an item off when it's handled.")),
       sec("2. Match projects",p("Open a project in Projects or Pipeline. For each service, pick the vendors to introduce. They get the bid request, and the agent sees each quote as it comes in. Open a vendor's name to see their PDF, portfolio and reviews while you match.")),
@@ -246,7 +246,7 @@ const FAQ={
     ["Do I have to take every request?","No. Tap Can't take it and I'll line up someone else."],
     ["Why do you need agent references?","Agents put their name behind every vendor they bring to a client, so every vendor joins with references from agents they've worked with."],
     ["What's a special offer?","A deal for Orbyt clients that shows on your listing. It's $20 for up to 30 days, and you pick the end date."]],
-  partner:[["What does a listing cost?","Your first 90 days are free with the launch offer. After that it's $20 a month for your marketing listing. Use Manage billing on your dashboard to update your card or cancel."],
+  partner:[["What does a listing cost?",(offerOpen()?"Closing partners who sign up by December 31 get their first 90 days free. After that it's":"It's")+" $20 a month for your marketing listing. Use Manage billing on your dashboard to update your card or cancel."],
     ["Will Orbyt refer clients to me?","No. Federal rules (RESPA) don't allow paying for referrals of closing business, so your fee pays for a marketing listing in an open directory. Agents and their clients choose who to contact."],
     ["Who sees my listing?","Agents in the Orbyt network, in the closing partner directory and on their buyer projects."],
     ["How do I make my listing stand out?","Write your ad (a headline, a short pitch, your logo and a flyer), and invite agents you've worked with to review you."]]};

@@ -1,3 +1,7 @@
+/* Closing partner launch offer: 90 days free for anyone who signs up by Dec 31, 2026 (Pacific). After that, $20 a month from the day they agree. */
+function pacificDay(d){return(d?new Date(d):new Date()).toLocaleDateString("en-CA",{timeZone:"America/Los_Angeles"})}
+function offerOpen(){return pacificDay()<="2026-12-31"}
+function launchOffer(v){return(v&&v.createdAt?pacificDay(v.createdAt):pacificDay())<="2026-12-31"}
 /* =====================================================================
    Orbyt portal: live data layer (Supabase)
    The screens talk to S.db the same way they did in the prototype.
@@ -294,7 +298,7 @@ function authView(){
   if(m==="pending"&&S.billMine&&S.billMine.kind==="closing"){const bm=S.billMine,first=bm.start?fmtDate(bm.start):"";
     return card("Almost there",`Thanks${S.pendingName?", "+esc(S.pendingName):""}`,`<p>I'll check your license and let you know when your listing is live, usually within a day.</p>
       ${bm.enabled?(bm.has_card?`<div class="callout" style="margin:12px 0"><p style="margin:0"><span class="strong">Your card is saved.</span> Your launch offer is free, and your first $20 charge is on ${esc(first)}. Cancel anytime before then and you won't be charged.</p></div>`
-        :`<div class="callout" style="margin:12px 0"><p style="margin:0 0 8px"><span class="strong">Last step: add your card.</span> Your launch offer gives you 90 days free. Your card isn't charged until ${esc(first)}, then it's $20 a month for your marketing listing. Cancel anytime before then and you won't be charged.</p>
+        :`<div class="callout" style="margin:12px 0"><p style="margin:0 0 8px"><span class="strong">Last step: add your card.</span> ${bm.start&&bm.start>pacificDay()?`Your launch offer gives you 90 days free. Your card isn't charged until ${esc(first)}, then it's $20 a month for your marketing listing.`:"Your marketing listing is $20 a month, charged when you add your card."} Cancel anytime before then and you won't be charged.</p>
           <button class="btn" data-act="paycard" data-kind="listing">Add my card</button></div>`):""}
       <p class="small">Ashleigh at Orbyt</p><div class="actions"><button class="btn ghost" data-act="signout">Sign out</button></div>`)}
   if(m==="pending"&&S.setupV&&setupMissing(S.setupV).length)return finishSetupView();
@@ -709,7 +713,7 @@ const SHORT={
     "You cover claims about your work, Orbyt's liability is limited, and most disputes go to individual arbitration in San Diego."],
   partner:["Orbyt sells you marketing: a listing in its closing partner directory for agents, rotating spotlights in Orbyt's emails and posts, and invitations to networking and education events.",
     "It's an open directory. Any licensed provider can list, agents see partners in a rotating order, and Orbyt doesn't refer, recommend or introduce anyone. No paid referrals.",
-    "Your first 90 days are free, then it's $20 a month, billed monthly. The fee is flat and never depends on contacts or closings.",
+    (offerOpen()?"Sign up by December 31 and your first 90 days are free. After that it's $20 a month, billed monthly.":"It's $20 a month, billed monthly.")+" The fee is flat and never depends on contacts or closings.",
     "Keep your licenses current, follow the rules for your industry, and contact a client only with the agent's or the client's permission.",
     "Orbyt's liability is limited, and disputes go to individual arbitration in San Diego."],
   agent:["Orbyt doesn't charge agents for introductions. Vendors pay Orbyt a fee on work that comes from them.",
@@ -761,7 +765,7 @@ function termsGate(){
       <ul class="tnlist">${termsUpdatePoints(r).map(x=>`<li>${x}</li>`).join("")}</ul></div></section>${termsForm(r)}`}
   if(r==="partner"){const v=vendorById(myVendorId()),first=String(v.contactName||"").split(" ")[0]||v.name;
     return `<section class="hello"><div><div class="eyebrow">Welcome to the Orbyt network</div><h1>Your listing is live, ${esc(first)}</h1>
-      <p>Here's how your closing partner listing works${done?".":", and the updated agreement to accept. Your first 90 days are free from the day you accept it."}</p></div></section>
+      <p>Here's how your closing partner listing works${done?".":", and the updated agreement to accept. "+(launchOffer(v)?" Your first 90 days are free from the day you accept it.":"")}</p></div></section>
       ${shortVersion("partner")}${done?`<div class="actions" style="margin-bottom:28px"><button class="btn" data-act="feesok">Sounds good, take me to my dashboard</button>
         <span class="small">You agreed to the ${termsLink("partner")} when you signed up.</span></div>`:termsForm("partner")}`}
   if(r==="vendor"){const v=vendorById(myVendorId()),first=String(v.contactName||"").split(" ")[0]||v.name;

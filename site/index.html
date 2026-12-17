@@ -3334,7 +3334,7 @@ function appVendors(){const A=byKey(D.vendor_admin,"vendor_id"),P=byKey(D.vendor
       approved:a.vendor_id?!!a.approved:(kind()==="orbyt"?false:true),featured:!!a.featured,licensed:!!a.licensed,insured:!!a.insured,repeatJobs:a.repeat_jobs||0,approvedAt:a.approved_at,
       pricing:p.pricing||{},references:p.references_text||"",heard:p.heard_about||"",signupNotes:p.signup_notes||"",promoInterest:p.promo_interest||"",coiIds:coi,coiId:coi[0]||"",coiUrl:p.coi_url||"",insurance:p.insurance||{},insPaths:p.insurance_paths||[],
       legalName:p.legal_name||"",dba:p.dba||"",businessType:p.business_type||"",signerTitle:p.signer_title||"",marketingOptOut:!!p.marketing_opt_out,
-      insVerifiedPath:a.insurance_verified_path||"",insVerifiedAt:a.insurance_verified_at||"",insExpires:a.insurance_expires||"",insNote:a.insurance_note||"",insNoteAt:a.insurance_note_at||""}})}
+      insVerifiedPath:a.insurance_verified_path||"",insVerifiedAt:a.insurance_verified_at||"",insExpires:a.insurance_expires||"",insNote:a.insurance_note||"",insNoteAt:a.insurance_note_at||"",insNoteKind:a.insurance_note_kind||""}})}
 function appProjects(){const PP=byKey(D.project_private,"project_id"),PA=byKey(D.project_admin,"project_id");
   return(D.projects||[]).map(p=>{const pp=PP[p.id]||{},pa=PA[p.id]||{};
     return{id:p.id,agent:p.agent_name,agentId:p.agent_id,agentEmail:p.agent_email||"",agentPhone:p.agent_phone||"",brokerage:p.brokerage||"",
@@ -4171,7 +4171,7 @@ ${who.join("\n")}`}
 const INS_PILL={needed:["Certificate needed","late"],fix:["Needs a fix","late"],checking:["Ashleigh is checking it",""],verified:["Confirmed","set"],expiring:["Renews soon","late"],expired:["Expired","late"]};
 function insuranceCard(v){
   if(!v)return"";
-  const st=insState(v),[pl,pc]=INS_PILL[st.state],open=!["verified","checking"].includes(st.state);
+  const st=insState(v),[pl,pc]=st.state==="fix"&&v.insNoteKind==="add"?["One quick add",""]:INS_PILL[st.state],open=!["verified","checking"].includes(st.state);
   const subj="Certificate of insurance for Orbyt LLC",body=insEmailText(v,st);
   const form=`<form class="form inner" data-form="insupload" novalidate><div class="grid">
       <label class="field"><span>Certificate (PDF or photo)</span><input type="file" id="ins-file" name="file" accept="application/pdf,image/*"></label>
@@ -4219,14 +4219,25 @@ document.addEventListener("click",e=>{const b=e.target.closest('[data-act="cwswi
 document.addEventListener("input",e=>{if(e.target.id==="su-othersvc")signupInsNote()});
 
 /* Ashleigh's side: the check on the vendor card, and items on her dashboard */
+const COI_ORBYT=["Orbyt LLC isn't listed as an additional insured.","The additional insured endorsement page isn't attached.","Orbyt LLC isn't the certificate holder."];
+function coiSum(v,ck,st){const r=(ck&&ck.result)||{},f=r.found||{},ok=r.status==="ok"||r.status==="issues";
+  const problems=ok?(r.issues||[]).filter(x=>!COI_ORBYT.includes(x)):[];
+  const need=ok&&st.needAI?[!f.additional_insured_orbyt?"ai":"",!f.certificate_holder_orbyt?"holder":"",!f.endorsement_attached?"endorse":""].filter(Boolean):[];
+  return{r,f,ok,problems,need,kind:ok&&!problems.length&&need.length?"add":"fix"}}
+// the note Ashleigh's "Something's not right" starts with
+function coiNote(v,ck,st){const c=coiSum(v,ck,st);if(!c.ok)return"";
+  const asks={ai:"add Orbyt LLC as an additional insured",holder:"list Orbyt LLC as the certificate holder",endorse:"include the endorsement page with the new certificate"};
+  const ask=c.need.length?`please ask your insurance agent to ${andList(c.need.map(k=>asks[k]))}.`:"";
+  const when=st.g==="high"?" This is needed before your first introduction.":st.due?` You have until ${longDate(st.due)}.`:" You have 30 days after approval.";
+  if(c.kind==="add")return`Your coverage looks good. To finish, ${ask}${when}`;
+  return c.problems.join(" ")+(ask?` Also, ${ask}`:"")}
 function coiLine(v,ck,st){const id=esc(v.id),again=`<button class="linkbtn" type="button" data-act="coicheck" data-id="${id}">Check again</button>`;
   if(!ck){const t=Date.parse(st.cur.uploadedAt||0),w=(S.coiWait||{})[v.id]||0,recent=Date.now()-Math.max(t,w)<10*60e3;
     return`<p class="small coiline" style="margin:6px 0 0">${recent?`Auto-check running. Results show here in about a minute. <button class="linkbtn" type="button" data-act="coirefresh">Refresh</button> · ${again}`
       :`Not auto-checked yet. <button class="linkbtn" type="button" data-act="coicheck" data-id="${id}">Check now</button>`}</p>`}
   const r=ck.result||{},f=r.found||{},notes=r.notes||[],who=firstName(v.contactName||v.name);
   if(r.status!=="ok"&&r.status!=="issues")return`<div class="coiline" style="margin:6px 0 0"><p class="small" style="margin:0"><span class="pill">Auto-check couldn't read it</span> ${esc((r.issues||[]).concat(notes).join(" "))} · ${again}</p></div>`;
-  const ORBYT=["Orbyt LLC isn't listed as an additional insured.","The additional insured endorsement page isn't attached.","Orbyt LLC isn't the certificate holder."];
-  const problems=(r.issues||[]).filter(x=>!ORBYT.includes(x));
+  const problems=(r.issues||[]).filter(x=>!COI_ORBYT.includes(x));
   const m=n=>"$"+Number(n).toLocaleString("en-US"),today=todayStr();
   const good=[f.named_insured&&f.named_insured_matches!==false?`Named insured matches: ${f.named_insured}`:"",
     Number(f.gl_each_occurrence)>=1e6&&Number(f.gl_aggregate)>=2e6?`General liability ${m(f.gl_each_occurrence)} / ${m(f.gl_aggregate)} meets Orbyt's minimum`:"",
@@ -4257,11 +4268,11 @@ function insuranceAdminLine(v){
   if(st.cur.path)h+=`<p class="small" style="margin:4px 0 0">${url?`<a href="${esc(url)}" target="_blank" rel="noopener">Open certificate</a>`:"Opening certificate..."} · uploaded ${esc(fmtStamp(st.cur.uploadedAt))}</p>`;
   const ck=st.has&&!st.verified?coiFor(v):null,ckr=ck?ck.result||{}:{},ckf=ckr.found||{};
   if(st.has&&!st.verified)h+=coiLine(v,ck,st);
-  if(st.has&&!st.verified)h+=`<form class="insverify" data-form="insverify" data-id="${esc(v.id)}">
+  if(st.has&&!st.verified)h+=`<form class="insverify" data-form="insverify" data-id="${esc(v.id)}" data-kind="${ck?coiSum(v,ck,st).kind:"fix"}">
       ${ck?"":`<p class="small" style="margin:6px 0 0">${st.needAI?"Check that Orbyt LLC is listed as an additional insured (with the endorsement page), and the dates.":"Check the dates and that it's general liability coverage."}</p>`}
       <div class="actions"><label class="field" style="max-width:190px"><span>Good through</span><input type="date" name="expires" id="iv-exp-${esc(v.id)}" value="${esc(ckf.gl_expires||st.cur.expires||"")}"></label>
       <button class="btn sm" type="submit" name="do" value="ok">Verified</button><button class="linkbtn" type="button" data-act="insfix" data-id="${esc(v.id)}">Something's not right</button></div>
-      ${S.insFix===v.id?`<label class="field"><span>What needs fixing? ${esc(v.name)} gets this in an email.</span><input type="text" name="note" id="iv-note-${esc(v.id)}" placeholder="Orbyt LLC isn't listed as an additional insured" value="${esc((ckr.issues||[]).join(" "))}"></label>
+      ${S.insFix===v.id?`<label class="field"><span>What needs fixing? ${esc(v.name)} gets this in an email.</span><input type="text" name="note" id="iv-note-${esc(v.id)}" placeholder="Orbyt LLC isn't listed as an additional insured" value="${esc(coiNote(v,ck,st))}"></label>
         <div class="actions"><button class="btn ghost sm" type="submit" name="do" value="fix">Send to ${esc(firstName(v.contactName||v.name))}</button></div>`:""}</form>`;
   // a certificate they emailed instead of uploading
   h+=`<details class="insmore"><summary class="small">Upload a certificate they sent you</summary><form class="form inner" data-form="insadminupload" data-id="${esc(v.id)}" novalidate><div class="grid">
@@ -4279,7 +4290,7 @@ document.addEventListener("click",e=>{const t=e.target.closest('[data-act="insfi
 document.addEventListener("submit",e=>{const f=e.target.closest('form[data-form="insverify"]');if(!f||kind()!=="orbyt")return;e.preventDefault();e.stopImmediatePropagation();
   const v=vendorById(f.dataset.id);if(!v)return;const fd=new FormData(f),act=(e.submitter&&e.submitter.value)||"ok",cur=v.insurance||{};
   if(act==="fix"){const note=String(fd.get("note")||"").trim();if(!note){toast("Add a short note about what needs fixing.");return}
-    guard(async()=>{fail((await sb.from("vendor_admin").update({insurance_note:note,insurance_note_at:new Date().toISOString()}).eq("vendor_id",v.id)).error,"insurance");S.insFix=null;await S.db.reload()},`Sent. ${v.name} will upload a new certificate.`);return}
+    guard(async()=>{fail((await sb.from("vendor_admin").update({insurance_note:note,insurance_note_kind:f.dataset.kind||"fix",insurance_note_at:new Date().toISOString()}).eq("vendor_id",v.id)).error,"insurance");S.insFix=null;await S.db.reload()},`Sent. ${v.name} will upload a new certificate.`);return}
   const exp=String(fd.get("expires")||"");if(!exp){toast("Add the date the policy is good through.");return}
   guard(async()=>{fail((await sb.from("vendor_admin").update({insurance_verified_path:cur.path,insurance_verified_at:new Date().toISOString(),insurance_expires:exp,insured:true}).eq("vendor_id",v.id)).error,"insurance");await S.db.reload()},
     `Verified. ${v.name} gets a confirmation email.`)},true);

@@ -607,7 +607,7 @@ document.addEventListener("click",e=>{const t=e.target.closest('[data-act="agsta
 const TERMS={
   vendor:{version:"vendor-terms-2026-12-01",title:"Orbyt Vendor Terms of Use",path:"terms/vendor.html"},
   agent:{version:"agent-terms-2026-12-01",title:"Orbyt Agent Terms of Use",path:"terms/agent.html"},
-  partner:{version:"partner-terms-2026-12-01",title:"Orbyt Closing Partner Marketing Services Agreement",path:"terms/partner.html"}};
+  partner:{version:"partner-terms-2026-12-17",title:"Orbyt Closing Partner Marketing Services Agreement",path:"terms/partner.html"}};
 // closing partners sign in as vendors but agree to their own terms
 const termsRole=()=>{const r=myRole();return r==="vendor"&&typeof isPartner==="function"&&isPartner(vendorById(myVendorId()))?"partner":r};
 const termsUrl=r=>new URL(TERMS[r].path,portalHome()).href;
@@ -653,7 +653,7 @@ function termsUpdatePoints(r){
 function termsUpdateDue(){if(typeof TERMS_UPDATE!=="object"||!S.uid||S.teamMember)return false;const r=termsRole();if(!r||!TERMS_UPDATE[r])return false;
   const d=isoDay(new Date());if(d<TERMS_UPDATE.posted||d>=TERMS_UPDATE.effective)return false;
   const mine=acceptancesFor(S.uid).filter(a=>String(a.version||"").startsWith(termsPrefix(r)+"-"));
-  return mine.length>0&&!mine.some(a=>a.version===TERMS_UPDATE[r])}
+  return mine.length>0&&!mine.some(a=>String(a.version)>=TERMS_UPDATE[r])}
 /* 30-day notice of the terms update (Vendor 18.2, Agent 15.2, Partner 12.1), shown until it takes effect for everyone */
 // a license on file with no expiration date (or an agent with no DRE number yet): ask for it at the top of the dashboard
 function licNotice(){if(!S.uid||S.teamMember||!S.canWrite)return"";const k=kind();let num="",label="License number",who="";
@@ -675,7 +675,7 @@ document.addEventListener("submit",e=>{const f=e.target.closest('form[data-form=
 function termsNotice(){if(typeof TERMS_UPDATE!=="object"||!S.uid)return"";const k=kind();if(k!=="vendor"&&k!=="agent")return"";
   if(isoDay(new Date())>=TERMS_UPDATE.effective||isoDay(new Date())<TERMS_UPDATE.posted||needsTerms())return"";
   const r=termsRole();if(!r||!TERMS_UPDATE[r])return"";
-  const mine=acceptancesFor(S.uid).filter(a=>String(a.version||"").startsWith(termsPrefix(r)+"-")),onNew=mine.some(a=>a.version===TERMS_UPDATE[r]);
+  const mine=acceptancesFor(S.uid).filter(a=>String(a.version||"").startsWith(termsPrefix(r)+"-")),onNew=mine.some(a=>String(a.version)>=TERMS_UPDATE[r]);
   if(onNew)return""; // accepted the update, or joined on it
   const eff=fmtDate(TERMS_UPDATE.effective),open=!!S.tnOpen,name={vendor:"Vendor Terms",agent:"Agent Terms",partner:"Closing Partner Agreement"}[r];
   const pts=termsUpdatePoints(r);
@@ -1381,9 +1381,9 @@ function refCountPill(){if(S.refCount==null&&!S.refCountLoading&&sb){S.refCountL
   return S.refCount?`<span class="pill set">${S.refCount} joined</span>`:""}
 function refMessage(me,who){const link=refLink(who);
   if(who==="partner"){
-    if(me==="partner")return `Hi! I've joined Orbyt as a closing partner. It's a new San Diego network that connects real estate agents with trusted local pros, and closing partners can list free for 90 days. I thought you'd be a great fit. Here's the link: ${link}`;
-    if(me==="vendor")return `Hi! I'm part of Orbyt, a new San Diego network that connects real estate agents with trusted local pros. It now includes lenders, title, escrow and insurance, and I thought of you. Closing partners can list free for 90 days. Here's the link: ${link}`;
-    return `Hi! I've joined Orbyt, a new San Diego network that connects agents with trusted local pros, and it now includes lenders, title, escrow and insurance. I thought of you. Closing partners get a listing in the directory agents use, and it's free for the first 90 days. Here's the link: ${link}`}
+    if(me==="partner")return `Hi! I've joined Orbyt as a closing partner. It's a new San Diego network that connects real estate agents with trusted local pros, and closing partners can list for $20 a month${offerOpen()?" (free for 90 days if they sign up by December 31)":""}. I thought you'd be a great fit. Here's the link: ${link}`;
+    if(me==="vendor")return `Hi! I'm part of Orbyt, a new San Diego network that connects real estate agents with trusted local pros. It now includes lenders, title, escrow and insurance, and I thought of you. Closing partners can list for $20 a month${offerOpen()?", free for 90 days if they sign up by December 31":""}. Here's the link: ${link}`;
+    return `Hi! I've joined Orbyt, a new San Diego network that connects agents with trusted local pros, and it now includes lenders, title, escrow and insurance. I thought of you. Closing partners get a listing in the directory agents use, ${offerOpen()?"and it's free for 90 days if they sign up by December 31":"for $20 a month"}. Here's the link: ${link}`}
   if(me==="partner"&&who==="agent")return `Hi! I've joined Orbyt, a new San Diego service that lines up trusted local pros for agents' listings and buyers, from painters and cleaners to stagers and handymen, with a directory of lenders, title, escrow and insurance too. You send one request, Ashleigh introduces vendors who fit, and it's free for agents. Here's the link if you want to take a look: ${link}`;
   if(me==="partner"&&who==="vendor")return `Hi! I've joined Orbyt, a new San Diego network that introduces local vendors to real estate agents. Ashleigh is looking for good people in every trade, so I thought of you. There's no cost to join, and you only pay when an introduction turns into a paid job. Here's the link: ${link}`;
   if(me==="vendor"&&who==="vendor")return `Hi! I just joined Orbyt, a new San Diego network that introduces local vendors to real estate agents getting homes ready to list. It's just getting started and Ashleigh is looking for good people in every trade, so I thought of you. There's no cost to join, and you only pay when an introduction turns into a paid job. Here's the link: ${link}`;

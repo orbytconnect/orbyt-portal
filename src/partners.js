@@ -63,7 +63,7 @@ function partnerSignupView(){
   const ck=(name,list,hint)=>`<div class="checks">${list.map((x,i)=>`<label><input type="checkbox" id="su-${name}-${i}" name="${name}" value="${esc(x)}">${esc(x)}${hint&&hint[x]?`<span class="small"> · ${esc(hint[x])}</span>`:""}</label>`).join("")}</div>`;
   return `<section class="auth one"><div class="authcard"><div class="eyebrow">For closing partners</div>
     <h1>Closing services</h1>
-    <p class="small" style="margin:0">For lenders, title, escrow, insurance, inspectors, appraisers, notaries and home warranty companies. List your business in Orbyt's closing partner directory for San Diego agents. Your first 90 days are free, then it's $20 a month for your marketing listing. Cancel anytime.</p>
+    <p class="small" style="margin:0">For lenders, title, escrow, insurance, inspectors, appraisers, notaries and home warranty companies. List your business in Orbyt's closing partner directory for San Diego agents. ${offerOpen()?"Sign up by December 31 and your first 90 days are free, then it's $20 a month for your marketing listing.":"Your marketing listing is $20 a month."} Cancel anytime.</p>
     <form class="authform" data-proto="signup" data-kind="partner" novalidate>
       <div class="stepnote"><span class="strong">Step 1 of 2: create your account.</span> About 2 minutes. Then you'll go straight to your dashboard, where Get listed asks for your exact services, license number and expiration date, and years in business${S.billPublic?", then your card":""}. Every field is required unless it says optional.</div>
       ${suSec(1,"About you",suPerson())}

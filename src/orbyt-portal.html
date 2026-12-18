@@ -2497,11 +2497,6 @@ function projectDetail(p,mode){
   if(lat){const main=h.slice(mainAt),msgs=typeof projectMsgs==="function"?projectMsgs(p):"";
     h=h.slice(0,mainAt)+`<div class="projgrid"><div class="projmain">${main}</div><aside class="projside">${msgs||`<section class="projmsgs"><h2 style="margin:0 0 6px">Messages about this home</h2><p class="small" style="margin:0">Once vendors are introduced, you can message them here.</p></section>`}${side}</aside></div>${more?`<div class="projmore">${more}</div>`:""}`}
   else if(mode!=="vendor"&&typeof projectMsgs==="function")h+=projectMsgs(p);
-  if(isOrbyt&&S.canWrite){const hrs=S.timelog.filter(e=>e.projectId===p.id).reduce((t,e)=>t+(+e.hours||0),0);
-    h+=S.openForm==="logtime:"+p.id?`<form class="form" data-form="timelog" data-p="${esc(p.id)}"><div class="grid"><label class="field"><span>Hours on this project</span><input type="number" id="pl-h-${esc(p.id)}" name="hours" min="0.25" step="0.25" required></label>
-      <label class="field"><span>What for?</span><input type="text" id="pl-n-${esc(p.id)}" name="note" placeholder="Vendor calls, walkthrough"></label></div><input type="hidden" name="date" value="${isoDay(new Date())}"><label class="field" style="max-width:260px"><span>Type</span><select id="pl-t-${esc(p.id)}" name="type">${LOGTYPES.map(([v,l])=>`<option value="${v}" ${(p.pm?"pm":"matching")===v?"selected":""}>${l}</option>`).join("")}</select></label><input type="hidden" name="projectId" value="${esc(p.id)}">
-      <div class="actions"><button class="btn sm" type="submit">Log time</button><button class="btn ghost sm" type="button" data-act="cancel">Cancel</button></div></form>`
-      :`<p class="small" style="margin:10px 0 0">${hrs?`You've logged ${hrs} ${hrs===1?"hour":"hours"} here. `:""}${S.config.timer&&S.config.timer.projectId===p.id?`Timer running.`:`<button class="linkbtn" data-act="starttimer" data-id="${esc(p.id)}" data-type="${p.pm?"pm":"matching"}">Start a timer</button> or `}<button class="linkbtn" data-act="form" data-key="logtime:${esc(p.id)}">log time by hand</button></p>`}
   return h+`</article>`;
 }
 

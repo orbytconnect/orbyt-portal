@@ -1660,8 +1660,6 @@ function investorView(){
       ${rpTile("Top 3 agents",rpPct(m.topAgents),`<span class="small">Share of net revenue</span>`,"Under 30 to 40% reads as healthy to most investors")}
       ${rpTile("Top 3 vendors",rpPct(m.topVendors),`<span class="small">Share of vendor fees</span>`)}</div>
     <h3 class="rphead">Efficiency and cash</h3><div class="rptiles">
-      ${rpTile("Your hours per project",m.hoursPerProj==null?"–":m.hoursPerProj.toFixed(1),`<span class="small">${m.hours?m.hours+" hours logged":"Log your time on the Personal view"}</span>`)}
-      ${rpTile("Revenue per hour",m.revPerHour==null?"–":money2(m.revPerHour),`<span class="small">Net revenue ÷ your hours</span>`)}
       ${rpTile("Agent acquisition cost",m.cacA==null?"–":money2(m.cacA),`<span class="small">${m.payback!=null?"Paid back in "+m.payback.toFixed(1)+" months":m.spendA?"":"Log spend on the Personal view"}</span>`)}
       ${rpTile("Top suggestion picked",rpPct(m.topPick),`<span class="small">${m.topPickN?"Booked vendors who were in your top 3 suggestions ("+m.topPickN+")":"Tracking starts with your next introductions"}</span>`,"Evidence that automatic matching could take over")}
       ${rpTile("Days to get paid",m.dtp==null?"–":Math.round(m.dtp)+" days",`<span class="small">Median, invoice to paid</span>`)}
@@ -1763,17 +1761,10 @@ function ownerExtras(a,b){
       <td><button class="vlink strong" data-act="vcard" data-id="${esc(r.v.id)}">${esc(r.v.name)}</button><div class="small">${esc(vsv(r.v).join(", "))}</div></td><td class="num">${r.intro}</td>
       <td class="num ${r.bidRate!=null&&r.bidRate<0.5?"warntext":""}">${rpPct(r.bidRate)}</td><td class="num">${rpPct(r.winRate)}</td><td class="num">${rpDays(r.sp)}</td><td class="num">${r.dec||""}</td><td>${ratingHtml(r.v.id)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="small">No introductions yet.</p>`}
     <p class="small" style="margin:8px 0 0">Final amount disputes: ${disputes} across ${jobs} finished ${jobs===1?"job":"jobs"}${jobs?` (${Math.round(disputes/jobs*100)} per 100)`:""}.</p></section>
-  <section class="section"><h2>Your time and spend</h2><p class="small" style="margin:4px 0 10px">Only you see these. They power hours per project, revenue per hour, acquisition cost and activation on the Investor view.</p>
-    <div class="rptiles">${rpTile("Hours this period",m.hours||0,`<span class="small">${m.hoursPerProj!=null?m.hoursPerProj.toFixed(1)+" per project":"Log time below"}</span>`)}
-      ${rpTile("Revenue per hour",m.revPerHour==null?"–":money2(m.revPerHour),"")}
-      ${rpTile("Cost per new agent",m.cacA==null?"–":money2(m.cacA),`<span class="small">${money2(m.spendA)} spent · ${m.newC.length} new</span>`)}
+  <section class="section"><h2>Your spend</h2><p class="small" style="margin:4px 0 10px">Only you see these. They power acquisition cost and activation on the Investor view.</p>
+    <div class="rptiles">      ${rpTile("Cost per new agent",m.cacA==null?"–":money2(m.cacA),`<span class="small">${money2(m.spendA)} spent · ${m.newC.length} new</span>`)}
       ${rpTile("Cost per new vendor",m.cacV==null?"–":money2(m.cacV),`<span class="small">${money2(m.spendV)} spent · ${m.newV} new</span>`)}</div>
-    ${S.canWrite?`<div class="logforms"><form class="form" data-form="timelog"><h3>Log time</h3><div class="grid">
-        <label class="field"><span>Date</span><input type="date" id="tl-date" name="date" required value="${isoDay(new Date())}"></label><label class="field"><span>Hours</span><input type="number" id="tl-h" name="hours" min="0.25" step="0.25" required></label>
-        <label class="field"><span>Type</span><select id="tl-type" name="type">${LOGTYPES.map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}</select></label>
-        <label class="field"><span>Project (optional)</span><select id="tl-p" name="projectId"><option value="">General</option>${pOpts}</select></label></div>
-        <label class="field"><span>What for?</span><input type="text" id="tl-n" name="note" placeholder="Vetting calls, walkthrough, vendor follow-ups"></label><div><button class="btn sm" type="submit">Log time</button></div></form>
-      <form class="form" data-form="spend"><h3>Log spend</h3><div class="grid">
+    ${S.canWrite?`<div class="logforms"><form class="form" data-form="spend"><h3>Log spend</h3><div class="grid">
         <label class="field"><span>Date</span><input type="date" id="sp-date" name="date" required value="${isoDay(new Date())}"></label><label class="field"><span>Amount ($)</span><input type="number" id="sp-a" name="amount" min="0" step="1" required></label>
         <label class="field"><span>To win</span><select id="sp-side" name="side"><option value="agents">Agents</option><option value="vendors">Vendors</option><option value="both">Both</option></select></label></div>
         <label class="field"><span>Where</span><input type="text" id="sp-n" name="channel" placeholder="Instagram ads, broker open house, coffee with agents"></label><div><button class="btn sm" type="submit">Log spend</button></div></form>
@@ -1785,8 +1776,7 @@ function ownerExtras(a,b){
           <label class="filebtn"><span class="btn ghost sm">Upload CSV</span><input type="file" id="ct-${side}" data-contacts="${side}" accept=".csv,text/csv"></label>
           ${ac&&ac.fromList&&S.downloads?`<button class="linkbtn" data-act="ctdownload" data-side="${side}">Download not yet active</button>`:""}</div>`}).join("")}
         ${S.ctMsg?`<p class="small warntext" style="margin:0">${esc(S.ctMsg)}</p>`:""}</div></div>`:""}
-    ${logs.length||spends.length?`<div class="logforms" style="margin-top:12px"><div><h3>Recent time</h3>${logs.map(e=>`<div class="vnote"><div>${e.hours} ${+e.hours===1?"hour":"hours"} · ${esc((LOGTYPES.find(x=>x[0]===logType(e))||[,""])[1])}${e.projectId&&projById(e.projectId)?" · "+esc(projById(e.projectId).address):""}${e.note?" · "+esc(e.note):""}</div><div class="small">${fmtDate(e.date)} · <button class="linkbtn" data-act="dellog" data-c="private/timelog/entries" data-id="${esc(e.id)}">Delete</button></div></div>`).join("")||`<p class="small">None yet.</p>`}</div>
-      <div><h3>Recent spend</h3>${spends.map(e=>`<div class="vnote"><div>${money2(e.amount)} · ${esc(e.side)}${e.channel?" · "+esc(e.channel):""}</div><div class="small">${fmtDate(e.date)} · <button class="linkbtn" data-act="dellog" data-c="private/spend/entries" data-id="${esc(e.id)}">Delete</button></div></div>`).join("")||`<p class="small">None yet.</p>`}</div></div>`:""}</section>`;
+    ${spends.length?`<div class="logforms" style="margin-top:12px"><div><h3>Recent spend</h3>${spends.map(e=>`<div class="vnote"><div>${money2(e.amount)} · ${esc(e.side)}${e.channel?" · "+esc(e.channel):""}</div><div class="small">${fmtDate(e.date)} · <button class="linkbtn" data-act="dellog" data-c="private/spend/entries" data-id="${esc(e.id)}">Delete</button></div></div>`).join("")||`<p class="small">None yet.</p>`}</div></div>`:""}</section>`;
 }
 /* jobs: requests in, bids back, jobs booked and finished, by period */
 function jobMetrics(a,b){

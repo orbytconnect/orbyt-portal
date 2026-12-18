@@ -709,7 +709,7 @@ function feesSection(){
 const SHORT={
   vendor:["Reply to each intro within 48 hours with a yes, a no, or a question. Saying no is always fine, and it's much better than no reply. Going quiet on a request means fewer matches down the road.",
     "You contract with and bill the client directly, in your own name, and you're responsible for your work. Add Orbyt's short client notice (Schedule 2) to your quotes.",
-    "Keep your licenses current and carry general liability insurance of at least $1M per occurrence and $2M aggregate. Depending on your services, Orbyt also needs to be named as an additional insured (Schedule 3).",
+    "Keep your licenses current and carry general liability insurance of at least $1M per occurrence, with the aggregate set by your trade (Schedule 3). Depending on your services, Orbyt also needs to be named as an additional insured.",
     "You cover claims about your work, Orbyt's liability is limited, and most disputes go to individual arbitration in San Diego."],
   partner:["Orbyt sells you marketing: a listing in its closing partner directory for agents, rotating spotlights in Orbyt's emails and posts, and invitations to networking and education events.",
     "It's an open directory. Any licensed provider can list, agents see partners in a rotating order, and Orbyt doesn't refer, recommend or introduce anyone. No paid referrals.",
@@ -954,7 +954,7 @@ function coiLine(v,ck,st){const id=esc(v.id),again=`<button class="linkbtn" type
   const problems=(r.issues||[]).filter(x=>!COI_ORBYT.includes(x));
   const m=n=>"$"+Number(n).toLocaleString("en-US"),today=todayStr();
   const good=[f.named_insured&&f.named_insured_matches!==false?`Named insured matches: ${f.named_insured}`:"",
-    Number(f.gl_each_occurrence)>=1e6&&Number(f.gl_aggregate)>=2e6?`General liability ${m(f.gl_each_occurrence)} / ${m(f.gl_aggregate)} meets Orbyt's minimum`:"",
+    Number(f.gl_each_occurrence)>=1e6&&Number(f.gl_aggregate)>=(st.g==="low"?1e6:2e6)?`General liability ${m(f.gl_each_occurrence)} / ${m(f.gl_aggregate)} meets Orbyt's minimum`:"",
     f.gl_expires&&f.gl_expires>=today?`Policy is current through ${fmtDate(f.gl_expires)}`:"",
     st.needAI&&f.additional_insured_orbyt?"Orbyt LLC is listed as an additional insured"+(f.endorsement_attached?", with the endorsement page":""):""].filter(Boolean);
   const need=st.needAI?[!f.additional_insured_orbyt?"Add Orbyt LLC as an additional insured":"",!f.endorsement_attached?"Include the additional insured endorsement page":"",!f.certificate_holder_orbyt?"List Orbyt LLC as the certificate holder":""].filter(Boolean):[];

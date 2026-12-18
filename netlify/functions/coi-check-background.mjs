@@ -48,10 +48,11 @@ export function judge(found, t, today = new Date().toISOString().slice(0, 10)) {
     issues.push(`The named insured is ${found.named_insured}, which doesn't match ${t.legal_name || t.business} on Orbyt.`);
   }
   const occ = Number(found.gl_each_occurrence), agg = Number(found.gl_aggregate);
+  const aggMin = t.group === "low" ? 1e6 : 2e6;
   if (!found.gl_each_occurrence && !found.gl_aggregate) issues.push("There's no general liability coverage listed.");
   else {
     if (!(occ >= 1e6)) issues.push(`General liability is ${found.gl_each_occurrence ? money(occ) : "not shown"} per occurrence. Orbyt needs at least $1,000,000.`);
-    if (!(agg >= 2e6)) issues.push(`The general liability aggregate is ${found.gl_aggregate ? money(agg) : "not shown"}. Orbyt needs at least $2,000,000.`);
+    if (!(agg >= aggMin)) issues.push(`The general liability aggregate is ${found.gl_aggregate ? money(agg) : "not shown"}. Orbyt needs at least ${money(aggMin)}.`);
   }
   if (!found.gl_expires) issues.push("The policy expiration date isn't shown.");
   else if (found.gl_expires < today) issues.push(`The policy expired on ${longDate(found.gl_expires)}.`);

@@ -1,6 +1,6 @@
 # ORBYT VENDOR TERMS OF USE
 
-*Last updated: December 1, 2026*
+*Last updated: December 18, 2026*
 
 These Vendor Terms of Use (the **\"Terms\"**) are a binding agreement between Orbyt LLC, a California limited liability company located at 711 S Nardo Ave, Suite 308, Solana Beach, California 92075 (**\"Orbyt\"**), and the business that registers to join the Orbyt vendor network (**\"Vendor\"**). Orbyt and Vendor are each a \"party\" and together the \"parties.\"
 
@@ -64,7 +64,7 @@ Vendor agrees to the following for as long as it is in the network.
 
 **3.3 Insurance.** Vendor will carry, at its own cost, with insurers authorized to do business in California and rated A- VII or better by A.M. Best:
 
-> \(a\) commercial general liability insurance, including products-completed operations and contractual liability, of at least \$1,000,000 per occurrence and \$2,000,000 in aggregate. Where Vendor\'s work involves handling a Client\'s property or furnishings, the policy will not exclude damage to property in Vendor\'s care, custody, or control, or Vendor will carry separate coverage for that risk.
+> \(a\) commercial general liability insurance, including products-completed operations and contractual liability, of at least the per occurrence and aggregate limits set out in Schedule 3 for the services Vendor offers. Where Vendor\'s work involves handling a Client\'s property or furnishings, the policy will not exclude damage to property in Vendor\'s care, custody, or control, or Vendor will carry separate coverage for that risk.
 >
 > \(b\) commercial auto liability insurance of at least \$1,000,000 combined single limit if Vendor or Vendor Personnel use vehicles for Jobs.
 >
@@ -370,12 +370,8 @@ Vendor will include the following notice, or wording that is substantially the s
 
 Every Vendor carries the insurance in Section 3.3 and uploads a certificate under Section 3.4. This Schedule sets when Orbyt LLC must also be named as an additional insured, based on the services Vendor offers. If Vendor offers services in more than one group, the strictest requirement applies. Orbyt may update this Schedule under Section 18.2.
 
-  ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  **Group**     **Services**                                                                                                                                                                                         **Orbyt named as additional insured**
-  ------------- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- --------------------------------------------------------------
-  Higher risk   General contractor and remodeling, roofing, plumbing, electrical, HVAC, concrete, flooring, drywall, fencing, garage doors, appliance repair, solar panel cleaning, pest control, and tree service   Required before Vendor\'s first Introduction
-
-  Standard      Handyman, landscaping, pool services, moving, junk removal, gutter cleaning, pressure washing, window cleaning, and staging                                                                          Required within thirty (30) days after Orbyt approves Vendor
-
-  Lower risk    All other services, including cleaning, carpet cleaning, painting, photography, organizing, and signage                                                                                              Not required
-  ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| **Group** | **Services** | **General liability limits** | **Orbyt named as additional insured** |
+|---|---|---|---|
+| Higher risk | General contractor and remodeling, roofing, plumbing, electrical, HVAC, concrete, flooring, drywall, fencing, garage doors, appliance repair, solar panel cleaning, pest control, and tree service | \$1,000,000 per occurrence / \$2,000,000 aggregate | Required before Vendor\'s first Introduction |
+| Standard | Handyman, landscaping, pool services, moving, junk removal, gutter cleaning, pressure washing, window cleaning, and staging | \$1,000,000 per occurrence / \$2,000,000 aggregate | Required within thirty (30) days after Orbyt approves Vendor |
+| Lower risk | All other services, including cleaning, carpet cleaning, painting, photography, organizing, and signage | \$1,000,000 per occurrence / \$1,000,000 aggregate | Not required |

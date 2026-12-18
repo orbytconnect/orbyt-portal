@@ -1895,6 +1895,41 @@ function ownerExtras(a,b){
     ${logs.length||spends.length?`<div class="logforms" style="margin-top:12px"><div><h3>Recent time</h3>${logs.map(e=>`<div class="vnote"><div>${e.hours} ${+e.hours===1?"hour":"hours"} · ${esc((LOGTYPES.find(x=>x[0]===logType(e))||[,""])[1])}${e.projectId&&projById(e.projectId)?" · "+esc(projById(e.projectId).address):""}${e.note?" · "+esc(e.note):""}</div><div class="small">${fmtDate(e.date)} · <button class="linkbtn" data-act="dellog" data-c="private/timelog/entries" data-id="${esc(e.id)}">Delete</button></div></div>`).join("")||`<p class="small">None yet.</p>`}</div>
       <div><h3>Recent spend</h3>${spends.map(e=>`<div class="vnote"><div>${money2(e.amount)} · ${esc(e.side)}${e.channel?" · "+esc(e.channel):""}</div><div class="small">${fmtDate(e.date)} · <button class="linkbtn" data-act="dellog" data-c="private/spend/entries" data-id="${esc(e.id)}">Delete</button></div></div>`).join("")||`<p class="small">None yet.</p>`}</div></div>`:""}</section>`;
 }
+/* jobs: requests in, bids back, jobs booked and finished, by period */
+function jobMetrics(a,b){
+  const projs=S.projects.filter(p=>p.createdAt&&inR(dayOf(p.createdAt),a,b)),svc=projs.reduce((t,p)=>t+(p.categories||[]).length,0);
+  const bids=S.bids.filter(x=>x.submittedAt&&inR(dayOf(x.submittedAt),a,b));
+  const booked=S.bids.filter(x=>ONTEAM.includes(x.status)&&inR(bookDate(x),a,b));
+  const fin=S.bids.filter(x=>{const d=jobDoneAt(x,projById(x.projectId));return d&&inR(dayOf(d),a,b)});
+  return{requests:projs.length,services:svc,buyer:projs.filter(p=>p.clientType==="Buyer"||p.clientType==="Both").length,bids:bids.length,bidVendors:new Set(bids.map(x=>x.vendorId).filter(Boolean)).size,
+    booked:booked.length,bookedVal:booked.reduce((t,x)=>t+bidVal(x),0),confirmed:booked.filter(x=>x.status==="selected").length,finished:fin.length,finVal:fin.reduce((t,x)=>t+bidVal(x),0),list:booked}}
+function jobChart(a,b){
+  const M=monthsFor(a,b),K=[["Services requested","fcexp"],["Jobs booked","fcpaid"],["Jobs finished","fclist"]];
+  const B=M.map(k=>{const j=jobMetrics(k.a,k.b);return{...k,n:[j.services,j.booked,j.finished]}});
+  const max=Math.max(...B.flatMap(k=>k.n),0);if(!max)return`<p class="small" style="margin:0">No job requests in these months yet.</p>`;
+  const nice=max<=4?4:max<=10?10:Math.ceil(max/10)*10;
+  const W=720,H=200,L0=40,Rr=8,T=12,Bt=28,pw=W-L0-Rr,ph=H-T-Bt,slot=pw/B.length,gw=Math.min(66,slot*0.72),bw=gw/3,y=v=>T+ph-(v/nice)*ph;
+  let g=[0,.5,1].map(f=>`<line x1="${L0}" x2="${W-Rr}" y1="${y(f*nice)}" y2="${y(f*nice)}" class="fcgrid"/><text x="${L0-8}" y="${y(f*nice)+4}" text-anchor="end" class="fcax">${Math.round(f*nice)}</text>`).join("");
+  B.forEach((k,i)=>{const x0=L0+slot*i+(slot-gw)/2;k.n.forEach((v,j)=>{if(!v)return;const x=x0+bw*j;
+      g+=`<rect x="${x+1}" y="${y(v)}" width="${bw-2}" height="${Math.max(1,y(0)-y(v))}" rx="2" class="${K[j][1]}"><title>${esc(k.label)}: ${v} ${K[j][0].toLowerCase()}</title></rect>`});
+    g+=`<text x="${x0+gw/2}" y="${H-8}" text-anchor="middle" class="fcax">${esc(k.label)}</text>`});
+  return `<p class="small" style="margin:2px 0 8px">${K.map(([l,c],i)=>`<i class="sw ${c}"${i?' style="margin-left:10px"':""}></i>${l}`).join(" ")}</p><div class="fcchart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Jobs by month">${g}<line x1="${L0}" x2="${W-Rr}" y1="${y(0)}" y2="${y(0)}" class="fcbase"/></svg></div>`}
+function jobStage(x){const p=projById(x.projectId),r=invRows().find(z=>z.b.id===x.id);
+  if(r&&r.status==="paid")return["Fee paid","set"];if(r&&r.status==="invoiced")return["Fee invoiced","comparing"];
+  if(jobDoneAt(x,p))return["Finished","set"];if(x.status==="selected")return["Booked","requested"];return["Waiting on vendor","late"]}
+function jobsSection(a,b,pa,pb,dl){const j=jobMetrics(a,b),pj=jobMetrics(pa,pb);
+  const rows=[...j.list].sort((x,y)=>String(bookDate(y)).localeCompare(String(bookDate(x))));
+  return `<h3 class="rphead">Jobs</h3><div class="rptiles">
+      ${rpTile("Job requests",j.requests,dl(j.requests,pj.requests)+`<span class="small">${j.services} ${j.services===1?"service":"services"} requested${j.buyer?` · ${j.buyer} for buyers`:""}</span>`)}
+      ${rpTile("Bids received",j.bids,dl(j.bids,pj.bids)+`<span class="small">From ${j.bidVendors} ${j.bidVendors===1?"vendor":"vendors"}</span>`)}
+      ${rpTile("Jobs booked",j.booked,dl(j.booked,pj.booked)+`<span class="small">${money(j.bookedVal)} booked · ${j.confirmed} confirmed by the vendor</span>`)}
+      ${rpTile("Jobs finished",j.finished,dl(j.finished,pj.finished)+`<span class="small">${money(j.finVal)} in finished work</span>`)}</div>
+    <div class="rpcharts rp1"><div><h3>Jobs by month</h3>${jobChart(a,b)}</div></div>
+    <h3 class="rphead" style="margin-top:18px">Jobs booked this period</h3>
+    ${rows.length?`<div class="tablewrap"><table><thead><tr><th>Booked</th><th>Job</th><th>Agent</th><th>Vendor</th><th>Amount</th><th>Where it's at</th></tr></thead><tbody>${rows.map(x=>{const p=projById(x.projectId)||{},st=jobStage(x);
+      return `<tr><td class="num">${esc(fmtDate(bookDate(x)))}</td><td><span class="strong">${esc(p.address||"")}</span><div class="small">${esc(x.category||"")}</div></td><td>${esc(p.agent||"")}</td>
+        <td>${x.vendorId?`<button class="vlink" data-act="vcard" data-id="${esc(x.vendorId)}">${esc(bidName(x))}</button>`:esc(bidName(x))}</td><td class="money">${money(bidVal(x))}</td><td><span class="pill ${st[1]}">${st[0]}</span></td></tr>`}).join("")}</tbody></table></div>`
+      :`<p class="small" style="margin:0">No jobs booked in this period yet. They show up here once an agent accepts a vendor's quote.</p>`}`}
 /* sign-ups: everyone with an Orbyt account, by type and the day they joined (test accounts left out) */
 const isTestEmail=e=>{e=String(e||"").trim().toLowerCase();return /^ashleigh\+/.test(e)||/@orbytconnect\.com$/.test(e)||/@example\.com$/.test(e)};
 function memberList(){
@@ -1945,6 +1980,7 @@ function reportsView(){
   const stalled=stalledItems(),f0=m.funnel[0][1];
   let h=`<section class="fcpanel">${rpHeader(a,b,pa,pb)}
     ${signupSection(a,b,pa,pb,dl)}
+    ${jobsSection(a,b,pa,pb,dl)}
     <h3 class="rphead">Customers (agents who've sent a request)</h3><div class="rptiles">
       ${tile("New customers",m.newC.length,dl(m.newC.length,pm.newC.length)+`<span class="small">Agents who sent their first request this period</span>`)}
       ${tile("Total customers",m.total,`<span class="small">${m.active.length} sent a request this period</span>`)}

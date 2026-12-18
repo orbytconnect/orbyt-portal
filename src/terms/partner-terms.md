@@ -1,6 +1,6 @@
 # ORBYT CLOSING PARTNER MARKETING SERVICES AGREEMENT
 
-*Last updated: December 1, 2026*
+*Last updated: December 17, 2026*
 
 This Closing Partner Marketing Services Agreement (the **\"Agreement\"**) is between Orbyt LLC, a California limited liability company located at 711 S Nardo Ave, Suite 308, Solana Beach, California 92075 (**\"Orbyt\"**), and the mortgage lender, loan originator, title company, escrow company, insurance agency, home inspection company, or other settlement service provider that lists with Orbyt (**\"Partner\"**). Orbyt and Partner are each a \"party\" and together the \"parties.\"
 
@@ -10,7 +10,7 @@ This Closing Partner Marketing Services Agreement (the **\"Agreement\"**) is bet
 
 **Authority.** If the person accepting this Agreement is not authorized to bind Partner, they are personally bound by this Agreement. Partner is responsible for everyone who uses the Portal or acts for Partner, and any breach by them is a breach by Partner.
 
-**Key terms.** Orbyt sells Partner marketing and advertising services. Orbyt does not refer, recommend, or steer anyone to Partner, and nothing Partner pays is for referrals. Section 3 sets out the fee: free for the first 90 days, then \$20 a month. Sections 8 (Disclaimers, Release and Limitation of Liability) and 9 (Indemnity) make Partner responsible for claims about its services and limit Orbyt's liability. Section 11 requires most disputes to be resolved by individual arbitration, not in court or as a class action.
+**Key terms.** Orbyt sells Partner marketing and advertising services. Orbyt does not refer, recommend, or steer anyone to Partner, and nothing Partner pays is for referrals. Section 3 sets out the fee: \$20 a month, with the first 90 days free for partners who accepted this Agreement on or before December 31, 2026. Sections 8 (Disclaimers, Release and Limitation of Liability) and 9 (Indemnity) make Partner responsible for claims about its services and limit Orbyt's liability. Section 11 requires most disputes to be resolved by individual arbitration, not in court or as a class action.
 
 ## 1. Marketing Services
 
@@ -46,9 +46,9 @@ For the fee in Section 3, Orbyt provides Partner the following marketing service
 
 ## 3. Fees
 
-**3.1 First 90 days free.** The Services are free for ninety (90) days from the date Partner first accepts this Agreement.
+**3.1 Launch offer.** If Partner first accepted this Agreement on or before December 31, 2026 (Pacific Time), the Services are free for ninety (90) days from that date. Partners who first accept this Agreement on or after January 1, 2027 do not receive a free period.
 
-**3.2 Monthly fee.** After that, the fee is twenty dollars (\$20) per month, billed monthly in advance by card or invoice. The fee is a flat amount for the Services, the same for every partner on the same plan, and Orbyt has set it at the fair market value of comparable advertising and event services.
+**3.2 Monthly fee.** The fee is twenty dollars (\$20) per month, billed monthly in advance by card or invoice, starting on the date Partner first accepts this Agreement or, if Section 3.1 applies, when the free period ends. The fee is a flat amount for the Services, the same for every partner on the same plan, and Orbyt has set it at the fair market value of comparable advertising and event services.
 
 **3.3 Cancel anytime.** Partner may cancel at any time. Cancellation takes effect at the end of the month already paid for, and the listing is then removed. Orbyt does not refund partial months.
 

@@ -261,7 +261,7 @@ textarea{resize:vertical;min-height:64px}
 .rptile b{font-size:24px;font-weight:500;line-height:1.2}
 @media (max-width:820px){.rptiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .goodtext{color:var(--teal-text)!important}
-.rpcharts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.rpcharts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.rpcharts.rp1{grid-template-columns:minmax(0,1fr);margin-top:14px}
 @media (max-width:900px){.rpcharts{grid-template-columns:minmax(0,1fr)}}
 .rpline{fill:none;stroke:var(--fc-paid);stroke-width:2;stroke-linejoin:round}
 .rpdot{fill:var(--fc-paid);stroke:var(--surface);stroke-width:2}
@@ -1547,7 +1547,7 @@ function nudgeDialog(){
 }
 function lineChart(points,fmt,aria){
   const vals=points.map(p=>p.v).filter(v=>v!=null);if(vals.length<1)return`<p class="small" style="margin:0">Not enough booked projects in this range to chart yet.</p>`;
-  const max=Math.max(...vals),nice=(()=>{const m=Math.pow(10,Math.floor(Math.log10(max||1))),f=max/m;return(f<=1?1:f<=2?2:f<=5?5:10)*m})();
+  const max=Math.max(...vals),nice=(()=>{const m=Math.pow(10,Math.floor(Math.log10(max||1))),f=max/m,n=(f<=1?1:f<=2?2:f<=5?5:10)*m;return vals.every(v=>Number.isInteger(v))&&n<2?2:n})();
   const W=720,H=200,L=56,Rr=16,T=14,Bt=28,pw=W-L-Rr,ph=H-T-Bt,x=i=>L+(points.length===1?pw/2:pw*i/(points.length-1)),y=v=>T+ph-(v/nice)*ph,every=Math.ceil(points.length/12);
   let g=[0,.5,1].map(f=>`<line x1="${L}" x2="${W-Rr}" y1="${y(f*nice)}" y2="${y(f*nice)}" class="fcgrid"/><text x="${L-8}" y="${y(f*nice)+4}" text-anchor="end" class="fcax">${fmt(f*nice)}</text>`).join("");
   const pts=points.map((p,i)=>p.v==null?null:[x(i),y(p.v),p]).filter(Boolean);
@@ -1576,7 +1576,7 @@ function rpHeader(a,b,pa,pb){const P=S.rp.period,V=S.rp.view,btn=(v,l)=>`<button
 }
 const rpDl=(cur,prev,good=1)=>{if(cur==null||prev==null)return`<span class="small">No earlier data to compare</span>`;if(!prev)return cur?`<span class="small">New this period</span>`:`<span class="small">Same as before</span>`;
   const d=(cur-prev)/Math.abs(prev);const up=d>0;return`<span class="small ${(up?good:-good)<0?"warntext":"goodtext"}">${up?"▲":d<0?"▼":""} ${Math.abs(Math.round(d*100))}% vs prior</span>`};
-const rpPct=x=>x==null?"–":Math.round(x*100)+"%",rpDays=x=>x==null?"–":x<1?"Same day":Math.round(x*10)/10+" days";
+const rpPct=x=>x==null?"–":Math.round(x*100)+"%",rpDays=x=>{if(x==null)return"–";if(x<1)return"Same day";const r=Math.round(x*10)/10;return r+(r===1?" day":" days")};
 const rpTile=(label,val,sub,tip)=>`<div class="rptile"${tip?` title="${esc(tip)}"`:""}><span class="eyebrow">${label}</span><b class="num">${val}</b>${sub||""}</div>`;
 const bookDate=b=>dayOf(b.confirmedAt||b.selectedAt||b.chosenAt);
 function monthsFor(a,b){const days=Math.round((new Date(b)-new Date(a))/864e5)+1;let s0=a;if(days<150){const d=new Date(b+"T12:00:00");s0=isoDay(new Date(d.getFullYear(),d.getMonth()-5,1))}
@@ -1640,6 +1640,11 @@ function investorView(){
       ${rpTile("Net revenue",money2(m.totalRev),rpDl(m.totalRev,pm.totalRev)+`<span class="small">Job fees ${money2(m.rev)} · Closing partner marketing fees ${money2(m.listRev)} · Special offer fees ${money2(m.offerRev)}</span>`,"Orbyt job fees earned after waived fees, plus closing partner marketing fees and special offer fees collected")}
       ${rpTile("Take rate",rpPct(m.take),`<span class="small">Vendor fees ÷ value of finished jobs</span>`,"Falls as repeat bookings grow, since repeats are 2%")}
       ${rpTile("Active agents",m.active.length,rpDl(m.active.length,pm.active.length)+`<span class="small">${m.newC.length} new</span>`)}</div>
+    ${(()=>{const s0=signupMetrics(a,b),ps=signupMetrics(pa,pb);return `<h3 class="rphead">Network size</h3><div class="rptiles">
+      ${rpTile("New sign-ups",s0.all,rpDl(s0.all,ps.all)+`<span class="small">${MTYPES.map(([k])=>mtCount(s0[k].new,k)).join(" · ")}</span>`)}
+      ${rpTile("Agents",s0.agent.total,`<span class="small">${s0.agent.requested} ${s0.agent.requested===1?"has":"have"} sent a request</span>`)}
+      ${rpTile("Vendors",s0.vendor.ok,`<span class="small">Approved · ${s0.vendor.waiting} more waiting on approval</span>`)}
+      ${rpTile("Closing partners",s0.partner.ok,`<span class="small">Listed · ${s0.partner.waiting} more waiting on approval</span>`)}</div>`})()}
     <div class="rpcharts"><div><h3>Gross booking value by month</h3><p class="small" style="margin:2px 0 8px">Hover a bar for month-over-month growth.</p>${barChart(series.map(p=>({label:p.label,v:p.gbv,g:p.gg})),moneyK,"Gross booking value by month")}</div>
       <div><h3>Active agents by month</h3><p class="small" style="margin:2px 0 8px">Agents who sent at least one request that month.</p>${lineChart(series.map(p=>({label:p.label,v:p.active})),v=>String(Math.round(v)),"Active agents by month")}</div></div>
     <h3 class="rphead">Network health</h3><div class="rptiles">
@@ -1783,20 +1788,58 @@ function ownerExtras(a,b){
     ${logs.length||spends.length?`<div class="logforms" style="margin-top:12px"><div><h3>Recent time</h3>${logs.map(e=>`<div class="vnote"><div>${e.hours} ${+e.hours===1?"hour":"hours"} · ${esc((LOGTYPES.find(x=>x[0]===logType(e))||[,""])[1])}${e.projectId&&projById(e.projectId)?" · "+esc(projById(e.projectId).address):""}${e.note?" · "+esc(e.note):""}</div><div class="small">${fmtDate(e.date)} · <button class="linkbtn" data-act="dellog" data-c="private/timelog/entries" data-id="${esc(e.id)}">Delete</button></div></div>`).join("")||`<p class="small">None yet.</p>`}</div>
       <div><h3>Recent spend</h3>${spends.map(e=>`<div class="vnote"><div>${money2(e.amount)} · ${esc(e.side)}${e.channel?" · "+esc(e.channel):""}</div><div class="small">${fmtDate(e.date)} · <button class="linkbtn" data-act="dellog" data-c="private/spend/entries" data-id="${esc(e.id)}">Delete</button></div></div>`).join("")||`<p class="small">None yet.</p>`}</div></div>`:""}</section>`;
 }
+/* sign-ups: everyone with an Orbyt account, by type and the day they joined (test accounts left out) */
+const isTestEmail=e=>{e=String(e||"").trim().toLowerCase();return /^ashleigh\+/.test(e)||/@orbytconnect\.com$/.test(e)||/@example\.com$/.test(e)};
+function memberList(){
+  const VR=Object.fromEntries((typeof D==="object"&&D.vendors||[]).map(r=>[r.id,r]));
+  const vs=S.vendors.filter(v=>!isTestEmail(v.email)).map(v=>({type:typeof isPartner==="function"&&isPartner(v)?"partner":"vendor",id:v.id,
+    joined:dayOf(v.createdAt||(VR[v.id]||{}).created_at),ok:v.approved!==false,okOn:dayOf(v.approvedAt)}));
+  const ags=(typeof D==="object"&&D.profiles||[]).filter(p=>p.role==="agent"&&p.id!==S.uid&&!isTestEmail(p.email)).map(p=>({type:"agent",id:p.id,name:String(p.full_name||"").trim().toLowerCase(),
+    joined:dayOf(p.created_at),ok:p.status==="active"}));
+  return[...ags,...vs].filter(x=>x.joined)}
+const MTYPES=[["agent","Agents","fcpaid"],["vendor","Vendors","fclist"],["partner","Closing partners","fcpromo"]];
+const mtCount=(n,t)=>n+" "+{agent:n===1?"agent":"agents",vendor:n===1?"vendor":"vendors",partner:n===1?"closing partner":"closing partners"}[t];
+function signupMetrics(a,b){const L=memberList(),o={all:L.filter(x=>inR(x.joined,a,b)).length};
+  MTYPES.forEach(([t])=>{const T=L.filter(x=>x.type===t&&x.joined<=b);o[t]={total:T.length,new:T.filter(x=>inR(x.joined,a,b)).length,ok:T.filter(x=>x.ok).length,waiting:T.filter(x=>!x.ok).length}});
+  // agents who have sent at least one request, matched by the account that made it or by name
+  const ags=L.filter(x=>x.type==="agent"&&x.joined<=b),byName=new Set(ags.map(x=>x.name)),byId=new Set(ags.map(x=>x.id));
+  const sent=new Set(S.projects.filter(p=>p.createdAt&&dayOf(p.createdAt)<=b).map(p=>byId.has(p.createdBy)?p.createdBy:String(p.agent||"").trim().toLowerCase()).filter(k=>byId.has(k)||byName.has(k)));
+  o.agent.requested=sent.size;return o}
+function signupChart(a,b){
+  const M=monthsFor(a,b),L=memberList(),B=M.map(k=>({...k,n:MTYPES.map(([t])=>L.filter(x=>x.type===t&&inR(x.joined,k.a,k.b)).length)}));
+  const max=Math.max(...B.map(k=>k.n.reduce((s,x)=>s+x,0)),0);if(!max)return`<p class="small" style="margin:0">No sign-ups in these months yet.</p>`;
+  const nice=max<=4?4:max<=10?10:Math.ceil(max/10)*10;
+  const W=720,H=200,L0=40,Rr=8,T=12,Bt=28,pw=W-L0-Rr,ph=H-T-Bt,slot=pw/B.length,bw=Math.max(6,Math.min(44,slot*0.62)),y=v=>T+ph-(v/nice)*ph;
+  let g=[0,.5,1].map(f=>`<line x1="${L0}" x2="${W-Rr}" y1="${y(f*nice)}" y2="${y(f*nice)}" class="fcgrid"/><text x="${L0-8}" y="${y(f*nice)+4}" text-anchor="end" class="fcax">${Math.round(f*nice)}</text>`).join("");
+  B.forEach((k,i)=>{const x=L0+slot*i+(slot-bw)/2,tot=k.n.reduce((s,v)=>s+v,0);let base=0;
+    k.n.forEach((v,j)=>{if(!v)return;const y0=y(base),y1=y(base+v);base+=v;const top=base===tot;
+      g+=`<rect x="${x}" y="${y1}" width="${bw}" height="${Math.max(1,y0-y1-(top?0:2))}" class="${MTYPES[j][2]}" rx="${top?3:0}"><title>${esc(k.label)}: ${v} ${MTYPES[j][1].toLowerCase()}</title></rect>`});
+    if(tot)g+=`<text x="${x+bw/2}" y="${y(tot)-6}" text-anchor="middle" class="fcax">${tot}</text>`;
+    g+=`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" class="fcax">${esc(k.label)}</text>`});
+  return `<div class="fcchart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sign-ups by month">${g}<line x1="${L0}" x2="${W-Rr}" y1="${y(0)}" y2="${y(0)}" class="fcbase"/></svg></div>`}
+function signupSection(a,b,pa,pb,dl){const s=signupMetrics(a,b),ps=signupMetrics(pa,pb),tile=(l,v,sub)=>rpTile(l,v,sub);
+  const by=()=>MTYPES.map(([k])=>mtCount(s[k].new,k)).join(" · ");
+  return `<h3 class="rphead">Sign-ups</h3><div class="rptiles">
+      ${tile("New sign-ups",s.all,dl(s.all,ps.all)+`<span class="small">${by()}</span>`)}
+      ${tile("Agents",s.agent.total,`<span class="small">${s.agent.new} new · ${s.agent.requested} sent a request${s.agent.waiting?` · ${s.agent.waiting} pending`:""}</span>`)}
+      ${tile("Vendors",s.vendor.total,`<span class="small">${s.vendor.new} new · ${s.vendor.ok} approved · ${s.vendor.waiting} waiting on approval</span>`)}
+      ${tile("Closing partners",s.partner.total,`<span class="small">${s.partner.new} new · ${s.partner.ok} listed · ${s.partner.waiting} waiting on approval</span>`)}</div>
+    <div class="rpcharts rp1"><div><h3>Sign-ups by month</h3><p class="small" style="margin:2px 0 8px">${MTYPES.map(([,l,c],i)=>`<i class="sw ${c}"${i?' style="margin-left:10px"':""}></i>${l}`).join(" ")} · by the day they created their account. Test accounts aren't counted.</p>${signupChart(a,b)}</div></div>`}
 function reportsView(){
   if(S.rp.view==="investor")return investorView();
   const[a,b]=rpRange(),m=rpMetrics(a,b),[pa,pb]=prevRange([a,b]),pm=rpMetrics(pa,pb),P=S.rp.period;
   const btn=(v,l)=>`<button data-act="rpperiod" data-v="${v}" aria-pressed="${P===v}">${l}</button>`;
   const dl=(cur,prev,good=1)=>{if(cur==null||prev==null)return`<span class="small">No earlier data to compare</span>`;if(!prev)return cur?`<span class="small">New this period</span>`:`<span class="small">Same as before</span>`;
     const d=(cur-prev)/Math.abs(prev);const up=d>0;return`<span class="small ${(up?good:-good)<0?"warntext":"goodtext"}">${up?"▲":d<0?"▼":""} ${Math.abs(Math.round(d*100))}% vs prior</span>`};
-  const pct=x=>x==null?"–":Math.round(x*100)+"%",days=x=>x==null?"–":x<1?"Same day":Math.round(x*10)/10+" days";
+  const pct=x=>x==null?"–":Math.round(x*100)+"%",days=x=>{if(x==null)return"–";if(x<1)return"Same day";const r=Math.round(x*10)/10;return r+(r===1?" day":" days")};
   const tile=(label,val,sub)=>`<div class="rptile"><span class="eyebrow">${label}</span><b class="num">${val}</b>${sub}</div>`;
   const B=fcBuckets(a,b);let prevV=null;
   const aovPts=B.map(k=>{const mm=rpMetrics(k.a,k.b);const g=prevV&&mm.aov!=null?(mm.aov-prevV)/prevV:null;if(mm.aov!=null)prevV=mm.aov;return{label:k.label,v:mm.aov,g}});
   const stalled=stalledItems(),f0=m.funnel[0][1];
   let h=`<section class="fcpanel">${rpHeader(a,b,pa,pb)}
-    <h3 class="rphead">Customers (agents)</h3><div class="rptiles">
-      ${tile("New customers",m.newC.length,dl(m.newC.length,pm.newC.length))}
+    ${signupSection(a,b,pa,pb,dl)}
+    <h3 class="rphead">Customers (agents who've sent a request)</h3><div class="rptiles">
+      ${tile("New customers",m.newC.length,dl(m.newC.length,pm.newC.length)+`<span class="small">Agents who sent their first request this period</span>`)}
       ${tile("Total customers",m.total,`<span class="small">${m.active.length} sent a request this period</span>`)}
       ${tile("Retention",pct(m.retention),m.prevActiveN?`<span class="small">${m.kept} of ${m.prevActiveN} from the prior period came back</span>`:`<span class="small">No customers in the prior period</span>`)}
       ${tile("Repeat customers",pct(m.repeatRate),`<span class="small">${m.repeatC} with 2 or more projects</span>`)}</div>

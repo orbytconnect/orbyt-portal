@@ -1643,6 +1643,15 @@ document.addEventListener("input",e=>{const f=e.target.closest&&e.target.closest
 document.addEventListener("click",e=>{const b=e.target.closest('[data-act="feetoggle"]');if(!b)return;e.preventDefault();e.stopPropagation();const x=document.getElementById("su-fees");if(!x)return;x.hidden=!x.hidden;b.textContent=x.hidden?"See the fee structure":"Hide the fee structure"},true);
 
 /* ---------- Get approved: the first section of a new vendor's or closing partner's dashboard ---------- */
+const VENDOR_TIPS=["Pick your exact services, not just the category. It's what gets you matched to the right homes.",
+  "Add a few portfolio photos (agents and their clients can see these) and your typical pricing (visible to Orbyt only).",
+  "Get your insurance in early, not just before the deadline.",
+  "Respond quickly once you're introduced. It's a big factor in winning the job and getting future matches.",
+  "Ask happy past clients to build your rating from the very start."];
+function vendorTips(){const chk=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 12.2L10.8 15L16 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return `<div class="tipsbox"><h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2L13.8 9.2L21 11L13.8 12.8L12 20L10.2 12.8L3 11L10.2 9.2L12 2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Tips to get matched faster</h3>
+    <p class="small" style="margin:0">A few things that make the biggest difference once you're in the network.</p>
+    <ul class="tiplist">${VENDOR_TIPS.map(t=>`<li>${chk}<span>${esc(t)}</span></li>`).join("")}</ul></div>`}
 function approvalSec(v){if(!v||v.approved!==false||kind()!=="vendor")return"";
   const cp=typeof isPartner==="function"&&isPartner(v),miss=setupMissing(v,true),pill=(ok,txt)=>`<span class="pill ${ok?"set":"late"}">${esc(txt)}</span>`;
   const sel=(id,label,list,val)=>`<label class="field"><span>${label}</span><select id="fs-${id}" name="${id}"><option value="">Choose one</option>${list.map(x=>`<option ${x===val?"selected":""}>${esc(x)}</option>`).join("")}</select></label>`;
@@ -1673,7 +1682,7 @@ function approvalSec(v){if(!v||v.approved!==false||kind()!=="vendor")return"";
   const left=miss.length;
   const foot=`<p class="small" style="margin:12px 0 0">${left?`Still needed: ${esc(miss.join(", "))}. `:`<span class="strong">Everything's in.</span> `}${cp?"I check every license before a listing goes live, usually within a day. You'll get an email when you're listed.":"Once it's all in, I call your references and approve you, usually within a day or two. You'll get an email as soon as you're approved."}</p>`;
   return `<div class="vsecs approvesec">${psec("approve","Start here",cp?"Get listed":"Get approved",cp?"A few details so I can check your license and publish your listing.":"A few details so I can check your business and start introducing you to agents.",
-    left?pill(false,left+" to go"):pill(true,"Ready for review"),`<div class="folds">${rows.join("")}</div>${foot}`)}</div>`}
+    left?pill(false,left+" to go"):pill(true,"Ready for review"),`${cp?"":vendorTips()}<div class="folds">${rows.join("")}</div>${foot}`)}</div>`}
 
 /* ---------- a vendor's Orbyt fees, each tied to its job ---------- */
 function vendorFeesCard(v){if(typeof invRow!=="function")return null;

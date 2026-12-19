@@ -1317,7 +1317,7 @@ function vendorFolds(v,mine){
   const pr=vPricing(v),hasP=statedTier(v)||priceItems(v).length||pr.minimum;
   prof.push(fold("price","Typical pricing",hasP?'<span class="pill set">Added</span>':'<span class="pill">Not added yet</span>',"Helps me match you to the right homes",vendorPricingCard(v),S.openForm==="pricing"));
   {const todo=(prof.join("").match(/pill (late|needed)/g)||[]).length;
-    out.push(vbox("profile","Your profile","Services, portfolio, pricing and insurance: what agents see when I introduce you.",todo?`<span class="pill late">${todo} to add</span>`:'<span class="pill set">Complete</span>',`<div class="folds">${prof.join("")}</div>`))}
+    out.push(vbox("profile","Your profile","Your services and portfolio are what agents see when I introduce you. Pricing and insurance stay with Orbyt.",todo?`<span class="pill late">${todo} to add</span>`:'<span class="pill set">Complete</span>',`<div class="folds">${prof.join("")}</div>`))}
   // 2 performance and reviews
   const rv=[];
   if(ok)rv.push(fold("myrev","Your reviews",myReviewsPill(v),"Read them, and copy them for your marketing",myReviewsCard(v),false));

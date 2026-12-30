@@ -48,7 +48,7 @@ export function judge(found, t, today = new Date().toISOString().slice(0, 10)) {
     issues.push(`The named insured is ${found.named_insured}, which doesn't match ${t.legal_name || t.business} on Orbyt.`);
   }
   const occ = Number(found.gl_each_occurrence), agg = Number(found.gl_aggregate);
-  const aggMin = t.group === "low" ? 1e6 : 2e6;
+  const aggMin = 1e6;
   if (!found.gl_each_occurrence && !found.gl_aggregate) issues.push("There's no general liability coverage listed.");
   else {
     if (!(occ >= 1e6)) issues.push(`General liability is ${found.gl_each_occurrence ? money(occ) : "not shown"} per occurrence. Orbyt needs at least $1,000,000.`);
